@@ -137,3 +137,12 @@ class DefaultComparisonTests(ValidatorTestCase):
         result = self.cli('validate')
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn('Git', result.stderr)
+
+    def test_invalid_standalone_contract_names_the_omitted_comparison_first(self):
+        self.write(self.text.replace('A promise', ''))
+        result = self.cli('validate')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, '')
+        self.assertEqual(result.stderr.splitlines(), [
+            'skip comparison not run: outside a Git working tree',
+            'contracts/one.md:3: claim must be nonblank'])
