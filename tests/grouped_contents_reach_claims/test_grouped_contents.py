@@ -16,19 +16,33 @@ class GroupedContentsTests(ValidatorTestCase):
     def contract(self, *contents):
         return '# Local contract\n\n## Contents\n\n' + '\n'.join(contents) + '\n\n' + self.claims
 
-    def test_follow_numbers_across_groups_with_my_own_labels(self):
+    def test_follow_numbers_within_groups_with_my_own_labels(self):
         for group, label in [('Start here', 'Use `--agent`'), ('Share & verify', 'Review a scan/report')]:
             with self.subTest(group=group, label=label):
                 first = FIRST.replace('Understand the promise', label)
-                self.write(self.contract('### ' + group, first + '\\', SECOND, '', '### Next steps', THIRD))
+                self.write(self.contract('### ' + group, first + '\\', SECOND, '', '### Next steps', THIRD.replace('[3]', '[1]')))
                 result = self.cli('validate')
                 self.assertEqual((result.returncode, result.stderr), (0, ''))
                 self.assertIn('contract structure valid', result.stdout)
 
+    def test_adding_a_claim_to_one_group_leaves_later_groups_unchanged(self):
+        later = ['### Receipts', SECOND.replace('[2]', '[1]'), '### Returns', THIRD.replace('[3]', '[1]')]
+        self.write(self.contract('### Start', FIRST, *later))
+        self.assertEqual(validate(), [])
+
+        extra = self.claim('next_step', 'Continue')
+        self.claims = self.claims.replace('## [receipt]', extra + '## [receipt]')
+        self.write(self.contract('### Start', FIRST, '[2](#next_step-continue). Continue', *later))
+        self.assertEqual(validate(), [])
+
     def test_incorrect_number_or_destination_identifies_the_entry_to_fix(self):
         cases = [
             ('starts at two', [FIRST.replace('[1]', '[2]'), SECOND, THIRD], 6, '[1](#complete_contracts-a-promise)'),
-            ('resets in next group', [FIRST, '### More', SECOND.replace('[2]', '[1]'), THIRD], 8, '[2](#receipt-saved)'),
+            ('continues across groups', [FIRST, '### More', SECOND, THIRD], 8, '[1](#receipt-saved)'),
+            ('repeats within next group', [FIRST, '### More', SECOND.replace('[2]', '[1]'),
+                                           THIRD.replace('[3]', '[1]')], 9, '[2](#return-review)'),
+            ('wrong destination after reset', [FIRST, '### More', THIRD.replace('[3]', '[1]'),
+                                                SECOND], 8, '[1](#receipt-saved)'),
             ('missing middle', [FIRST, THIRD], 7, '[2](#receipt-saved)'),
             ('duplicate', [FIRST, FIRST, SECOND, THIRD], 7, '[2](#receipt-saved)'),
             ('out of order', [FIRST, SECOND.replace('receipt-saved', 'return-review'), THIRD], 7, '[2](#receipt-saved)'),
@@ -46,6 +60,11 @@ class GroupedContentsTests(ValidatorTestCase):
         self.write(self.contract('### Tasks', FIRST, SECOND))
         self.assert_cli_errors(self.cli('validate'), [
             'contracts/one.md:8: add the missing contents entry [3](#return-review) here, followed by its label'])
+
+    def test_missing_final_entry_uses_the_next_number_in_its_group(self):
+        self.write(self.contract('### Tasks', FIRST, '### More', SECOND.replace('[2]', '[1]')))
+        self.assert_cli_errors(self.cli('validate'), [
+            'contracts/one.md:9: add the missing contents entry [2](#return-review) here, followed by its label'])
 
     def test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group(self):
         cases = [
