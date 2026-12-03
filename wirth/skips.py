@@ -1,5 +1,6 @@
 """Compare explicit skip decorators without importing the project's Python files."""
 import ast
+from collections import Counter, defaultdict
 import os
 from pathlib import Path
 import stat
@@ -30,6 +31,22 @@ def _changes(revision):
         path = os.fsdecode(name)
         if path.endswith('.py'):
             paths[path] = (True, paths.get(path, (None, None))[1])
+    # Git's diff cannot pair an untracked destination with a tracked deletion.
+    # Match exact Git contents. If there are extra identical copies, any could be new.
+    removed = Counter(blob for present, blob in paths.values() if not present and blob)
+    if removed:
+        copies = defaultdict(list)
+        for path, (present, blob) in paths.items():
+            if present and not blob:
+                try:
+                    if stat.S_ISREG(Path(path).lstat().st_mode):
+                        copies[_git('hash-object', '--', path).strip()].append(path)
+                except (OSError, ValueError):
+                    pass  # The ordinary inspection below reports unreadable files.
+        for blob, destinations in copies.items():
+            if len(destinations) <= removed[blob]:
+                for path in destinations:
+                    paths[path] = (True, blob)
     return ((path, blob) for path, (present, blob) in paths.items() if present)
 
 
@@ -71,42 +88,53 @@ def _skips(source, path):
 
     tree = ast.parse(source, filename=path)
     collect(tree)
-    known_bases = {'object', 'unittest.TestCase', 'unittest.IsolatedAsyncioTestCase'}
+    case_bases = {'unittest.TestCase', 'unittest.IsolatedAsyncioTestCase'}
     for node in tree.body:
-        if isinstance(node, ast.ImportFrom) and node.module == 'unittest' and not node.level:
-            known_bases.update(alias.asname or alias.name for alias in node.names
+        if isinstance(node, ast.Import):
+            case_bases.update((alias.asname or 'unittest') + '.' + kind
+                              for alias in node.names if alias.name == 'unittest'
+                              for kind in ('TestCase', 'IsolatedAsyncioTestCase'))
+        if isinstance(node, ast.ImportFrom) and node.module in ('unittest', 'unittest.case', 'unittest.async_case') and not node.level:
+            case_bases.update(alias.asname or alias.name for alias in node.names
                                if alias.name in ('TestCase', 'IsolatedAsyncioTestCase'))
 
     def methods(name, seen):
         node = classes[name]
-        members, unknown, mark = {}, set(), _skip(node)
+        members, unknown, mark, is_case = {}, set(), _skip(node), False
         for base in node.bases:
             spelling = ast.unparse(base)
-            if spelling in known_bases:
+            if spelling in case_bases:
+                is_case = True
+                continue
+            if spelling == 'object':
                 continue
             sibling = name.rpartition('.')[0]
             local = sibling + '.' + spelling if sibling and sibling + '.' + spelling in classes else spelling
             if local not in classes or local in seen:
                 unknown.add(spelling)
                 continue
-            inherited, unresolved, parent_mark = methods(local, seen | {local})
+            inherited, unresolved, parent_mark, parent_case = methods(local, seen | {local})
+            is_case |= parent_case
             unknown.update(unresolved)
             for key, line in inherited.items():
                 members.setdefault(key, line)
             mark = mark or parent_mark
         for item in _definitions(node):
-            if not isinstance(item, ast.ClassDef) and item.name.startswith('test'):
+            if not isinstance(item, ast.ClassDef) and (item.name.startswith('test') or item.name == 'runTest'):
                 members[item.name] = _skip(item)
-        return members, unknown, mark
+        return members, unknown, mark, is_case
 
     for name in classes:
-        members, unknown, mark = methods(name, {name})
+        members, unknown, mark, is_case = methods(name, {name})
+        fallback = members.get('runTest') if len(members) == 1 else None
+        if not is_case or len(members) != 1 or unknown:
+            members.pop('runTest', None)
         for method, line in members.items():
             if mark or line:
                 result[f'newly skipped test {name}.{method}'] = mark or line
-        if mark:
+        if mark or fallback:
             for base in unknown:
-                result[f'cannot inspect inherited tests in {name} from {base}'] = mark
+                result[f'cannot inspect inherited tests in {name} from {base}'] = mark or fallback
     return result
 
 

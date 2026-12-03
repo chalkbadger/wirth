@@ -198,6 +198,9 @@ Tests: [tests/newly_skipped_python_tests/](../tests/newly_skipped_python_tests/)
 - When changed Python files cannot be inspected, I see which files prevented comparison alongside new skips in other files. `test_skips.py::test_uninspectable_python_files_are_named_and_other_files_are_checked`
 - When I skip a derived test class, I see its inherited test names or which base class prevented Wirth from identifying them. `test_skips.py::test_class_skip_identifies_inherited_tests_and_uninspectable_bases`
 - When I rename a file with Git and leave its skipped test unchanged, the comparison succeeds. `test_skips.py::test_moving_a_file_preserves_an_existing_skip`
+- When I move an unchanged skipped test before staging, I see no new skip for the move and still see other newly skipped tests and extra copies. `test_skips.py::test_unstaged_moves_preserve_skips_without_hiding_new_copies`
+- When I skip the sole `runTest` on a unittest test case, Wirth reports it whether I decorate the class or its method. `test_skips.py::test_unittest_runTest_is_checked_only_when_the_loader_selects_it`
+- When two classes use the same test name and my change skips the second one, Wirth identifies the second class and its method. `test_skips.py::test_same_method_name_in_two_classes_preserves_the_new_skip`
 
 ## [contents_list_matches_claims] When my full-sentence contents list is out of date, I see how to fix it.
 Issue: https://github.com/chalkbadger/wirth/issues/38

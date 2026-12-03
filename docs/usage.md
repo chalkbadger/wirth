@@ -106,11 +106,14 @@ wirth validate --base HEAD
 
 In pull request CI, check out the candidate and fetch the base commit, then pass
 its SHA to `--base`. Use the SHA of the common ancestor if you want to compare
-only changes made on the PR branch. The command checks the contracts as usual.
+only changes made on the PR branch. If a change introduces a supported skip,
+Wirth exits nonzero and lists each affected test with the file and line of its
+decorator. You also see any ordinary contract errors.
 
 The [comparison](../contracts/claims.md#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips) reads changed
 `.py` files, including new files Git does not ignore. It recognizes the literal
 decorators `@unittest.skip(...)`, `@pytest.mark.skip` and `@pytest.mark.skip(...)`
-on test functions, methods and classes. Test names start with `test`. Wirth
-reads the source without importing it. It does not evaluate conditions, resolve
+on test functions, methods and classes. Names start with `test`, or use
+unittest’s `runTest` fallback when a test case has no test-prefixed methods.
+Wirth reads the source without importing it. It does not evaluate conditions, resolve
 decorator aliases or tell you which tests ran.

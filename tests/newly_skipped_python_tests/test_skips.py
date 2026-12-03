@@ -160,6 +160,7 @@ class NewSkipsTests(ValidatorTestCase):
         self.assertIn('new.py:1: newly skipped test test_new', result.stderr)
 
     def test_unittest_runTest_is_checked_only_when_the_loader_selects_it(self):
+        # https://github.com/python/cpython/blob/d03b868578a29d9d64f829459b584eed48862056/Lib/unittest/loader.py#L90-L97
         import sys
         code = ('import unittest\nclass Example(unittest.TestCase):\n'
                 '    def runTest(self): self.fail("old bug")\n')
@@ -179,3 +180,12 @@ class NewSkipsTests(ValidatorTestCase):
         self.assertEqual(self.run_command(command).returncode, 0)
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_same_method_name_in_two_classes_preserves_the_new_skip(self):
+        before = ('class TestFirst:\n    @pytest.mark.skip\n    def test_it(self): pass\n'
+                  'class TestSecond:\n    def test_it(self): pass\n')
+        self.source('test_scopes.py', before)
+        self.baseline()
+        self.source('test_scopes.py', before.replace('class TestSecond:\n',
+                                                     'class TestSecond:\n    @pytest.mark.skip\n'))
+        self.assert_cli_errors(self.check(), ['test_scopes.py:5: newly skipped test TestSecond.test_it'])
