@@ -86,11 +86,11 @@ sys.exit(main())
         events = 'os.listdir,os.scandir' if listing_only else 'open,os.listdir,os.scandir'
         return self.run_command([sys.executable, '-c', script, str(target), events, 'validate'])
 
-    def run_command(self, command):
+    def run_command(self, command, **environment):
         return subprocess.run(command, cwd=self.root,
                               env={'PATH': os.environ.get('PATH', ''), 'PYTHONPATH': PROJECT_ROOT,
                                    'PYTHONDONTWRITEBYTECODE': '1',
-                                   'GIT_CEILING_DIRECTORIES': str(self.root.parent)},
+                                   'GIT_CEILING_DIRECTORIES': str(self.root.parent), **environment},
                               text=True, capture_output=True, timeout=5)
 
     def assert_failure(self, reason, label='contracts/one.md', line=None):
