@@ -1,0 +1,156 @@
+"""Compare explicit skip decorators without importing the project's Python files."""
+import ast
+import os
+from pathlib import Path
+import shutil
+import stat
+import tempfile
+
+from .skip_base import git as _git
+
+
+def _raw_changes(revision):
+    diff = ('diff', '--raw', '-z', '--no-abbrev', '--find-renames', '--no-ext-diff',
+            '--no-textconv', '--relative', revision, '--', '.')
+    untracked = _git('ls-files', '--others', '--exclude-standard', '-z', '--', '.')
+    new = [name for name in untracked.split(b'\0') if name.endswith(b'.py')]
+    if not new:
+        return _git(*diff)
+    # Let Git pair unstaged moves and copies exactly as it would after staging.
+    # Intent-to-add registers paths in a disposable index without staging their contents.
+    with tempfile.TemporaryDirectory() as temp:
+        index = Path(temp) / 'index'
+        original = Path(os.fsdecode(_git('rev-parse', '--git-path', 'index').rstrip(b'\n')))
+        if original.exists():
+            shutil.copyfile(original, index)
+        env = dict(os.environ, GIT_INDEX_FILE=str(index))
+        _git('-c', 'core.hooksPath=' + temp, '--literal-pathspecs', 'add', '-N',
+             '--pathspec-from-file=-', '--pathspec-file-nul', data=b'\0'.join(new) + b'\0', env=env)
+        return _git(*diff, env=env)
+
+
+def _changes(revision):
+    # Raw records give the old blob even for a rename. NUL termination preserves paths.
+    fields = iter(_raw_changes(revision).split(b'\0')[:-1])
+    for header in fields:
+        old_mode, _, old_blob, _, status = header[1:].split()
+        old_path = os.fsdecode(next(fields))
+        path = os.fsdecode(next(fields)) if status.startswith(b'R') else old_path
+        if path.endswith('.py') and status != b'D':
+            yield path, (old_blob if old_mode in (b'100644', b'100755') and old_path.endswith('.py') else None)
+
+
+def _skip(node):
+    for decorator in node.decorator_list:
+        called = isinstance(decorator, ast.Call)
+        marker = decorator.func if called else decorator
+        if not isinstance(marker, ast.Attribute) or marker.attr != 'skip':
+            continue
+        owner = marker.value
+        if called and isinstance(owner, ast.Name) and owner.id == 'unittest':
+            return decorator.lineno
+        if (isinstance(owner, ast.Attribute) and owner.attr == 'mark'
+                and isinstance(owner.value, ast.Name) and owner.value.id == 'pytest'):
+            return decorator.lineno
+    return None
+
+
+def _definitions(node):
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            yield child
+        else:
+            yield from _definitions(child)
+
+
+def _skips(source, path):
+    result = {}
+    classes = {}
+
+    def collect(node, prefix=''):
+        for item in _definitions(node):
+            name = prefix + item.name
+            if isinstance(item, ast.ClassDef):
+                classes[name] = item
+                collect(item, name + '.')
+            elif not prefix and item.name.startswith('test') and _skip(item):
+                result['newly skipped test ' + name] = _skip(item)
+
+    tree = ast.parse(source, filename=path)
+    collect(tree)
+    case_bases = {'unittest.TestCase', 'unittest.IsolatedAsyncioTestCase'}
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            case_bases.update((alias.asname or 'unittest') + '.' + kind
+                              for alias in node.names if alias.name == 'unittest'
+                              for kind in ('TestCase', 'IsolatedAsyncioTestCase'))
+        if isinstance(node, ast.ImportFrom) and node.module in ('unittest', 'unittest.case', 'unittest.async_case') and not node.level:
+            case_bases.update(alias.asname or alias.name for alias in node.names
+                               if alias.name in ('TestCase', 'IsolatedAsyncioTestCase'))
+
+    def methods(name, seen):
+        node = classes[name]
+        members, unknown, mark, is_case = {}, set(), _skip(node), False
+        for base in node.bases:
+            spelling = ast.unparse(base)
+            if spelling in case_bases:
+                is_case = True
+                continue
+            if spelling == 'object':
+                continue
+            sibling = name.rpartition('.')[0]
+            local = sibling + '.' + spelling if sibling and sibling + '.' + spelling in classes else spelling
+            if local not in classes or local in seen:
+                unknown.add(spelling)
+                continue
+            inherited, unresolved, parent_mark, parent_case = methods(local, seen | {local})
+            is_case |= parent_case
+            unknown.update(unresolved)
+            for key, line in inherited.items():
+                members.setdefault(key, line)
+            mark = mark or parent_mark
+        for item in _definitions(node):
+            if not isinstance(item, ast.ClassDef) and (item.name.startswith('test') or item.name == 'runTest'):
+                members[item.name] = _skip(item)
+        return members, unknown, mark, is_case
+
+    for name in classes:
+        members, unknown, mark, is_case = methods(name, {name})
+        fallback = members.get('runTest') if len(members) == 1 else None
+        if not is_case or len(members) != 1 or unknown:
+            members.pop('runTest', None)
+        for method, line in members.items():
+            if mark or line:
+                result[f'newly skipped test {name}.{method}'] = mark or line
+        if mark or fallback:
+            for base in unknown:
+                result[f'cannot inspect inherited tests in {name} from {base}'] = mark or fallback
+    return result
+
+
+def new_skip_errors(base):
+    try:
+        revision = _git('rev-parse', '--verify', '--end-of-options', base + '^{commit}').strip().decode('ascii')
+    except (ValueError, OSError):
+        return [f'cannot resolve Git base {base!r}']
+    try:
+        changes = sorted(_changes(revision))
+    except (ValueError, OSError) as exc:
+        return [f'cannot list changes against {base!r}: {exc}']
+
+    errors = []
+    for path, blob in changes:
+        try:
+            before = _skips(_git('cat-file', 'blob', blob.decode()), path) if blob else {}
+        except (OSError, ValueError, SyntaxError) as exc:
+            errors.append(f'{path}: cannot inspect base {base!r}: {exc}')
+            continue
+        try:
+            if not stat.S_ISREG(Path(path).lstat().st_mode):
+                raise ValueError('expected a regular file')
+            after = _skips(Path(path).read_bytes(), path)
+        except (OSError, ValueError, SyntaxError) as exc:
+            errors.append(f'{path}: cannot inspect working tree: {exc}')
+            continue
+        errors.extend(f'{path}:{after[key]}: {key}' for key in after if key not in before)
+    return errors

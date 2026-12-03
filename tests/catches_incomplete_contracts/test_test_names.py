@@ -46,5 +46,5 @@ class TestNameTests(ValidatorTestCase):
     def test_renamed_test_is_named_with_its_line(self):
         self.evidence('check.py', 'def test_renamed_observation():\n    pass\n')
         result = self.cli('validate')
-        self.assert_cli_errors(result, [
+        self.assert_standalone_errors(result, [
             "contracts/one.md:6: test 'test_observation' is not defined in tests/complete_contracts/check.py"])

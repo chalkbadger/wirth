@@ -14,6 +14,7 @@ class StructureOnlyTests(ValidatorTestCase):
         result = self.cli('validate')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout,
+                         'skip comparison not run: outside a Git working tree\n'
                          'contract structure valid; checks were not run and evidence adequacy was not assessed\n')
         self.assertEqual(result.stderr, '')
         self.assertFalse(marker.exists(), 'the absolute marker detects execution from any working directory')
