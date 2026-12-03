@@ -116,3 +116,29 @@ class NewSkipsTests(ValidatorTestCase):
         self.assertIn('bad_before.py', result.stderr)
         self.assertIn('bad_after.py', result.stderr)
         self.assertIn('valid.py:1: newly skipped test test_disabled', result.stderr)
+
+    def test_class_skip_identifies_inherited_tests_and_uninspectable_bases(self):
+        self.baseline()
+        self.source('classes.py', '''
+            import unittest
+            from somewhere import ExternalTests
+            class Known(unittest.TestCase):
+                def test_inherited(self): pass
+            @unittest.skip("later")
+            class Derived(Known):
+                def test_own(self): pass
+            @pytest.mark.skip
+            class TestExternal(ExternalTests):
+                pass
+        ''')
+        self.assert_cli_errors(self.check(), [
+            'classes.py:5: newly skipped test Derived.test_inherited',
+            'classes.py:5: newly skipped test Derived.test_own',
+            'classes.py:8: cannot inspect inherited tests in TestExternal from ExternalTests'])
+
+    def test_moving_a_file_preserves_an_existing_skip(self):
+        self.source('before.py', '@pytest.mark.skip\ndef test_existing(): pass\n')
+        self.baseline()
+        self.git('mv', 'before.py', 'after.py')
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
