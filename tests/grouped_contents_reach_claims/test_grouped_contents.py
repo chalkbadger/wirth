@@ -73,7 +73,8 @@ class GroupedContentsTests(ValidatorTestCase):
         # Unicode: https://github.com/Flet/github-slugger/blob/3461c4350868329c8530904d170358bca1d31448/script/generate-regex.js
         suffix = SECOND.replace('saved)', 'saved-1)')
         for task, link in [('Receipt saved', suffix), ('Receipt saved ###', suffix),
-                           ('Recei\u0301pt saved', SECOND), ('Receipt saved²', suffix)]:
+                           ('Recei\u0301pt saved', SECOND), ('Receipt saved²', suffix),
+                           ('Receipt savedⓐ', SECOND), ('Receipt saved🅰', SECOND)]:
             with self.subTest(task=task):
                 self.write(self.contract('### ' + task, FIRST, link, THIRD))
                 self.assertEqual(validate(), [])
