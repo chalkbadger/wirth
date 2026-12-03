@@ -214,6 +214,6 @@ Tests: [tests/evidence_groups_are_checked/](../tests/evidence_groups_are_checked
 Issue: https://github.com/chalkbadger/wirth/issues/51
 Tests: [tests/linked_evidence_opens_test/](../tests/linked_evidence_opens_test/)
 
-- When I link one example to its test and leave another citation in plain text, Wirth reports `contract structure valid`. `test_links.py::test_linked_and_plain_citations_pass_together`
+- When I use a View test link for one example and backticks for another, Wirth reports `contract structure valid`. `test_links.py::test_linked_and_plain_citations_pass_together`
 - When I rename either of two linked tests, Wirth names the missing test at the example that cites it. `test_links.py::test_renaming_either_linked_test_reports_the_missing_name`
 - When my link points to another file or the wrong line, Wirth tells me which test the link should open. `test_links.py::test_link_to_another_function_or_file_names_the_line_to_fix`
