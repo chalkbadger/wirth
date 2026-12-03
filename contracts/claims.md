@@ -36,7 +36,7 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 - I add a contract without committing it, and it is checked. `test_current_contract_set.py::test_untracked_invalid_contract_is_checked`
 - I delete my only contract, and it reports that no contracts were found. `test_current_contract_set.py::test_deleting_last_committed_contract_reports_empty`
 
-### Required parts of a contract
+### Required parts and line endings
 
 - I write several claims, each with its Issue, Tests and evidence lines, and it passes. `test_content.py::test_multiple_claims_and_evidence`
 - I leave out the title, a claim, its text, an Issue URL, a Tests link or a result, and it fails at that line. `test_content.py::test_required_content`
@@ -137,6 +137,7 @@ Tests: [tests/failures_say_what_to_fix/](../tests/failures_say_what_to_fix/)
 - I break the title, and I still see the errors after it. `test_input_errors.py::test_bad_title_does_not_hide_later_errors`
 - I leave out a claim's Issue line, and I still see the claim and its errors. `test_input_errors.py::test_missing_issue_does_not_hide_claim_or_its_errors`
 - I give a contract an invalid file name, and I still see the errors inside it and in other contracts. `test_input_errors.py::test_invalid_contract_filename_preserves_content_errors`
+- I put an unexpected entry in `contracts/`, and I still see the errors in the next contract. `test_input_errors.py::test_entry_failures_retain_later_contract_errors`
 - I cite a test path with a colon and parentheses next to a bad result, and I see an error for each. `test_input_errors.py::test_evidence_name_delimiters_do_not_hide_independent_result_errors`
 - I cite an invalid test path next to a blank result, and I see both errors and no missing-evidence error. `test_input_errors.py::test_invalid_evidence_name_preserves_result_error_without_missing_evidence`
 - I break a test reference and its result, and I still see a later claim's errors. `test_input_errors.py::test_evidence_errors_retain_later_claim_errors`
@@ -148,7 +149,6 @@ Tests: [tests/failures_say_what_to_fix/](../tests/failures_say_what_to_fix/)
 - I run it when one contract cannot be read, and I see that file named while the others are still checked. `test_input_errors.py::test_unreadable_contract_names_file_and_other_contract_is_checked`
 - I run it when a cited test file cannot be read, and I see the line that cites it while the other contracts are still checked. `test_input_errors.py::test_unreadable_evidence_file_names_its_line_and_other_contract_is_checked`
 - I run it when a folder on a test path cannot be listed, and I see that at its line along with other contracts' errors. `test_input_errors.py::test_denied_evidence_listing_retains_other_contract_error`
-- I put an unexpected entry in `contracts/`, and I still see the errors in the next contract. `test_input_errors.py::test_entry_failures_retain_later_contract_errors`
 - I have no contracts, or no `contracts/` folder, and it reports that none were found instead of passing. `test_input_errors.py::test_no_contracts_missing_or_empty_directory`
 - I run it when `contracts/` cannot be read, and it says it cannot discover the folder. `test_input_errors.py::test_unreadable_contracts_directory_is_reported`
 
