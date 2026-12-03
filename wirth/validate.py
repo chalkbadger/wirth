@@ -15,6 +15,7 @@ TEST_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 TESTS_LINE = re.compile(r"Tests: \[(.*?)\]\((.*?)\)")
 # The greedy result leaves the last code span as the test.
 ITEM = re.compile(r"- (.*) `([^`]*)`")
+LINKED_ITEM = re.compile(r'- (.*) \[View test\]\(([^\s()]+) "([^"]*)"\)')
 ISSUE_SHAPE = "Issue: https://github.com/<owner>/<repo>/issues/<positive integer>"
 TESTS_SHAPE = "Tests: [tests/<claim_id>/](../tests/<claim_id>/)"
 ITEM_SHAPE = "- <result> `file::test_name`"
@@ -341,11 +342,14 @@ def _contract_errors(root, text, label, seen):
             groups["items"] += 1
             if claim_at is None:
                 errors.append(f"{number}: evidence must follow a claim heading")
-            item = ITEM.fullmatch(line)
-            if item is None:
+            link = None
+            if item := ITEM.fullmatch(line):
+                result, test = item.groups()
+            elif item := LINKED_ITEM.fullmatch(line):
+                result, link, test = item.groups()
+            else:
                 errors.append(f"{number}: expected '{ITEM_SHAPE}', ending with the test in a code span")
                 continue
-            result, test = item.groups()
             if problem := _text_error(result):
                 errors.append(f"{number}: evidence result {problem}")
             path, separator, name = test.rpartition("::")
@@ -370,8 +374,13 @@ def _contract_errors(root, text, label, seen):
             except OSError as exc:
                 errors.append(f"{number}: evidence reference: cannot read: {exc.strerror or exc}")
                 continue
-            if TEST_NAME.fullmatch(name) and not _defines(path, content, name):
-                errors.append(f"{number}: test {name!r} is not defined in {folder}/{path}")
+            if TEST_NAME.fullmatch(name):
+                if not _defines(path, content, name):
+                    errors.append(f"{number}: test {name!r} is not defined in {folder}/{path}")
+                elif link is not None and not any(
+                        link == f"../{folder}/{path}#L{i}" and _defines(path, source_line, name)
+                        for i, source_line in enumerate(content.splitlines(), 1)):
+                    errors.append(f"{number}: View test link must open the line defining {name!r} in {folder}/{path}")
         else:
             errors.append(f"{number}: unexpected content; expected a claim heading or evidence item")
     finish_claim()
