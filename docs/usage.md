@@ -60,9 +60,10 @@ paste them in place of yours. When the claims change, it fails again and shows t
 list. [Wirth's contract](../contracts/claims.md#contents_list_matches_claims-when-i-use-a-full-sentence-contents-list-wirth-validate-fails-until-each-line-links-its-claim-in-the-claims-own-words-and-order) states what the list must match.
 
 For shorter labels, put `## Contents` below the contract title and give each task
-a `###` heading. Copy the destination from the claim heading's permalink on
-GitHub. Continue numbering across groups. A backslash at the end of a line
-keeps the next entry on its own line.
+a `###` heading. Copy the fragment starting at `#` from the claim heading's
+permalink on GitHub. Continue numbering across groups. Write labels in plain
+text and use backticks for literal Markdown or URLs. End an entry with a
+backslash to put the next entry on its own line.
 
 ```markdown
 ## Contents

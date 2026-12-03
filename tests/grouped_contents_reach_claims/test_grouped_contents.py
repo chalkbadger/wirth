@@ -51,6 +51,7 @@ class GroupedContentsTests(ValidatorTestCase):
         cases = [
             ('no group heading', [FIRST, SECOND, THIRD], 5, 'under a task heading'),
             ('unnamed group', ['###', FIRST, SECOND, THIRD], 5, 'task heading must be nonblank'),
+            ('empty rendered heading', ['### ###', FIRST, SECOND, THIRD], 5, 'task heading must be nonblank'),
             ('empty first group', ['### First', '### Next', FIRST, SECOND, THIRD], 5, 'group must have at least one entry'),
             ('empty last group', ['### Tasks', FIRST, SECOND, THIRD, '### Empty'], 9, 'group must have at least one entry'),
             ('empty contents', [], 3, 'contents must have at least one task group'),
@@ -68,7 +69,13 @@ class GroupedContentsTests(ValidatorTestCase):
 
     def test_a_task_heading_can_take_a_claims_anchor(self):
         # GitHub's recorded heading collision is cited in the classic index's test_anchors.py.
-        self.write(self.contract('### Receipt saved', FIRST, SECOND.replace('saved)', 'saved-1)'), THIRD))
-        self.assertEqual(validate(), [])
+        # Closing hashes: https://github.github.com/gfm/#atx-headings
+        # Unicode: https://github.com/Flet/github-slugger/blob/3461c4350868329c8530904d170358bca1d31448/script/generate-regex.js
+        suffix = SECOND.replace('saved)', 'saved-1)')
+        for task, link in [('Receipt saved', suffix), ('Receipt saved ###', suffix),
+                           ('Recei\u0301pt saved', SECOND), ('Receipt saved²', suffix)]:
+            with self.subTest(task=task):
+                self.write(self.contract('### ' + task, FIRST, link, THIRD))
+                self.assertEqual(validate(), [])
         self.write(self.contract('### Receipt saved', FIRST, SECOND, THIRD))
         self.assert_failure('[2](#receipt-saved-1)', line=7)

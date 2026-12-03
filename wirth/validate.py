@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import unicodedata
 
 
 # The rules enforced here are specified in contracts/claims.md.
@@ -112,7 +113,12 @@ def _text_error(text):
     return None
 
 
-def _claim_links(lines):
+def _task_name(text):
+    # A closing run of hashes in an ATX heading is Markdown, including in "### ###".
+    return re.sub(r"(?:^|[ \t]+)#+$", "", text.strip(" \t"))
+
+
+def _claim_links(lines, *, grouped=False):
     # The list each claim heading needs, linked by the anchor GitHub renders, which
     # counts every heading in the file when it numbers repeats.
     anchors, expected = set(), []
@@ -121,10 +127,20 @@ def _claim_links(lines):
         if heading is None:
             continue
         text = (heading.group(1) or "").strip(" \t")
+        if grouped and not expected and GROUP_HEADING.fullmatch(line):
+            text = _task_name(text)
         # CommonMark trims one space from each end of a code span padded on both sides.
         rendered = re.sub(r"`([^`]*)`", lambda span: span[1][1:-1] if re.fullmatch(r" .*[^ ].* ", span[1])
                           else span[1], text)
-        base = re.sub(r"[^\w -]", "", rendered.lower()).replace(" ", "-")
+        rendered = rendered.lower()
+        if grouped and not rendered.isascii():
+            # Task names may contain Unicode. GitHub keeps letters, marks, decimal
+            # and letter numbers, and connector punctuation in heading anchors.
+            base = "".join(c for c in rendered if c in " -" or unicodedata.category(c)[0] in "LM"
+                           or unicodedata.category(c) in {"Nd", "Nl", "Pc"})
+        else:
+            base = re.sub(r"[^a-z0-9 _-]", "", rendered)
+        base = base.replace(" ", "-")
         anchor, repeat = base, 0
         while anchor in anchors:
             repeat += 1
@@ -159,7 +175,7 @@ def _grouped_contents_errors(contents, claims):
             if group_at is not None and len(links) == group_start:
                 errors.append(f"{group_at}: group must have at least one entry")
             group_at, group_start = number, len(links)
-            if problem := _navigation_error((group[1] or "").strip(" \t")):
+            if problem := _navigation_error(_task_name(group[1] or "")):
                 errors.append(f"{number}: task heading {problem}")
             continue
         if group_at is None:
@@ -211,7 +227,7 @@ def _contract_errors(root, text, label, seen):
     contents = []
     if title.startswith("# ") and body and body[0][1].rstrip(" \t") == "## Contents":
         end = next((i for i, (_, line) in enumerate(body[1:], 1) if line.startswith("## ")), len(body))
-        errors.extend(_grouped_contents_errors(body[:end], _claim_links(source_lines)))
+        errors.extend(_grouped_contents_errors(body[:end], _claim_links(source_lines, grouped=True)))
         body = body[end:]
     elif title.startswith("# "):
         # Trailing spaces and tabs are invisible on GitHub, so they do not change a line.
