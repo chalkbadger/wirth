@@ -2,6 +2,10 @@
 
 ## Contents
 
+### Get started
+
+[1](#installs_with_python_39-i-can-install-wirth-with-python-39-and-validate-my-project). Install Wirth with Python 3.9
+
 ### Check a contract
 
 [1](#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims). Understand what a pass means\
@@ -15,6 +19,12 @@
 [2](#grouped_contents_reach_claims-i-can-group-claims-by-task-and-put-my-own-label-beside-each-numbered-link). Group short labels by task\
 [3](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic\
 [4](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test
+
+## [installs_with_python_39] I can install Wirth with Python 3.9 and validate my project.
+Issue: https://github.com/chalkbadger/wirth/issues/55
+Tests: [tests/installs_with_python_39/](../tests/installs_with_python_39/)
+
+- When I install Wirth with Apple's Python 3.9 and run `wirth validate` in my project, I see `contract structure valid`. `test_install.sh::test_installed_command_checks_the_project`
 
 ## [a_pass_means_well_formed_only] When `wirth validate` says my contract has the required structure, I still need to run the tests and judge whether they support my claims.
 Issue: https://github.com/chalkbadger/wirth/issues/1

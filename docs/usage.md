@@ -22,7 +22,16 @@ Naming a skill works in any repository, with or without the README's opt-in line
 
 ## Local contract validation
 
-Python 3.11 or newer is required. Install Wirth with [pipx](https://pipx.pypa.io/):
+On macOS, use [Python 3.9 or newer](../pyproject.toml) to install Wirth in a virtual environment:
+
+```sh
+python3 -m venv ~/.venvs/wirth
+. ~/.venvs/wirth/bin/activate
+python -m pip install git+https://github.com/chalkbadger/wirth
+```
+
+In a new terminal, activate the same environment to use `wirth` again.
+If you already use [pipx](https://pipx.pypa.io/), you can install Wirth with:
 
 ```sh
 pipx install git+https://github.com/chalkbadger/wirth
