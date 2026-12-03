@@ -113,6 +113,19 @@ def _text_error(text):
     return None
 
 
+# These enclosed letters have Unicode's Alphabetic property despite their Symbol
+# category. The slugger keeps them when it reserves a heading anchor.
+ENCLOSED_LETTER = re.compile(
+    r"[\u24b6-\u24e9\U0001f130-\U0001f149\U0001f150-\U0001f169\U0001f170-\U0001f189]"
+)
+
+
+def _unicode_anchor_character(char):
+    category = unicodedata.category(char)
+    return (char in " -" or category[0] in "LM" or category in {"Nd", "Nl", "Pc"}
+            or ENCLOSED_LETTER.fullmatch(char) is not None)
+
+
 def _task_name(text):
     # A closing run of hashes in an ATX heading is Markdown, including in "### ###".
     return re.sub(r"(?:^|[ \t]+)#+$", "", text.strip(" \t"))
@@ -136,8 +149,7 @@ def _claim_links(lines, *, grouped=False):
         if grouped and not rendered.isascii():
             # Task names may contain Unicode. GitHub keeps letters, marks, decimal
             # and letter numbers, and connector punctuation in heading anchors.
-            base = "".join(c for c in rendered if c in " -" or unicodedata.category(c)[0] in "LM"
-                           or unicodedata.category(c) in {"Nd", "Nl", "Pc"})
+            base = "".join(c for c in rendered if _unicode_anchor_character(c))
         else:
             base = re.sub(r"[^a-z0-9 _-]", "", rendered)
         base = base.replace(" ", "-")
