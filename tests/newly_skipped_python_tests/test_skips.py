@@ -143,3 +143,39 @@ class NewSkipsTests(ValidatorTestCase):
         self.git('mv', 'before.py', 'after.py')
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_unstaged_moves_preserve_skips_without_hiding_new_copies(self):
+        old = '@pytest.mark.skip\ndef test_existing(): pass\n'
+        self.source('old.py', old)
+        self.source('unrelated.py', 'def test_other(): pass\n')
+        self.baseline()
+        Path('old.py').rename('moved.py')
+        Path('unrelated.py').unlink()
+        self.source('new.py', '@pytest.mark.skip\ndef test_new(): pass\n')
+        self.assert_cli_errors(self.check(), ['new.py:1: newly skipped test test_new'])
+        self.source('duplicate.py', old)
+        result = self.check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('test_existing', result.stderr)
+        self.assertIn('new.py:1: newly skipped test test_new', result.stderr)
+
+    def test_unittest_runTest_is_checked_only_when_the_loader_selects_it(self):
+        import sys
+        code = ('import unittest\nclass Example(unittest.TestCase):\n'
+                '    def runTest(self): self.fail("old bug")\n')
+        self.source('test_legacy.py', code)
+        self.baseline()
+        command = [sys.executable, '-m', 'unittest', 'test_legacy']
+        self.assertIn('FAILED (failures=1)', self.run_command(command).stderr)
+        for target, line in [('class Example', 2), ('    def runTest', 3)]:
+            with self.subTest(target=target):
+                indent = target[:len(target) - len(target.lstrip())]
+                self.source('test_legacy.py', code.replace(target, indent + '@unittest.skip("later")\n' + target))
+                self.assertIn('OK (skipped=1)', self.run_command(command).stderr)
+                self.assert_cli_errors(self.check(), [
+                    f'test_legacy.py:{line}: newly skipped test Example.runTest'])
+        self.source('test_legacy.py', code.replace('    def runTest', '    @unittest.skip("unused")\n    def runTest')
+                    + '    def test_selected(self): pass\n')
+        self.assertEqual(self.run_command(command).returncode, 0)
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
