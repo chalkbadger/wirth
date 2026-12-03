@@ -11,10 +11,10 @@
 
 ### Organize a contract
 
-[5](#contents_list_matches_claims-when-my-full-sentence-contents-list-is-out-of-date-i-see-how-to-fix-it). Link the full claim sentences\
-[6](#grouped_contents_reach_claims-i-can-group-claims-by-task-and-put-my-own-label-beside-each-numbered-link). Group short labels by task\
-[7](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic\
-[8](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test
+[1](#contents_list_matches_claims-when-my-full-sentence-contents-list-is-out-of-date-i-see-how-to-fix-it). Link the full claim sentences\
+[2](#grouped_contents_reach_claims-i-can-group-claims-by-task-and-put-my-own-label-beside-each-numbered-link). Group short labels by task\
+[3](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic\
+[4](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test
 
 ## [a_pass_means_well_formed_only] When `wirth validate` says my contract has the required structure, I still need to run the tests and judge whether they support my claims.
 Issue: https://github.com/chalkbadger/wirth/issues/1
@@ -190,8 +190,10 @@ Tests: [tests/contents_list_matches_claims/](../tests/contents_list_matches_clai
 Issue: https://github.com/chalkbadger/wirth/issues/42
 Tests: [tests/grouped_contents_reach_claims/](../tests/grouped_contents_reach_claims/)
 
-- When I rename a group and change the words beside a number, I still see `contract structure valid`. `test_grouped_contents.py::test_follow_numbers_across_groups_with_my_own_labels`
-- When I restart the numbering in a new group, I see which numbered link belongs on that line. `test_grouped_contents.py::test_incorrect_number_or_destination_identifies_the_entry_to_fix`
+- When I rename a group and change the words beside a number, I still see `contract structure valid`. `test_grouped_contents.py::test_follow_numbers_within_groups_with_my_own_labels`
+- When I continue numbering from the previous group, I see the link numbered 1 that belongs on that line. `test_grouped_contents.py::test_incorrect_number_or_destination_identifies_the_entry_to_fix`
+- When I add a claim at the end of one group, I can leave the entries in later groups unchanged. `test_grouped_contents.py::test_adding_a_claim_to_one_group_leaves_later_groups_unchanged`
+- When I omit the last claim from a later group, I see the next number in that group and the link to add. `test_grouped_contents.py::test_missing_final_entry_uses_the_next_number_in_its_group`
 - When I put a claim in the wrong place in the contents, I see the first line to fix. `test_grouped_contents.py::test_incorrect_number_or_destination_identifies_the_entry_to_fix`
 - When I rename a claim and leave its old link in the contents, I see the new link to use. `test_grouped_contents.py::test_incorrect_number_or_destination_identifies_the_entry_to_fix`
 - When I leave the last claim out of the contents, I see which link to add and where to put it. `test_grouped_contents.py::test_missing_final_entry_names_the_destination_at_the_insertion_line`

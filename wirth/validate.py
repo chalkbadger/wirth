@@ -198,7 +198,7 @@ def _grouped_contents_errors(contents, claims):
             errors.append(f"{number}: expected '[number](#claim-anchor). Short label'")
         elif problem := _navigation_error(entry[2] or ""):
             errors.append(f"{number}: label {problem}")
-        links.append((number, entry[1] if entry else None))
+        links.append((number, len(links) - group_start + 1, entry[1] if entry else None))
 
     if group_at is None:
         errors.append(f"{contents[0][0]}: contents must have at least one task group")
@@ -207,17 +207,18 @@ def _grouped_contents_errors(contents, claims):
 
     # A skipped middle entry shifts the rest of the list. Show the first
     # correction, so the author isn't told to append a claim already present.
-    expected = [f"[{i}](#{anchor})" for i, (_, anchor) in enumerate(claims, 1)]
-    for i, (number, link) in enumerate(links):
-        if i == len(expected):
+    for i, (number, within_group, link) in enumerate(links):
+        if i == len(claims):
             errors.append(f"{number}: extra contents entry; remove it or add its claim")
             break
-        if link != expected[i]:
-            errors.append(f"{number}: expected contents link {expected[i]}")
+        expected = f"[{within_group}](#{claims[i][1]})"
+        if link != expected:
+            errors.append(f"{number}: expected contents link {expected}")
             break
     else:
-        if len(links) < len(expected):
-            errors.append(f"{contents[-1][0] + 1}: add the missing contents entry {expected[len(links)]} here, "
+        if len(links) < len(claims):
+            expected = f"[{len(links) - group_start + 1}](#{claims[len(links)][1]})"
+            errors.append(f"{contents[-1][0] + 1}: add the missing contents entry {expected} here, "
                           "followed by its label")
     return errors
 
