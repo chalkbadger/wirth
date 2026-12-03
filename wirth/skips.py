@@ -1,53 +1,49 @@
 """Compare explicit skip decorators without importing the project's Python files."""
 import ast
-from collections import Counter, defaultdict
 import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
+import tempfile
 
 
-def _git(*args):
-    result = subprocess.run(['git', *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def _git(*args, env=None, data=None):
+    result = subprocess.run(['git', '--no-optional-locks', *args], env=env, input=data, capture_output=True)
     if result.returncode:
         raise ValueError(os.fsdecode(result.stderr).strip() or 'Git command failed')
     return result.stdout
 
 
+def _raw_changes(revision):
+    diff = ('diff', '--raw', '-z', '--no-abbrev', '--find-renames', '--no-ext-diff',
+            '--no-textconv', '--relative', revision, '--', '.')
+    untracked = _git('ls-files', '--others', '--exclude-standard', '-z', '--', '.')
+    new = [name for name in untracked.split(b'\0') if name.endswith(b'.py')]
+    if not new:
+        return _git(*diff)
+    # Let Git pair unstaged moves and copies exactly as it would after staging.
+    # Intent-to-add registers paths in a disposable index without staging their contents.
+    with tempfile.TemporaryDirectory() as temp:
+        index = Path(temp) / 'index'
+        original = Path(os.fsdecode(_git('rev-parse', '--git-path', 'index').rstrip(b'\n')))
+        if original.exists():
+            shutil.copyfile(original, index)
+        env = dict(os.environ, GIT_INDEX_FILE=str(index))
+        _git('-c', 'core.hooksPath=' + temp, '--literal-pathspecs', 'add', '-N',
+             '--pathspec-from-file=-', '--pathspec-file-nul', data=b'\0'.join(new) + b'\0', env=env)
+        return _git(*diff, env=env)
+
+
 def _changes(revision):
     # Raw records give the old blob even for a rename. NUL termination preserves paths.
-    paths = {}
-    raw = _git('diff', '--raw', '-z', '--no-abbrev', '--find-renames', '--no-ext-diff',
-               '--no-textconv', '--relative', revision, '--', '.')
-    fields = iter(raw.split(b'\0')[:-1])
+    fields = iter(_raw_changes(revision).split(b'\0')[:-1])
     for header in fields:
         old_mode, _, old_blob, _, status = header[1:].split()
         old_path = os.fsdecode(next(fields))
         path = os.fsdecode(next(fields)) if status.startswith(b'R') else old_path
-        if path.endswith('.py'):
-            paths[path] = (status != b'D', old_blob if old_mode in (b'100644', b'100755')
-                           and old_path.endswith('.py') else None)
-    for name in _git('ls-files', '--others', '--exclude-standard', '-z', '--', '.').split(b'\0'):
-        path = os.fsdecode(name)
-        if path.endswith('.py'):
-            paths[path] = (True, paths.get(path, (None, None))[1])
-    # Git's diff cannot pair an untracked destination with a tracked deletion.
-    # Match exact Git contents. If there are extra identical copies, any could be new.
-    removed = Counter(blob for present, blob in paths.values() if not present and blob)
-    if removed:
-        copies = defaultdict(list)
-        for path, (present, blob) in paths.items():
-            if present and not blob:
-                try:
-                    if stat.S_ISREG(Path(path).lstat().st_mode):
-                        copies[_git('hash-object', '--', path).strip()].append(path)
-                except (OSError, ValueError):
-                    pass  # The ordinary inspection below reports unreadable files.
-        for blob, destinations in copies.items():
-            if len(destinations) <= removed[blob]:
-                for path in destinations:
-                    paths[path] = (True, blob)
-    return ((path, blob) for path, (present, blob) in paths.items() if present)
+        if path.endswith('.py') and status != b'D':
+            yield path, (old_blob if old_mode in (b'100644', b'100755') and old_path.endswith('.py') else None)
 
 
 def _skip(node):
