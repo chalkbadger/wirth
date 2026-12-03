@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import unicodedata
 
 
 # The rules enforced here are specified in contracts/claims.md.
@@ -18,6 +19,7 @@ ISSUE_SHAPE = "Issue: https://github.com/<owner>/<repo>/issues/<positive integer
 TESTS_SHAPE = "Tests: [tests/<claim_id>/](../tests/<claim_id>/)"
 ITEM_SHAPE = "- <result> `file::test_name`"
 CONTENTS_LINE = re.compile(r"- \[.*\]\(#.*\)")
+NUMBERED_ENTRY = re.compile(r"(\[[0-9]+\]\(#[^() \t]+\))\.(?: (.*))?")
 HEADING = re.compile(r"#{1,6}(?:[ \t]+(.*))?")
 CLAIM_HEADING = re.compile(r"## \[([^\]]*)\](?: (.*))?")
 GROUP_HEADING = re.compile(r"###(?:[ \t]+(.*))?")
@@ -78,6 +80,20 @@ def _defines(label, content, name):
     return re.search(pattern, content) is not None
 
 
+def _navigation_error(text):
+    # Inline code can quote Markdown literally. In prose, exclude markup that
+    # can create another link, hide a label, or change a task heading's anchor.
+    parts = text.split("`")
+    if len(parts) % 2 == 0 or any(not span or not span.isprintable() for span in parts[1::2]):
+        return "must use paired backticks around printable inline code"
+    if any(re.search(r"[\[\]<>*~\\@]|(?<!\w)_|_(?!\w)|#\d|://|www\.|&(?:#\w+|[a-z0-9]+);", part, re.I)
+           or (part and not part.isprintable()) for part in parts[::2]):
+        return "must use plain text or inline code, with only the entry number linked"
+    if not any(part.strip() for part in parts):
+        return "must be nonblank"
+    return None
+
+
 def _text_error(text):
     if not text.strip(" \t"):
         return "must be nonblank"
@@ -97,7 +113,25 @@ def _text_error(text):
     return None
 
 
-def _contents_lines(lines):
+# These enclosed letters have Unicode's Alphabetic property despite their Symbol
+# category. The slugger keeps them when it reserves a heading anchor.
+ENCLOSED_LETTER = re.compile(
+    r"[\u24b6-\u24e9\U0001f130-\U0001f149\U0001f150-\U0001f169\U0001f170-\U0001f189]"
+)
+
+
+def _unicode_anchor_character(char):
+    category = unicodedata.category(char)
+    return (char in " -" or category[0] in "LM" or category in {"Nd", "Nl", "Pc"}
+            or ENCLOSED_LETTER.fullmatch(char) is not None)
+
+
+def _task_name(text):
+    # A closing run of hashes in an ATX heading is Markdown, including in "### ###".
+    return re.sub(r"(?:^|[ \t]+)#+$", "", text.strip(" \t"))
+
+
+def _claim_links(lines, *, grouped=False):
     # The list each claim heading needs, linked by the anchor GitHub renders, which
     # counts every heading in the file when it numbers repeats.
     anchors, expected = set(), []
@@ -106,10 +140,19 @@ def _contents_lines(lines):
         if heading is None:
             continue
         text = (heading.group(1) or "").strip(" \t")
+        if grouped and not expected and GROUP_HEADING.fullmatch(line):
+            text = _task_name(text)
         # CommonMark trims one space from each end of a code span padded on both sides.
         rendered = re.sub(r"`([^`]*)`", lambda span: span[1][1:-1] if re.fullmatch(r" .*[^ ].* ", span[1])
                           else span[1], text)
-        base = re.sub(r"[^a-z0-9 _-]", "", rendered.replace("`", "").lower()).replace(" ", "-")
+        rendered = rendered.lower()
+        if grouped and not rendered.isascii():
+            # Task names may contain Unicode. GitHub keeps letters, marks, decimal
+            # and letter numbers, and connector punctuation in heading anchors.
+            base = "".join(c for c in rendered if _unicode_anchor_character(c))
+        else:
+            base = re.sub(r"[^a-z0-9 _-]", "", rendered)
+        base = base.replace(" ", "-")
         anchor, repeat = base, 0
         while anchor in anchors:
             repeat += 1
@@ -117,7 +160,7 @@ def _contents_lines(lines):
         anchors.add(anchor)
         if claim := CLAIM_HEADING.fullmatch(line):
             sentence = (claim.group(2) or "").strip(" \t")
-            expected.append(f"- [{sentence}](#{anchor})")
+            expected.append((sentence, anchor))
     return expected
 
 
@@ -132,6 +175,50 @@ def _contents_errors(contents, expected):
     if not expected:
         return [f"{number}: contents list has no claims to list; remove it or add claims"]
     return [f"{number}: contents list does not match the claims; the list should be:\n" + "\n".join(expected)]
+
+
+def _grouped_contents_errors(contents, claims):
+    errors = []
+    links = []
+    group_at = None
+    group_start = 0
+    for number, line in contents[1:]:
+        if group := GROUP_HEADING.fullmatch(line):
+            if group_at is not None and len(links) == group_start:
+                errors.append(f"{group_at}: group must have at least one entry")
+            group_at, group_start = number, len(links)
+            if problem := _navigation_error(_task_name(group[1] or "")):
+                errors.append(f"{number}: task heading {problem}")
+            continue
+        if group_at is None:
+            errors.append(f"{number}: put this entry under a task heading")
+        entry = NUMBERED_ENTRY.fullmatch(line.rstrip(" \t").removesuffix("\\"))
+        if entry is None:
+            errors.append(f"{number}: expected '[number](#claim-anchor). Short label'")
+        elif problem := _navigation_error(entry[2] or ""):
+            errors.append(f"{number}: label {problem}")
+        links.append((number, entry[1] if entry else None))
+
+    if group_at is None:
+        errors.append(f"{contents[0][0]}: contents must have at least one task group")
+    elif len(links) == group_start:
+        errors.append(f"{group_at}: group must have at least one entry")
+
+    # A skipped middle entry shifts the rest of the list. Show the first
+    # correction, so the author isn't told to append a claim already present.
+    expected = [f"[{i}](#{anchor})" for i, (_, anchor) in enumerate(claims, 1)]
+    for i, (number, link) in enumerate(links):
+        if i == len(expected):
+            errors.append(f"{number}: extra contents entry; remove it or add its claim")
+            break
+        if link != expected[i]:
+            errors.append(f"{number}: expected contents link {expected[i]}")
+            break
+    else:
+        if len(links) < len(expected):
+            errors.append(f"{contents[-1][0] + 1}: add the missing contents entry {expected[len(links)]} here, "
+                          "followed by its label")
+    return errors
 
 
 def _contract_errors(root, text, label, seen):
@@ -150,14 +237,19 @@ def _contract_errors(root, text, label, seen):
     body = nonblank_lines[0 if title.startswith(("Issue:", "## ")) else 1:]
     # An optional contents list sits directly under the title.
     contents = []
-    if title.startswith("# "):
+    if title.startswith("# ") and body and body[0][1].rstrip(" \t") == "## Contents":
+        end = next((i for i, (_, line) in enumerate(body[1:], 1) if line.startswith("## ")), len(body))
+        errors.extend(_grouped_contents_errors(body[:end], _claim_links(source_lines, grouped=True)))
+        body = body[end:]
+    elif title.startswith("# "):
         # Trailing spaces and tabs are invisible on GitHub, so they do not change a line.
         while len(contents) < len(body) and CONTENTS_LINE.fullmatch(body[len(contents)][1].rstrip(" \t")):
             number, line = body[len(contents)]
             contents.append((number, line.rstrip(" \t")))
         body = body[len(contents):]
     if contents:
-        errors.extend(_contents_errors(contents, _contents_lines(source_lines)))
+        expected = [f"- [{sentence}](#{anchor})" for sentence, anchor in _claim_links(source_lines)]
+        errors.extend(_contents_errors(contents, expected))
     ids = set()
     claim_at = None
     needs_evidence = False

@@ -54,10 +54,28 @@ To sort a long claim's evidence by topic, put `### <group name>` headings after 
 Tests line, with every result under one of them. The
 [claim rule](product.md#contracts) says when to group and when to split a claim.
 
-To give a contract a contents list, write one line under its title, such as
+To give a contract a full-sentence contents list, write one line under its title, such as
 `- [x](#x)`, and run `wirth validate`. It fails and shows every line the list needs;
 paste them in place of yours. When the claims change, it fails again and shows the new
-list. [Wirth's contract](../contracts/claims.md#contents_list_matches_claims-when-i-list-a-contracts-claims-under-its-title-wirth-validate-fails-until-each-line-links-its-claim-in-the-claims-own-words-and-order) states what the list must match.
+list. [Wirth's contract](../contracts/claims.md#contents_list_matches_claims-when-my-full-sentence-contents-list-is-out-of-date-i-see-how-to-fix-it) states what the list must match.
+
+For shorter labels, put `## Contents` below the contract title and give each task
+a `###` heading. Copy the fragment starting at `#` from the claim heading's
+permalink on GitHub. Continue numbering across groups. Write labels in plain
+text and use backticks for literal Markdown or URLs. End an entry with a
+backslash to put the next entry on its own line.
+
+```markdown
+## Contents
+
+### Run a scan
+
+[1](#runs_without_a_coding_agent-i-can-run-stay-safe-without-an-agent-and-get-guidance-if-my-python-is-too-old). Run without an agent and find a compatible Python\
+[2](#check_every_installed_agent-i-run-one-command-and-see-a-report-for-each-coding-agent-i-have-installed-or-choose-one-with---agent). Scan all installed agents or choose one with `--agent`\
+[3](#nothing_in_my_setup_changes-running-stay-safe-leaves-my-setup-unchanged-saving-writes-only-the-report). See what changes when you scan or save a report
+```
+
+[See all 21 numbered links in stay-safe's grouped contents.](https://github.com/chalkbadger/stay-safe/blob/8a64c9514b954aaa7ae03368efa17489699367c5/contracts/claims.md#run-a-scan)
 
 The [claim rule](product.md#contracts) says how to write claims and evidence and
 how to lay out contracts and test folders. [What validation checks and what a pass
