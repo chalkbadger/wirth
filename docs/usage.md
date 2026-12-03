@@ -57,7 +57,7 @@ Tests line, with every result under one of them. The
 To give a contract a full-sentence contents list, write one line under its title, such as
 `- [x](#x)`, and run `wirth validate`. It fails and shows every line the list needs;
 paste them in place of yours. When the claims change, it fails again and shows the new
-list. [Wirth's contract](../contracts/claims.md#contents_list_matches_claims-when-i-use-a-full-sentence-contents-list-wirth-validate-fails-until-each-line-links-its-claim-in-the-claims-own-words-and-order) states what the list must match.
+list. [Wirth's contract](../contracts/claims.md#contents_list_matches_claims-when-my-full-sentence-contents-list-is-out-of-date-i-see-how-to-fix-it) states what the list must match.
 
 For shorter labels, put `## Contents` below the contract title and give each task
 a `###` heading. Copy the fragment starting at `#` from the claim heading's
