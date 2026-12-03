@@ -61,21 +61,26 @@ list. [Wirth's contract](../contracts/claims.md#contents_list_matches_claims-whe
 
 For shorter labels, put `## Contents` below the contract title and give each task
 a `###` heading. Copy the fragment starting at `#` from the claim heading's
-permalink on GitHub. Continue numbering across groups. Write labels in plain
-text and use backticks for literal Markdown or URLs. End an entry with a
-backslash to put the next entry on its own line.
+permalink on GitHub. Start at 1 under each task heading. Link the number and
+leave the short label as plain text. Use backticks for literal Markdown or URLs.
+End an entry with a backslash to put the next entry on its own line.
 
 ```markdown
 ## Contents
 
-### Run a scan
+### Start here
 
-[1](#runs_without_a_coding_agent-i-can-run-stay-safe-without-an-agent-and-get-guidance-if-my-python-is-too-old). Run without an agent and find a compatible Python\
-[2](#check_every_installed_agent-i-run-one-command-and-see-a-report-for-each-coding-agent-i-have-installed-or-choose-one-with---agent). Scan all installed agents or choose one with `--agent`\
-[3](#nothing_in_my_setup_changes-running-stay-safe-leaves-my-setup-unchanged-saving-writes-only-the-report). See what changes when you scan or save a report
+[1](#complete_contracts-a-promise). Understand the promise\
+[2](#receipt-saved). Save a receipt
+
+### Next steps
+
+[1](#return-review). Review a return
 ```
 
-[See all 21 numbered links in stay-safe's grouped contents.](https://github.com/chalkbadger/stay-safe/blob/8a64c9514b954aaa7ae03368efa17489699367c5/contracts/claims.md#run-a-scan)
+When upgrading a contract that used one sequence across groups, change only the
+numbers at the start of the entries. Keep their labels, destinations and order.
+See [Wirth’s grouped contents](../contracts/claims.md#contents) for a complete example.
 
 The [claim rule](product.md#contracts) says how to write claims and evidence and
 how to lay out contracts and test folders. [What validation checks and what a pass
