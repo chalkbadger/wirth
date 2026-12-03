@@ -19,8 +19,8 @@
 Issue: https://github.com/chalkbadger/wirth/issues/1
 Tests: [tests/a_pass_means_well_formed_only/](../tests/a_pass_means_well_formed_only/)
 
-- With no Git repository or Wirth runner configuration, I cite a test file that would fail, and Wirth reports `contract structure valid` without running it. `test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute`
-- I cite `test_observation` in a binary file with no tests, and Wirth accepts the reference because the name appears as a whole word. `test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text`
+- When I cite a failing test file in a folder with no Git repository or Wirth runner configuration, Wirth reports `contract structure valid` without running the file. `test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute`
+- When I cite a binary file that contains `test_observation` as a whole word, Wirth accepts the reference even though the file has no tests. `test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text`
 
 ## [catches_incomplete_contracts] When I run `wirth validate` on an incomplete contract or one that cites a missing test, the command fails.
 Issue: https://github.com/chalkbadger/wirth/issues/1
