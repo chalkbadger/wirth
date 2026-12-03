@@ -4,7 +4,8 @@
 - [When validation fails, I see every problem with its file and line, and the command exits unsuccessfully.](#failures_say_what_to_fix-when-validation-fails-i-see-every-problem-with-its-file-and-line-and-the-command-exits-unsuccessfully)
 - [When validation passes, I know my contracts are well formed and nothing more: no tests ran.](#a_pass_means_well_formed_only-when-validation-passes-i-know-my-contracts-are-well-formed-and-nothing-more-no-tests-ran)
 - [When I put something validation does not recognize in a contract or in `contracts/`, it fails instead of ignoring it.](#rejects_anything_unexpected-when-i-put-something-validation-does-not-recognize-in-a-contract-or-in-contracts-it-fails-instead-of-ignoring-it)
-- [When I list a contract's claims under its title, `wirth validate` fails until each line links its claim in the claim's own words and order.](#contents_list_matches_claims-when-i-list-a-contracts-claims-under-its-title-wirth-validate-fails-until-each-line-links-its-claim-in-the-claims-own-words-and-order)
+- [When I use a full-sentence contents list, `wirth validate` fails until each line links its claim in the claim's own words and order.](#contents_list_matches_claims-when-i-use-a-full-sentence-contents-list-wirth-validate-fails-until-each-line-links-its-claim-in-the-claims-own-words-and-order)
+- [When I group my contents by task, I can link each number to its claim in order and choose my own labels.](#grouped_contents_reach_claims-when-i-group-my-contents-by-task-i-can-link-each-number-to-its-claim-in-order-and-choose-my-own-labels)
 - [When I sort a claim's evidence under group headings, `wirth validate` fails unless every result is in a group and every group has a unique name and evidence.](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence)
 
 ## [catches_incomplete_contracts] When I run `wirth validate` on an incomplete contract or one that cites a missing test, the command fails.
@@ -120,7 +121,7 @@ Tests: [tests/rejects_anything_unexpected/](../tests/rejects_anything_unexpected
 - I put something other than a `.md` file in `contracts/`, and it fails. `test_contract_inputs.py::test_unexpected_entries_are_reported`
 - I make `contracts/` a file, and it fails. `test_contract_inputs.py::test_discovery_directory_that_is_a_file_fails`
 
-## [contents_list_matches_claims] When I list a contract's claims under its title, `wirth validate` fails until each line links its claim in the claim's own words and order.
+## [contents_list_matches_claims] When I use a full-sentence contents list, `wirth validate` fails until each line links its claim in the claim's own words and order.
 Issue: https://github.com/chalkbadger/wirth/issues/38
 Tests: [tests/contents_list_matches_claims/](../tests/contents_list_matches_claims/)
 
@@ -130,6 +131,16 @@ Tests: [tests/contents_list_matches_claims/](../tests/contents_list_matches_clai
 - I start a list with one line, right or wrong, with or without trailing spaces, and `wirth validate` shows every line the list needs; I paste them in place of mine, and it passes. `test_contents.py::test_one_line_shows_every_line_the_list_needs`
 - I write claims whose headings repeat or carry punctuation and code spans, and the links it expects are the ones GitHub renders. `test_anchors.py::test_links_match_the_anchors_github_renders`
 - I put list lines anywhere but directly under the title, and it fails as it did before lists. `test_contents.py::test_list_away_from_the_title_fails_as_today`
+
+## [grouped_contents_reach_claims] When I group my contents by task, I can link each number to its claim in order and choose my own labels.
+Issue: https://github.com/chalkbadger/wirth/issues/42
+Tests: [tests/grouped_contents_reach_claims/](../tests/grouped_contents_reach_claims/)
+
+- I change my task headings and short labels, and validation accepts the numbered links across groups. `test_grouped_contents.py::test_follow_numbers_across_groups_with_my_own_labels`
+- I break the numbering, claim order or destination, and the error points to the entry to fix. `test_grouped_contents.py::test_incorrect_number_or_destination_identifies_the_entry_to_fix`
+- I leave off the last entry, and the error gives its destination and the line where I can add it. `test_grouped_contents.py::test_missing_final_entry_names_the_destination_at_the_insertion_line`
+- I leave an entry without a plain label or outside a named group, or leave a group empty, and validation points to the problem. `test_grouped_contents.py::test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group`
+- I give a task heading the same anchor as a claim, and validation expects the numbered link to reach the claim. `test_grouped_contents.py::test_a_task_heading_can_take_a_claims_anchor`
 
 ## [evidence_groups_are_checked] When I sort a claim's evidence under group headings, `wirth validate` fails unless every result is in a group and every group has a unique name and evidence.
 Issue: https://github.com/chalkbadger/wirth/issues/39
