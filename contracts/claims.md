@@ -13,14 +13,15 @@
 
 [5](#contents_list_matches_claims-when-my-full-sentence-contents-list-is-out-of-date-i-see-how-to-fix-it). Link the full claim sentences\
 [6](#grouped_contents_reach_claims-i-can-group-claims-by-task-and-put-my-own-label-beside-each-numbered-link). Group short labels by task\
-[7](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic
+[7](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic\
+[8](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test
 
 ## [a_pass_means_well_formed_only] When `wirth validate` says my contract has the required structure, I still need to run the tests and judge whether they support my claims.
 Issue: https://github.com/chalkbadger/wirth/issues/1
 Tests: [tests/a_pass_means_well_formed_only/](../tests/a_pass_means_well_formed_only/)
 
-- When I cite a failing test file in a folder with no Git repository or Wirth runner configuration, Wirth reports `contract structure valid` without running the file. `test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute`
-- When I cite a binary file that contains `test_observation` as a whole word, Wirth accepts the reference even though the file has no tests. `test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text`
+- When I cite a failing test file in a folder with no Git repository or Wirth runner configuration, Wirth reports `contract structure valid` without running the file. [View test](../tests/a_pass_means_well_formed_only/test_validation_result.py#L6 "test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute")
+- When I cite a binary file that contains `test_observation` as a whole word, Wirth accepts the reference even though the file has no tests. [View test](../tests/a_pass_means_well_formed_only/test_validation_result.py#L21 "test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text")
 
 ## [catches_incomplete_contracts] When I run `wirth validate` on an incomplete contract or one that cites a missing test, the command fails.
 Issue: https://github.com/chalkbadger/wirth/issues/1
@@ -68,7 +69,7 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 ### How to cite a test
 
 - I end each result with `file::test_name`, the file relative to the tests folder, and it passes. `test_evidence_items.py::test_items_name_a_file_in_the_tests_folder_and_a_test`
-- I end a result without a test in a code span, and it fails at that line. `test_evidence_items.py::test_item_must_end_with_a_test_code_span`
+- When I type a test citation as plain text, Wirth points to that line and shows me how to write the citation in backticks. `test_evidence_items.py::test_item_must_end_with_a_test_code_span`
 - I give a test name without its file, and it tells me to write `file::test_name`. `test_evidence_items.py::test_test_must_name_its_file_and_test`
 - I give a test name that does not match `[A-Za-z_][A-Za-z0-9_]*`, and it fails, showing that rule. `test_evidence_items.py::test_test_name_must_be_an_identifier`
 - I paste a test with its class, as pytest prints it, and it tells me to drop the class. `test_evidence_items.py::test_test_name_without_its_class`
@@ -208,3 +209,11 @@ Tests: [tests/evidence_groups_are_checked/](../tests/evidence_groups_are_checked
 - In a claim with groups, I put a result above the first group, leave a group without evidence, repeat a group name or write a name that breaks the plain-text rule, and it fails at that line. `test_groups.py::test_broken_groups_fail_at_their_line`
 - I put a group heading before the first claim, and it fails as it did before groups. `test_groups.py::test_group_heading_before_the_first_claim_fails_as_today`
 - I break a group and a later claim, and I see both errors. `test_groups.py::test_group_error_keeps_later_claim_errors`
+
+## [linked_evidence_opens_test] When I link an example to its test, I can check that the link opens the line I cited.
+Issue: https://github.com/chalkbadger/wirth/issues/51
+Tests: [tests/linked_evidence_opens_test/](../tests/linked_evidence_opens_test/)
+
+- When I use a View test link for one example and backticks for another, Wirth reports `contract structure valid`. `test_links.py::test_linked_and_plain_citations_pass_together`
+- When I rename either of two linked tests, Wirth names the missing test at the example that cites it. `test_links.py::test_renaming_either_linked_test_reports_the_missing_name`
+- When my link points to another file or the wrong line, Wirth tells me which test the link should open. `test_links.py::test_link_to_another_function_or_file_names_the_line_to_fix`
