@@ -155,9 +155,17 @@ class NewSkipsTests(ValidatorTestCase):
         self.assert_cli_errors(self.check(), ['new.py:1: newly skipped test test_new'])
         self.source('duplicate.py', old)
         result = self.check()
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('test_existing', result.stderr)
-        self.assertIn('new.py:1: newly skipped test test_new', result.stderr)
+        self.assertEqual(result.returncode, 1)
+        lines = result.stderr.splitlines()
+        self.assertIn('new.py:1: newly skipped test test_new', lines)
+        lines.remove('new.py:1: newly skipped test test_new')
+        self.assertIn(lines, [['moved.py:1: newly skipped test test_existing'],
+                              ['duplicate.py:1: newly skipped test test_existing']])
+        Path('duplicate.py').unlink()
+        self.source('moved.py', '# moved with an edit\n' + old)
+        index = Path('.git/index').read_bytes()
+        self.assert_cli_errors(self.check(), ['new.py:1: newly skipped test test_new'])
+        self.assertEqual(Path('.git/index').read_bytes(), index)
 
     def test_unittest_runTest_is_checked_only_when_the_loader_selects_it(self):
         # https://github.com/python/cpython/blob/d03b868578a29d9d64f829459b584eed48862056/Lib/unittest/loader.py#L90-L97
