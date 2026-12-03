@@ -4,7 +4,7 @@
 
 ### Check a contract
 
-[1](#a_pass_means_well_formed_only-when-validation-passes-i-know-my-contracts-are-well-formed-and-nothing-more-no-tests-ran). Understand what a pass means\
+[1](#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims). Understand what a pass means\
 [2](#catches_incomplete_contracts-when-i-run-wirth-validate-on-an-incomplete-contract-or-one-that-cites-a-missing-test-the-command-fails). Find missing contract details or tests\
 [3](#rejects_anything_unexpected-when-i-put-something-validation-does-not-recognize-in-a-contract-or-in-contracts-it-fails-instead-of-ignoring-it). Spot unsupported files or Markdown\
 [4](#failures_say_what_to_fix-when-validation-fails-i-see-every-problem-with-its-file-and-line-and-the-command-exits-unsuccessfully). Find the line to fix
@@ -15,12 +15,12 @@
 [6](#grouped_contents_reach_claims-i-can-group-claims-by-task-and-put-my-own-label-beside-each-numbered-link). Group short labels by task\
 [7](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic
 
-## [a_pass_means_well_formed_only] When validation passes, I know my contracts are well formed and nothing more: no tests ran.
+## [a_pass_means_well_formed_only] When `wirth validate` says my contract has the required structure, I still need to run the tests and judge whether they support my claims.
 Issue: https://github.com/chalkbadger/wirth/issues/1
 Tests: [tests/a_pass_means_well_formed_only/](../tests/a_pass_means_well_formed_only/)
 
-- I cite a test file that would fail if run, in a folder with no runner configuration and no Git repository, and run `wirth validate`; it exits zero, says checks were not run and evidence adequacy was not assessed, and the test file never runs. `test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute`
-- I cite a file that is not a test, or not text, and it passes when the named test appears in it as a whole word. `test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text`
+- With no Git repository or Wirth runner configuration, I cite a test file that would fail, and Wirth reports `contract structure valid` without running it. `test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute`
+- I cite `test_observation` in a binary file with no tests, and Wirth accepts the reference because the name appears as a whole word. `test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text`
 
 ## [catches_incomplete_contracts] When I run `wirth validate` on an incomplete contract or one that cites a missing test, the command fails.
 Issue: https://github.com/chalkbadger/wirth/issues/1
