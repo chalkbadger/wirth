@@ -26,7 +26,7 @@ def main():
     if base is not None:
         errors.extend(new_skip_errors(base))
     if errors:
-        if scope and (base is not None or args.no_skip_check):
+        if scope:
             errors.insert(0, scope)
         print(*errors, sep="\n", file=sys.stderr)
         return 1

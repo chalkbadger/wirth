@@ -86,5 +86,5 @@ class NameTests(ValidatorTestCase):
         self.evidence('.gitignore')
         self.write_check('.gitignore')
         result = self.cli('validate')
-        self.assert_cli_errors(result, [
+        self.assert_standalone_errors(result, [
             "contracts/one.md:6: evidence reference: invalid evidence-path segment '.gitignore'"])

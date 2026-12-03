@@ -43,7 +43,7 @@ Then, from your project's root, run:
 wirth validate
 ```
 
-A [standalone project](../contracts/claims.md#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims) can validate its contracts without Git or a test runner. A successful run says the skip comparison was omitted.
+A [standalone project](../contracts/claims.md#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims) can validate its contracts without Git or a test runner. The output identifies the omitted skip comparison, including when the contract has errors.
 
 Put Markdown contracts directly in `contracts/`, for example
 `contracts/claims.md`:

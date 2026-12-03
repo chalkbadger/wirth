@@ -58,12 +58,12 @@ class GroupedContentsTests(ValidatorTestCase):
 
     def test_missing_final_entry_names_the_destination_at_the_insertion_line(self):
         self.write(self.contract('### Tasks', FIRST, SECOND))
-        self.assert_cli_errors(self.cli('validate'), [
+        self.assert_standalone_errors(self.cli('validate'), [
             'contracts/one.md:8: add the missing contents entry [3](#return-review) here, followed by its label'])
 
     def test_missing_final_entry_uses_the_next_number_in_its_group(self):
         self.write(self.contract('### Tasks', FIRST, '### More', SECOND.replace('[2]', '[1]')))
-        self.assert_cli_errors(self.cli('validate'), [
+        self.assert_standalone_errors(self.cli('validate'), [
             'contracts/one.md:9: add the missing contents entry [2](#return-review) here, followed by its label'])
 
     def test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group(self):

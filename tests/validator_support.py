@@ -103,6 +103,10 @@ sys.exit(main())
         self.assertEqual(result.stdout, '')
         self.assertCountEqual(result.stderr.splitlines(), expected_lines)
 
+    def assert_standalone_errors(self, result, expected_lines):
+        self.assertEqual(result.stderr.splitlines()[0], 'skip comparison not run: outside a Git working tree')
+        self.assert_cli_errors(result, ['skip comparison not run: outside a Git working tree', *expected_lines])
+
     def assert_cli_failure(self, reason, label='contracts/one.md'):
         result = self.cli('validate')
         self.assertNotEqual(result.returncode, 0)

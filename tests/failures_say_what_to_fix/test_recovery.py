@@ -108,7 +108,7 @@ from wirth.__main__ import main
 sys.exit(main())
 '''
         result = self.run_command([sys.executable, '-c', script, 'validate'])
-        self.assert_cli_errors(result, [
+        self.assert_standalone_errors(result, [
             "contracts/one.md:3: expected '# <nonblank title>'",
             'contracts/one.md:8: claim must be nonblank',
             'contracts/one.md:12: evidence result must be nonblank',

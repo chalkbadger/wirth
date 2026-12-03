@@ -7,7 +7,7 @@ class CommandErrorTests(ValidatorTestCase):
         result = self.cli('validate')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, '')
-        self.assertCountEqual(result.stderr.splitlines(), [
+        self.assert_standalone_errors(result, [
             'contracts/one.md:3: claim must be nonblank',
             'contracts/one.md:6: evidence result must be nonblank'])
 

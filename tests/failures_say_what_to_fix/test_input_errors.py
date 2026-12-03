@@ -104,7 +104,7 @@ class InputErrorTests(ValidatorTestCase):
     def test_unreadable_contract_names_file_and_other_contract_is_checked(self):
         self.write(self.other_contract(''), name='two.md')
         result = self.denied_cli(self.root / 'contracts/one.md')
-        self.assert_cli_errors(result, [
+        self.assert_standalone_errors(result, [
             'contracts/one.md: cannot read Markdown: denied by fixture',
             'contracts/two.md:3: claim must be nonblank'])
 
@@ -116,14 +116,14 @@ class InputErrorTests(ValidatorTestCase):
 
     def test_unreadable_contracts_directory_is_reported(self):
         result = self.denied_cli(self.root / 'contracts')
-        self.assert_cli_errors(result, ['cannot discover contracts/: denied by fixture'])
+        self.assert_standalone_errors(result, ['cannot discover contracts/: denied by fixture'])
 
     def test_denied_evidence_listing_retains_other_contract_error(self):
         self.evidence('checks/proof.py')
         self.write_check('checks/proof.py')
         self.write(self.other_contract(''), name='two.md')
         result = self.denied_cli(self.folder / 'checks', listing_only=True)
-        self.assert_cli_errors(result, [
+        self.assert_standalone_errors(result, [
             'contracts/one.md:6: evidence reference: denied by fixture',
             'contracts/two.md:3: claim must be nonblank'])
 
@@ -154,6 +154,6 @@ class InputErrorTests(ValidatorTestCase):
     def test_unreadable_evidence_file_names_its_line_and_other_contract_is_checked(self):
         self.write(self.other_contract(''), name='two.md')
         result = self.denied_cli(self.folder / 'check.py')
-        self.assert_cli_errors(result, [
+        self.assert_standalone_errors(result, [
             'contracts/one.md:6: evidence reference: cannot read: denied by fixture',
             'contracts/two.md:3: claim must be nonblank'])

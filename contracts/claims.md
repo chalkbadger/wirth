@@ -213,6 +213,8 @@ Tests: [tests/default_skip_comparison/](../tests/default_skip_comparison/)
 - When my PR checkout or event data cannot identify the comparison, validation exits unsuccessfully and tells me what it could not use. `test_default.py::test_pr_missing_metadata_objects_or_candidate_prevent_success`
 - When I explicitly omit the skip check, the command says so and still reports contract errors. `test_default.py::test_opt_out_keeps_contract_errors_and_conflicts_with_an_explicit_base`
 - When my Git checkout is empty or broken, ordinary validation tells me why it cannot compare my changes. `test_default.py::test_unborn_or_broken_repository_does_not_silently_omit_the_check`
+- When my standalone contract is invalid, I see the omitted skip comparison before its ordinary errors. `test_default.py::test_invalid_standalone_contract_names_the_omitted_comparison_first`
+- When my shallow PR checkout has both commit objects but lacks their common history, validation fails and tells me to fetch it. `test_default.py::test_shallow_pr_with_both_commits_requires_their_common_history`
 
 ## [contents_list_matches_claims] When my full-sentence contents list is out of date, I see how to fix it.
 Issue: https://github.com/chalkbadger/wirth/issues/38

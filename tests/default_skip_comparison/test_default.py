@@ -146,3 +146,28 @@ class DefaultComparisonTests(ValidatorTestCase):
         self.assertEqual(result.stderr.splitlines(), [
             'skip comparison not run: outside a Git working tree',
             'contracts/one.md:3: claim must be nonblank'])
+
+    def test_shallow_pr_with_both_commits_requires_their_common_history(self):
+        import tempfile
+        repo = self.root.as_uri()
+        base = self.init()
+        self.git('branch', 'target', base)
+        names = ['one', 'two', 'three', 'four', 'five', 'six']
+        for name in names:
+            self.skip(name)
+        self.commit()
+        head = self.git('rev-parse', 'HEAD')
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        checkout = Path(temp.name) / 'checkout'
+        self.git('clone', '-q', '--depth=1', '--branch', 'topic', repo, str(checkout))
+        self.root = checkout
+        self.git('fetch', '-q', '--depth=1', 'origin', 'target')
+        for sha in (base, head):
+            self.git('cat-file', '-e', sha + '^{commit}')
+        result = self.pr(base, head)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn('common history', result.stderr)
+        self.assertEqual(result.stdout, '')
+        self.git('fetch', '-q', '--unshallow', 'origin')
+        self.skips(self.pr(base, head), *names)
