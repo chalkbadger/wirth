@@ -4,15 +4,9 @@ import os
 from pathlib import Path
 import shutil
 import stat
-import subprocess
 import tempfile
 
-
-def _git(*args, env=None, data=None):
-    result = subprocess.run(['git', '--no-optional-locks', *args], env=env, input=data, capture_output=True)
-    if result.returncode:
-        raise ValueError(os.fsdecode(result.stderr).strip() or 'Git command failed')
-    return result.stdout
+from .skip_base import git as _git
 
 
 def _raw_changes(revision):

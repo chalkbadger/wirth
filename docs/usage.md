@@ -43,7 +43,7 @@ Then, from your project's root, run:
 wirth validate
 ```
 
-[No Git repository or runner configuration is required.](../contracts/claims.md)
+A [standalone project](../contracts/claims.md#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims) can validate its contracts without Git or a test runner. A successful run says the skip comparison was omitted.
 
 Put Markdown contracts directly in `contracts/`, for example
 `contracts/claims.md`:
@@ -97,23 +97,32 @@ means](../contracts/claims.md) are stated as claims in Wirth's own contract.
 
 ### Compare a change for new Python skips
 
-From the project root, compare your working files with any locally available Git
-commit. To check edits before committing, run:
+In a Git working tree, run `wirth validate`. It checks the contracts and the
+current files, including pending edits and new files Git does not ignore. If
+a change newly skips a supported Python test, Wirth exits nonzero and lists
+each affected test with the file and line of its decorator. Contract errors
+remain visible on the same run.
 
-```sh
-wirth validate --base HEAD
-```
+Locally, Wirth compares with the common ancestor of `HEAD` and the first
+available target among `origin/HEAD`, local `main`, and local `master`.
+Without a local target, the comparison covers pending edits against `HEAD`.
+The output names the scope and commit. Wirth never fetches history.
 
-In pull request CI, check out the candidate and fetch the base commit, then pass
-its SHA to `--base`. Use the SHA of the common ancestor if you want to compare
-only changes made on the PR branch. If a change introduces a supported skip,
-Wirth exits nonzero and lists each affected test with the file and line of its
-decorator. You also see any ordinary contract errors.
+In a GitHub Actions PR, check out the PR head or its test merge and make the
+target and head history available. For example, give `actions/checkout`
+`fetch-depth: 0`, then run `wirth validate`. Wirth compares that checkout
+with its common ancestor with the PR event’s target commit. A wrong checkout
+or missing comparison data fails validation.
 
-The [comparison](../contracts/claims.md#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips) reads changed
-`.py` files, including new files Git does not ignore. It recognizes the literal
-decorators `@unittest.skip(...)`, `@pytest.mark.skip` and `@pytest.mark.skip(...)`
-on test functions, methods and classes. Names start with `test`, or use
-unittest’s `runTest` fallback when a test case has no test-prefixed methods.
-Wirth reads the source without importing it. It does not evaluate conditions, resolve
-decorator aliases or tell you which tests ran.
+Use `wirth validate --base <revision>` to compare directly against a different
+commit, or `wirth validate --no-skip-check` to check contracts alone. Choose
+one option per run. A new Git repository needs its first commit for automatic
+comparison.
+
+The [test comparison](../contracts/claims.md#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips)
+recognizes the literal decorators `@unittest.skip(...)`, `@pytest.mark.skip`
+and `@pytest.mark.skip(...)` on test functions, methods and classes. Names
+start with `test`, or use unittest’s `runTest` fallback when a test case has
+no test-prefixed methods. Wirth reads the source without importing it. It
+does not evaluate conditions, resolve decorator aliases or tell you which
+tests ran.

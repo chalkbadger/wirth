@@ -71,6 +71,7 @@ class DefaultComparisonTests(ValidatorTestCase):
                 self.git('update-ref', '-d', 'refs/heads/' + ref)
         self.skips(self.cli('validate', '--base', base), 'committed', 'pending')
 
+    # https://github.com/github/docs/blob/b54b5447c0b107279a7338bcd209c4dba05d7598/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md#L520-L540
     def test_pr_head_and_test_merge_compare_only_the_candidate_changes(self):
         self.skip('historical')
         fork = self.init()

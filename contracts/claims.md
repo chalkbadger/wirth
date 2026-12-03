@@ -12,7 +12,8 @@
 [2](#catches_incomplete_contracts-when-i-run-wirth-validate-on-an-incomplete-contract-or-one-that-cites-a-missing-test-the-command-fails). Find missing contract details or tests\
 [3](#rejects_anything_unexpected-when-i-put-something-validation-does-not-recognize-in-a-contract-or-in-contracts-it-fails-instead-of-ignoring-it). Spot unsupported files or Markdown\
 [4](#failures_say_what_to_fix-when-validation-fails-i-see-every-problem-with-its-file-and-line-and-the-command-exits-unsuccessfully). Find the line to fix\
-[5](#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips). Find tests my change skips
+[5](#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips). Find tests my change skips\
+[6](#default_skip_comparison-when-i-validate-my-project-i-see-which-changes-wirth-checked-for-newly-skipped-tests). Understand what ordinary validation compares
 
 ### Organize a contract
 
@@ -31,8 +32,8 @@ Tests: [tests/installs_with_python_39/](../tests/installs_with_python_39/)
 Issue: https://github.com/chalkbadger/wirth/issues/1
 Tests: [tests/a_pass_means_well_formed_only/](../tests/a_pass_means_well_formed_only/)
 
-- When I cite a failing test file in a folder with no Git repository or Wirth runner configuration, Wirth reports `contract structure valid` without running the file. [View test](../tests/a_pass_means_well_formed_only/test_validation_result.py#L6 "test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute")
-- When I cite a binary file that contains `test_observation` as a whole word, Wirth accepts the reference even though the file has no tests. [View test](../tests/a_pass_means_well_formed_only/test_validation_result.py#L21 "test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text")
+- When I validate a standalone folder containing a failing test, Wirth reports valid contract structure and an omitted skip comparison without executing the file. [View test](../tests/a_pass_means_well_formed_only/test_validation_result.py#L6 "test_validation_result.py::test_valid_cli_is_structure_only_and_does_not_execute")
+- When I cite a binary file that contains `test_observation` as a whole word, Wirth accepts the reference even though the file has no tests. [View test](../tests/a_pass_means_well_formed_only/test_validation_result.py#L22 "test_validation_result.py::test_referenced_file_need_not_be_a_check_or_readable_text")
 
 ## [catches_incomplete_contracts] When I run `wirth validate` on an incomplete contract or one that cites a missing test, the command fails.
 Issue: https://github.com/chalkbadger/wirth/issues/1
@@ -201,6 +202,17 @@ Tests: [tests/newly_skipped_python_tests/](../tests/newly_skipped_python_tests/)
 - When I move an unchanged skipped test before staging, I see no new skip for the move and still see other newly skipped tests and extra copies. `test_skips.py::test_unstaged_moves_preserve_skips_without_hiding_new_copies`
 - When I skip the sole `runTest` on a unittest test case, Wirth reports it whether I decorate the class or its method. `test_skips.py::test_unittest_runTest_is_checked_only_when_the_loader_selects_it`
 - When two classes use the same test name and my change skips the second one, Wirth identifies the second class and its method. `test_skips.py::test_same_method_name_in_two_classes_preserves_the_new_skip`
+
+## [default_skip_comparison] When I validate my project, I see which changes Wirth checked for newly skipped tests.
+Issue: https://github.com/chalkbadger/wirth/issues/57
+Tests: [tests/default_skip_comparison/](../tests/default_skip_comparison/)
+
+- When my edits skip six uncited tests and break a contract, ordinary validation lists all six decorator locations and the contract error. `test_default.py::test_default_reports_all_six_uncited_skips_and_contract_errors`
+- When I validate locally, the output identifies the available target branch and commit or says it checked only pending edits. `test_default.py::test_default_target_order_and_pending_only_fallback`
+- When I validate a PR head or its test merge, I see only skips introduced by the candidate since it diverged from the target. `test_default.py::test_pr_head_and_test_merge_compare_only_the_candidate_changes`
+- When my PR checkout or event data cannot identify the comparison, validation exits unsuccessfully and tells me what it could not use. `test_default.py::test_pr_missing_metadata_objects_or_candidate_prevent_success`
+- When I explicitly omit the skip check, the command says so and still reports contract errors. `test_default.py::test_opt_out_keeps_contract_errors_and_conflicts_with_an_explicit_base`
+- When my Git checkout is empty or broken, ordinary validation tells me why it cannot compare my changes. `test_default.py::test_unborn_or_broken_repository_does_not_silently_omit_the_check`
 
 ## [contents_list_matches_claims] When my full-sentence contents list is out of date, I see how to fix it.
 Issue: https://github.com/chalkbadger/wirth/issues/38
