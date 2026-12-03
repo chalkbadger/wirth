@@ -18,7 +18,9 @@ TESTS_SHAPE = 'Tests: [tests/<claim_id>/](../tests/<claim_id>/)'
 
 class ValidatorTestCase(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(self.root)
         (self.root / 'contracts').mkdir()

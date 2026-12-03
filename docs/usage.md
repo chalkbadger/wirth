@@ -22,7 +22,7 @@ Naming a skill works in any repository, with or without the README's opt-in line
 
 ## Local contract validation
 
-Python 3.11 or newer is required. Install Wirth with [pipx](https://pipx.pypa.io/):
+[Python 3.9 or newer](../pyproject.toml) is required. Install Wirth with [pipx](https://pipx.pypa.io/):
 
 ```sh
 pipx install git+https://github.com/chalkbadger/wirth
