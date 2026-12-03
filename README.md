@@ -41,8 +41,8 @@ reviewed PR accepts the change](docs/product.md#acceptance).
 
 - The [refine](skills/wirth-refinement/SKILL.md) and
   [review](skills/wirth-review/SKILL.md) skills.
-- `wirth validate`, which [checks contract structure only](contracts/claims.md);
-  [Usage](docs/usage.md#local-contract-validation) shows how to run it.
+- [Local contract validation](docs/usage.md#local-contract-validation) with `wirth validate`.
+  Use [`--base`](docs/usage.md#compare-a-change-for-new-python-skips) to see which Python tests a change skips.
 - `wirth check` [is not built yet](https://github.com/chalkbadger/wirth/issues/17).
 
 ## Why Wirth exists

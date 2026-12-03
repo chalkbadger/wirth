@@ -11,7 +11,8 @@
 [1](#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims). Understand what a pass means\
 [2](#catches_incomplete_contracts-when-i-run-wirth-validate-on-an-incomplete-contract-or-one-that-cites-a-missing-test-the-command-fails). Find missing contract details or tests\
 [3](#rejects_anything_unexpected-when-i-put-something-validation-does-not-recognize-in-a-contract-or-in-contracts-it-fails-instead-of-ignoring-it). Spot unsupported files or Markdown\
-[4](#failures_say_what_to_fix-when-validation-fails-i-see-every-problem-with-its-file-and-line-and-the-command-exits-unsuccessfully). Find the line to fix
+[4](#failures_say_what_to_fix-when-validation-fails-i-see-every-problem-with-its-file-and-line-and-the-command-exits-unsuccessfully). Find the line to fix\
+[5](#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips). Find tests my change skips
 
 ### Organize a contract
 
@@ -140,7 +141,7 @@ Tests: [tests/failures_say_what_to_fix/](../tests/failures_say_what_to_fix/)
 ### Command errors and exit status
 
 - I run `wirth validate` on a broken contract, and it exits nonzero, prints each problem with its line and prints no success message. `test_command_errors.py::test_invalid_content_reports_lines_without_success`
-- I run it with no command, another command or an extra option, and it prints usage and exits nonzero. `test_command_errors.py::test_only_validate_command`
+- I run it with no command, another command or an unknown option, and it prints usage and exits nonzero. `test_command_errors.py::test_only_validate_command`
 
 ### Errors across claims and contracts
 
@@ -184,6 +185,19 @@ Tests: [tests/failures_say_what_to_fix/](../tests/failures_say_what_to_fix/)
 - I start with a claim and leave blank lines, and I still see the later claim and result errors. `test_recovery.py::test_later_errors_survive_first_claim_recovery_and_blank_lines`
 - I write a malformed heading and blank lines, and I still see the later errors. `test_recovery.py::test_later_errors_survive_malformed_heading_and_blank_lines`
 - I leave blank lines between every part of a valid contract, and it passes. `test_recovery.py::test_valid_contract_with_blank_lines_passes`
+
+## [newly_skipped_python_tests] When I compare my change with a base revision, I see which Python tests it newly skips.
+Issue: https://github.com/chalkbadger/wirth/issues/57
+Tests: [tests/newly_skipped_python_tests/](../tests/newly_skipped_python_tests/)
+
+- When I skip six uncited tests with Python decorators on tests and classes, one run lists all six names with the file and line of the decorator. `test_skips.py::test_six_newly_disabled_tests_include_class_methods_and_untracked_files`
+- When I keep or remove old skips and add only comments, strings, conditional markers or an ignored file, I see a successful comparison. `test_skips.py::test_existing_skips_removed_skips_and_lookalikes_do_not_fail`
+- When I compare uncommitted edits with two different commits, each result lists just the tests newly skipped since that commit. `test_skips.py::test_current_tree_is_compared_to_the_requested_commit`
+- When my contract has an error and my change skips a test, the command exits unsuccessfully and shows both problems. `test_skips.py::test_new_skip_and_contract_error_are_both_reported`
+- When I name a missing base, the command exits unsuccessfully and names that revision. `test_skips.py::test_missing_base_names_the_revision`
+- When changed Python files cannot be inspected, I see which files prevented comparison alongside new skips in other files. `test_skips.py::test_uninspectable_python_files_are_named_and_other_files_are_checked`
+- When I skip a derived test class, I see its inherited test names or which base class prevented Wirth from identifying them. `test_skips.py::test_class_skip_identifies_inherited_tests_and_uninspectable_bases`
+- When I rename a file with Git and leave its skipped test unchanged, the comparison succeeds. `test_skips.py::test_moving_a_file_preserves_an_existing_skip`
 
 ## [contents_list_matches_claims] When my full-sentence contents list is out of date, I see how to fix it.
 Issue: https://github.com/chalkbadger/wirth/issues/38

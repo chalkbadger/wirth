@@ -5,8 +5,9 @@ from validator_support import ValidatorTestCase
 
 
 class NewSkipsTests(ValidatorTestCase):
-    # Decorator behavior: docs.python.org/3/library/unittest.html#skipping-tests-and-expected-failures
-    # and docs.pytest.org/en/stable/how-to/skipping.html#skipping-test-functions
+    # Unconditional skip semantics in the test runners:
+    # https://github.com/python/cpython/blob/d03b868578a29d9d64f829459b584eed48862056/Lib/unittest/case.py#L147-L170
+    # https://github.com/pytest-dev/pytest/blob/b55ab2aabb68c0ce94c3903139b062d0c2790152/src/_pytest/skipping.py#L167-L190
     def source(self, path, code):
         Path(path).write_text(textwrap.dedent(code).lstrip('\n'), encoding='utf-8')
 

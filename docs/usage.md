@@ -94,3 +94,23 @@ See [Wirth’s grouped contents](../contracts/claims.md#contents) for a complete
 The [claim rule](product.md#contracts) says how to write claims and evidence and
 how to lay out contracts and test folders. [What validation checks and what a pass
 means](../contracts/claims.md) are stated as claims in Wirth's own contract.
+
+### Compare a change for new Python skips
+
+From the project root, compare your working files with any locally available Git
+commit. To check edits before committing, run:
+
+```sh
+wirth validate --base HEAD
+```
+
+In pull request CI, check out the candidate and fetch the base commit, then pass
+its SHA to `--base`. Use the SHA of the common ancestor if you want to compare
+only changes made on the PR branch. The command checks the contracts as usual.
+
+The [comparison](../contracts/claims.md#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips) reads changed
+`.py` files, including new files Git does not ignore. It recognizes the literal
+decorators `@unittest.skip(...)`, `@pytest.mark.skip` and `@pytest.mark.skip(...)`
+on test functions, methods and classes. Test names start with `test`. Wirth
+reads the source without importing it. It does not evaluate conditions, resolve
+decorator aliases or tell you which tests ran.
