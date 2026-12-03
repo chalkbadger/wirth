@@ -149,7 +149,8 @@ item or report it as a finding. Group matching results when reporting them.
 
 Use the [claim rule](product.md#contracts) to compare claims with the proposed
 change and user-facing documentation. Flag promises in that documentation without
-supporting evidence.
+supporting evidence. Use the [worked example](product.md#review-an-evidence-sentence)
+to review the wording of evidence items.
 Judge claim and result text as rendered on GitHub, including hidden content and
 unchecked links.
 

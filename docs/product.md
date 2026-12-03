@@ -108,6 +108,23 @@ behavior is stated in the documents on main and accepted through review: an obse
 agent run is published in its PR with its prompt, result and pinned links, and merging
 accepts it.
 
+### Review an evidence sentence
+
+Before opening the cited test, ask, “From this sentence, what would I do, and
+what would I expect to see?” If you can’t tell, say what is missing. Then open
+the test and check that it observes the result the sentence promises.
+
+**Before** “I change my task headings and short labels, and validation accepts
+the numbered links across groups.”
+
+**After** “When I rename a group and change the words beside a number, I still
+see `contract structure valid`.”
+
+The revision gives the reader words to look for. The
+[cited test](https://github.com/chalkbadger/wirth/blob/69673d0da0499f3e701f4b079b8c5396628b32b7/tests/grouped_contents_reach_claims/test_grouped_contents.py#L19-L26)
+runs `wirth validate` with two different heading and label pairs and checks that
+`contract structure valid` appears in the output each time.
+
 ## Fail loudly
 
 Wirth reports success only for what it has actually checked. Ambiguous, missing,
