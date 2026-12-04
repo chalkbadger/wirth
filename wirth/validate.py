@@ -1,7 +1,9 @@
+from io import BytesIO
 import os
 from pathlib import Path
 import re
 import stat
+import tokenize
 import unicodedata
 
 
@@ -73,12 +75,40 @@ def _tests_folder(root, label, link, claim_id):
     return path
 
 
-def _defines(label, content, name):
-    if label.endswith(".py"):
-        pattern = rb"(?:^|(?<=[\r\n]))[ \t]*(?:async[ \t]+)?def[ \t]+" + name.encode() + rb"[ \t]*\("
-    else:
-        pattern = rb"(?<![A-Za-z0-9_])" + name.encode() + rb"(?![A-Za-z0-9_])"
-    return re.search(pattern, content) is not None
+def _definition_lines(path, content, name):
+    if not path.endswith(".py"):
+        pattern = re.compile(rb"(?<![A-Za-z0-9_])" + name.encode() + rb"(?![A-Za-z0-9_])")
+        for number, line in enumerate(content.splitlines(), 1):
+            if pattern.search(line):
+                yield number
+        return
+
+    source = BytesIO(content.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+    tokens = tokenize.tokenize(source.readline)
+    for token in tokens:
+        if token.type != tokenize.NAME or token.string != "def":
+            continue
+        identifier = next(tokens)
+        if identifier.type == tokenize.NAME and identifier.string == name:
+            opening = next(tokens)
+            if opening.type == tokenize.OP and opening.string in ("(", "["):
+                yield token.start[0]
+
+
+def _reference_error(path, content, name, link):
+    found = False
+    try:
+        for number in _definition_lines(path, content, name):
+            found = True
+            if link is None or link == f"../{path}#L{number}":
+                return None
+    except (tokenize.TokenError, SyntaxError, UnicodeError, LookupError):
+        if found:
+            return f"could not check View test link for {name!r} in {path}: Python could not tokenize the source"
+        return f"could not check whether test {name!r} is defined in {path}: Python could not tokenize the source"
+    if found:
+        return f"View test link must open the line defining {name!r} in {path}"
+    return f"test {name!r} is not defined in {path}"
 
 
 def _navigation_error(text):
@@ -376,12 +406,8 @@ def _contract_errors(root, text, label, seen):
                 errors.append(f"{number}: evidence reference: cannot read: {exc.strerror or exc}")
                 continue
             if TEST_NAME.fullmatch(name):
-                if not _defines(path, content, name):
-                    errors.append(f"{number}: test {name!r} is not defined in {folder}/{path}")
-                elif link is not None and not any(
-                        link == f"../{folder}/{path}#L{i}" and _defines(path, source_line, name)
-                        for i, source_line in enumerate(content.splitlines(), 1)):
-                    errors.append(f"{number}: View test link must open the line defining {name!r} in {folder}/{path}")
+                if problem := _reference_error(f"{folder}/{path}", content, name, link):
+                    errors.append(f"{number}: {problem}")
         else:
             errors.append(f"{number}: unexpected content; expected a claim heading or evidence item")
     finish_claim()

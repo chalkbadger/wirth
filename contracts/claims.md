@@ -109,8 +109,8 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 
 ### Finding a named test
 
-- I cite a Python test that has a `def` or `async def` line, at any indentation, and it passes. `test_test_names.py::test_python_test_needs_a_def_at_any_indentation`
-- I cite a Python test that is only called, commented out, assigned or a prefix of another name, and it fails. `test_test_names.py::test_python_test_without_its_def_fails`
+- When I cite an ordinary or generic Python function or method, Wirth accepts its `def` or `async def` header as soon as Python reads it. `test_test_names.py::test_python_test_needs_a_def_at_any_indentation`
+- When my Python file only quotes, calls or assigns the cited name, or defines a longer name, Wirth reports the test missing. `test_test_names.py::test_python_test_without_its_def_fails`
 - I cite a test in a file that is not Python, and it passes only if the name appears there as a whole word. `test_test_names.py::test_other_files_need_the_name_as_a_whole_word`
 - I cite tests in two files, and each name is looked up in its own file. `test_test_names.py::test_each_item_is_checked_against_its_own_file`
 - I run `wirth validate` on a contract whose test was renamed, and it names the missing test and its line. `test_test_names.py::test_renamed_test_is_named_with_its_line`
@@ -161,6 +161,7 @@ Tests: [tests/failures_say_what_to_fix/](../tests/failures_say_what_to_fix/)
 - I save a contract that is not UTF-8, and the error names that file. `test_input_errors.py::test_invalid_utf8_names_contract`
 - I run it when one contract cannot be read, and I see that file named while the others are still checked. `test_input_errors.py::test_unreadable_contract_names_file_and_other_contract_is_checked`
 - I run it when a cited test file cannot be read, and I see the line that cites it while the other contracts are still checked. `test_input_errors.py::test_unreadable_evidence_file_names_its_line_and_other_contract_is_checked`
+- When Python stops before it can check my test reference, I see which test and file Wirth could not check, along with independent contract errors. `test_input_errors.py::test_python_source_that_cannot_be_checked_names_the_test_and_file`
 - I run it when a folder on a test path cannot be listed, and I see that at its line along with other contracts' errors. `test_input_errors.py::test_denied_evidence_listing_retains_other_contract_error`
 - I have no contracts, or no `contracts/` folder, and it reports that none were found instead of passing. `test_input_errors.py::test_no_contracts_missing_or_empty_directory`
 - I run it when `contracts/` cannot be read, and it says it cannot discover the folder. `test_input_errors.py::test_unreadable_contracts_directory_is_reported`
@@ -260,3 +261,4 @@ Tests: [tests/linked_evidence_opens_test/](../tests/linked_evidence_opens_test/)
 - When I use a View test link for one example and backticks for another, Wirth reports `contract structure valid`. `test_links.py::test_linked_and_plain_citations_pass_together`
 - When I rename either of two linked tests, Wirth names the missing test at the example that cites it. `test_links.py::test_renaming_either_linked_test_reports_the_missing_name`
 - When my link points to another file or the wrong line, Wirth tells me which test the link should open. `test_links.py::test_link_to_another_function_or_file_names_the_line_to_fix`
+- When a Python file quotes a test header and also defines the test, a View test link must open a real definition. `test_links.py::test_link_to_a_quoted_header_fails_even_with_real_definitions_in_the_file`

@@ -35,3 +35,23 @@ class LinkedEvidenceTests(ValidatorTestCase):
                     'contracts/one.md:8: View test link must open the line defining '
                     "'test_second' in tests/complete_contracts/examples.py"
                 ])
+
+    def test_link_to_a_quoted_header_fails_even_with_real_definitions_in_the_file(self):
+        self.file.write_bytes(b'"""Example:\r\ndef test_second(): pass\r\n"""\r\n'
+                              b'def test_second[T](): pass\r\n'
+                              b'class Other:\r\n    async def test_second(): pass\r\n')
+        item = self.items.splitlines(keepends=True)[1]
+        for line, valid in ((2, False), (4, True), (6, True)):
+            with self.subTest(line=line):
+                self.write(self.text + item.replace('#L3', f'#L{line}'))
+                self.assertEqual(validate(), [] if valid else [
+                    "contracts/one.md:7: View test link must open the line defining 'test_second' "
+                    "in tests/complete_contracts/examples.py"])
+
+        self.file.write_text('def test_second(): pass\n"""unfinished\nexample\n')
+        for line, errors in ((1, []), (3, [
+                "contracts/one.md:7: could not check View test link for 'test_second' in "
+                "tests/complete_contracts/examples.py: Python could not tokenize the source"])):
+            with self.subTest(incomplete_source=True, line=line):
+                self.write(self.text + item.replace('#L3', f'#L{line}'))
+                self.assertEqual(validate(), errors)
