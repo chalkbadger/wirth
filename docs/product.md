@@ -72,7 +72,7 @@ claim and its evidence remain distinct.
 For example, this obligation checks the stored-items part of the claim:
 
 ```markdown
-## [deleting_a_missing_item_changes_nothing] I delete an item that is already gone, and the request succeeds without changing my stored items.
+## [deleting_a_missing_item_changes_nothing] When I delete an item that is already gone, the request succeeds without changing my stored items.
 Issue: https://github.com/example/store/issues/7
 Tests: [tests/deleting_a_missing_item_changes_nothing/](../tests/deleting_a_missing_item_changes_nothing/)
 
@@ -89,9 +89,15 @@ obligation states, in one sentence, one concrete result its named test must show
 something that could fail. Use the fewest claims that still cover the issue's
 required behavior. Guarantees that together define one behavior belong in one
 claim. Split claims only where they could be accepted or rejected independently.
+Use `### <group name>` headings to sort one behavior's evidence by topic. Consider
+grouping evidence when a claim has more than 20 items. Make a group that could be
+accepted or rejected on its own a separate claim.
 
 A project keeps its claims in one file, `contracts/claims.md`, read top to bottom;
-split it into one file per capability only when it gets long. Each claim's ID is a
+split it into one file per capability only when it gets long. A
+[contents list](usage.md#local-contract-validation) under the title gives readers an
+overview of the claims. In a grouped contents list, numbering starts at 1 under
+each task heading. Only the number is linked. Each claim's ID is a
 short gist of the claim in underscores, such as `failures_say_what_to_fix`, unique
 across all contract files, and is also the name of the claim's test folder. Each test lives in the folder of the claim
 it proves; a test that would serve two claims moves or splits.
@@ -102,6 +108,23 @@ Contracts make claims only about behavior that executable checks can show. Guida
 behavior is stated in the documents on main and accepted through review: an observed
 agent run is published in its PR with its prompt, result and pinned links, and merging
 accepts it.
+
+### Review an evidence sentence
+
+Before opening the cited test, ask, “From this sentence, what would I do, and
+what would I expect to see?” If you can’t tell, say what is missing. Then open
+the test and check that it observes the result the sentence promises.
+
+**Before** “I change my task headings and short labels, and validation accepts
+the numbered links across groups.”
+
+**After** “When I rename a group and change the words beside a number, I still
+see `contract structure valid`.”
+
+The revision gives the reader words to look for. The
+[cited test](https://github.com/chalkbadger/wirth/blob/69673d0da0499f3e701f4b079b8c5396628b32b7/tests/grouped_contents_reach_claims/test_grouped_contents.py#L19-L26)
+runs `wirth validate` with two different heading and label pairs and checks that
+`contract structure valid` appears in the output each time.
 
 ## Fail loudly
 

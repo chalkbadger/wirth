@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import stat
 import tokenize
+import unicodedata
 
 
 # The rules enforced here are specified in contracts/claims.md.
@@ -16,9 +17,15 @@ TEST_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 TESTS_LINE = re.compile(r"Tests: \[(.*?)\]\((.*?)\)")
 # The greedy result leaves the last code span as the test.
 ITEM = re.compile(r"- (.*) `([^`]*)`")
+LINKED_ITEM = re.compile(r'- (.*) \[View test\]\(([^\s()]+) "([^"]*)"\)')
 ISSUE_SHAPE = "Issue: https://github.com/<owner>/<repo>/issues/<positive integer>"
 TESTS_SHAPE = "Tests: [tests/<claim_id>/](../tests/<claim_id>/)"
 ITEM_SHAPE = "- <result> `file::test_name`"
+CONTENTS_LINE = re.compile(r"- \[.*\]\(#.*\)")
+NUMBERED_ENTRY = re.compile(r"(\[[0-9]+\]\(#[^() \t]+\))\.(?: (.*))?")
+HEADING = re.compile(r"#{1,6}(?:[ \t]+(.*))?")
+CLAIM_HEADING = re.compile(r"## \[([^\]]*)\](?: (.*))?")
+GROUP_HEADING = re.compile(r"###(?:[ \t]+(.*))?")
 
 
 def _validate_name(name, kind):
@@ -68,19 +75,54 @@ def _tests_folder(root, label, link, claim_id):
     return path
 
 
-def _defines(label, content, name):
-    if not label.endswith(".py"):
-        pattern = rb"(?<![A-Za-z0-9_])" + name.encode() + rb"(?![A-Za-z0-9_])"
-        return re.search(pattern, content) is not None
+def _definition_lines(path, content, name):
+    if not path.endswith(".py"):
+        pattern = re.compile(rb"(?<![A-Za-z0-9_])" + name.encode() + rb"(?![A-Za-z0-9_])")
+        for number, line in enumerate(content.splitlines(), 1):
+            if pattern.search(line):
+                yield number
+        return
 
-    # A definition line is enough, even when its function body is unfinished.
-    header = re.compile(rf"[ \t]*(?:async[ \t]+)?def[ \t]+{name}[ \t]*[(\[]")
     source = BytesIO(content.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+    tokens = tokenize.tokenize(source.readline)
+    for token in tokens:
+        if token.type != tokenize.NAME or token.string != "def":
+            continue
+        identifier = next(tokens)
+        if identifier.type == tokenize.NAME and identifier.string == name:
+            opening = next(tokens)
+            if opening.type == tokenize.OP and opening.string in ("(", "["):
+                yield token.start[0]
+
+
+def _reference_error(path, content, name, link):
+    found = False
     try:
-        return any(token.type == tokenize.NAME and token.string == "def" and header.match(token.line)
-                   for token in tokenize.tokenize(source.readline))
+        for number in _definition_lines(path, content, name):
+            found = True
+            if link is None or link == f"../{path}#L{number}":
+                return None
     except (tokenize.TokenError, SyntaxError, UnicodeError, LookupError):
-        return False
+        if found:
+            return f"could not check View test link for {name!r} in {path}: Python could not tokenize the source"
+        return f"could not check whether test {name!r} is defined in {path}: Python could not tokenize the source"
+    if found:
+        return f"View test link must open the line defining {name!r} in {path}"
+    return f"test {name!r} is not defined in {path}"
+
+
+def _navigation_error(text):
+    # Inline code can quote Markdown literally. In prose, exclude markup that
+    # can create another link, hide a label, or change a task heading's anchor.
+    parts = text.split("`")
+    if len(parts) % 2 == 0 or any(not span or not span.isprintable() for span in parts[1::2]):
+        return "must use paired backticks around printable inline code"
+    if any(re.search(r"[\[\]<>*~\\@]|(?<!\w)_|_(?!\w)|#\d|://|www\.|&(?:#\w+|[a-z0-9]+);", part, re.I)
+           or (part and not part.isprintable()) for part in parts[::2]):
+        return "must use plain text or inline code, with only the entry number linked"
+    if not any(part.strip() for part in parts):
+        return "must be nonblank"
+    return None
 
 
 def _text_error(text):
@@ -102,6 +144,115 @@ def _text_error(text):
     return None
 
 
+# These enclosed letters have Unicode's Alphabetic property despite their Symbol
+# category. The slugger keeps them when it reserves a heading anchor.
+ENCLOSED_LETTER = re.compile(
+    r"[\u24b6-\u24e9\U0001f130-\U0001f149\U0001f150-\U0001f169\U0001f170-\U0001f189]"
+)
+
+
+def _unicode_anchor_character(char):
+    category = unicodedata.category(char)
+    return (char in " -" or category[0] in "LM" or category in {"Nd", "Nl", "Pc"}
+            or ENCLOSED_LETTER.fullmatch(char) is not None)
+
+
+def _task_name(text):
+    # A closing run of hashes in an ATX heading is Markdown, including in "### ###".
+    return re.sub(r"(?:^|[ \t]+)#+$", "", text.strip(" \t"))
+
+
+def _claim_links(lines, *, grouped=False):
+    # The list each claim heading needs, linked by the anchor GitHub renders, which
+    # counts every heading in the file when it numbers repeats.
+    anchors, expected = set(), []
+    for line in lines:
+        heading = HEADING.fullmatch(line)
+        if heading is None:
+            continue
+        text = (heading.group(1) or "").strip(" \t")
+        if grouped and not expected and GROUP_HEADING.fullmatch(line):
+            text = _task_name(text)
+        # CommonMark trims one space from each end of a code span padded on both sides.
+        rendered = re.sub(r"`([^`]*)`", lambda span: span[1][1:-1] if re.fullmatch(r" .*[^ ].* ", span[1])
+                          else span[1], text)
+        rendered = rendered.lower()
+        if grouped and not rendered.isascii():
+            # Task names may contain Unicode. GitHub keeps letters, marks, decimal
+            # and letter numbers, and connector punctuation in heading anchors.
+            base = "".join(c for c in rendered if _unicode_anchor_character(c))
+        else:
+            base = re.sub(r"[^a-z0-9 _-]", "", rendered)
+        base = base.replace(" ", "-")
+        anchor, repeat = base, 0
+        while anchor in anchors:
+            repeat += 1
+            anchor = f"{base}-{repeat}"
+        anchors.add(anchor)
+        if claim := CLAIM_HEADING.fullmatch(line):
+            sentence = (claim.group(2) or "").strip(" \t")
+            expected.append((sentence, anchor))
+    return expected
+
+
+def _contents_errors(contents, expected):
+    # Point at the first line that differs, or at the last line when the list is short.
+    for index, (number, line) in enumerate(contents):
+        if index >= len(expected) or line != expected[index]:
+            break
+    else:
+        if len(contents) == len(expected):
+            return []
+    if not expected:
+        return [f"{number}: contents list has no claims to list; remove it or add claims"]
+    return [f"{number}: contents list does not match the claims; the list should be:\n" + "\n".join(expected)]
+
+
+def _grouped_contents_errors(contents, claims):
+    errors = []
+    links = []
+    group_at = None
+    group_start = 0
+    for number, line in contents[1:]:
+        if group := GROUP_HEADING.fullmatch(line):
+            if group_at is not None and len(links) == group_start:
+                errors.append(f"{group_at}: group must have at least one entry")
+            group_at, group_start = number, len(links)
+            if problem := _navigation_error(_task_name(group[1] or "")):
+                errors.append(f"{number}: task heading {problem}")
+            continue
+        if group_at is None:
+            errors.append(f"{number}: put this entry under a task heading")
+        entry = NUMBERED_ENTRY.fullmatch(line.rstrip(" \t").removesuffix("\\"))
+        if entry is None:
+            errors.append(f"{number}: expected '[number](#claim-anchor). Short label'")
+        elif problem := _navigation_error(entry[2] or ""):
+            errors.append(f"{number}: label {problem}")
+        links.append((number, len(links) - group_start + 1, entry[1] if entry else None))
+
+    if group_at is None:
+        errors.append(f"{contents[0][0]}: contents must have at least one task group")
+    elif len(links) == group_start:
+        errors.append(f"{group_at}: group must have at least one entry")
+
+    # A skipped middle entry shifts the rest of the list. Show the first
+    # correction, so the author isn't told to append a claim already present.
+    for i, (number, within_group, link) in enumerate(links):
+        if i == len(claims):
+            errors.append(f"{number}: extra contents entry; remove it or add its claim")
+            break
+        expected = f"[{within_group}](#{claims[i][1]})"
+        if link != expected:
+            errors.append(f"{number}: expected contents link {expected}")
+            break
+    else:
+        if len(links) < len(claims):
+            expected = f"[{len(links) - group_start + 1}](#{claims[len(links)][1]})"
+            errors.append(f"{contents[-1][0] + 1}: add the missing contents entry {expected} here, "
+                          "followed by its label")
+    return errors
+
+
 def _contract_errors(root, text, label, seen):
     # seen maps each claim ID to where it was first used, across all contract files.
     errors = []
@@ -116,6 +267,21 @@ def _contract_errors(root, text, label, seen):
         errors.append(f"{title_at}: title {problem}")
     # A missing title must not swallow an Issue line or claim in its place.
     body = nonblank_lines[0 if title.startswith(("Issue:", "## ")) else 1:]
+    # An optional contents list sits directly under the title.
+    contents = []
+    if title.startswith("# ") and body and body[0][1].rstrip(" \t") == "## Contents":
+        end = next((i for i, (_, line) in enumerate(body[1:], 1) if line.startswith("## ")), len(body))
+        errors.extend(_grouped_contents_errors(body[:end], _claim_links(source_lines, grouped=True)))
+        body = body[end:]
+    elif title.startswith("# "):
+        # Trailing spaces and tabs are invisible on GitHub, so they do not change a line.
+        while len(contents) < len(body) and CONTENTS_LINE.fullmatch(body[len(contents)][1].rstrip(" \t")):
+            number, line = body[len(contents)]
+            contents.append((number, line.rstrip(" \t")))
+        body = body[len(contents):]
+    if contents:
+        expected = [f"- [{sentence}](#{anchor})" for sentence, anchor in _claim_links(source_lines)]
+        errors.extend(_contents_errors(contents, expected))
     ids = set()
     claim_at = None
     needs_evidence = False
@@ -123,6 +289,12 @@ def _contract_errors(root, text, label, seen):
     due, due_required = [], False
     claim_id = None
     folder = None
+    # Optional group headings of the current claim, allowed once its Tests line is read.
+    groups = {"allowed": False, "names": set(), "at": None, "items": 0, "loose": []}
+
+    def finish_group():
+        if groups["at"] is not None and not groups["items"]:
+            errors.append(f"{groups['at']}: group must have at least one evidence item")
 
     def finish_claim():
         for name in due if due_required else []:
@@ -130,6 +302,7 @@ def _contract_errors(root, text, label, seen):
             errors.append(f"{claim_at}: claim must be followed by {shape}")
         if needs_evidence:
             errors.append(f"{claim_at}: claim must have at least one evidence item")
+        finish_group()
 
     for number, line in body:
         if due and due[0] == "Issue":
@@ -143,6 +316,7 @@ def _contract_errors(root, text, label, seen):
         if due and due[0] == "Tests":
             due.pop(0)
             if line.startswith("Tests:"):
+                groups["allowed"] = True
                 tests = TESTS_LINE.fullmatch(line)
                 if tests is None:
                     errors.append(f"{number}: expected '{TESTS_SHAPE}'")
@@ -156,9 +330,10 @@ def _contract_errors(root, text, label, seen):
                 errors.append(f"{claim_at}: claim must be followed by {TESTS_SHAPE}")
         if line.startswith("## "):
             finish_claim()
-            heading = re.fullmatch(r"## \[([^\]]*)\](?: (.*))?", line)
+            heading = CLAIM_HEADING.fullmatch(line)
             claim_at, needs_evidence = number, heading is not None
             due, due_required, claim_id, folder = ["Issue", "Tests"], heading is not None, None, None
+            groups.update(allowed=False, names=set(), at=None, items=0, loose=[])
             if heading is None:
                 errors.append(f"{number}: expected '## [id] <nonblank claim>'")
                 continue
@@ -176,15 +351,36 @@ def _contract_errors(root, text, label, seen):
             ids.add(identifier)
             if problem := _text_error(claim):
                 errors.append(f"{number}: claim {problem}")
+        elif groups["allowed"] and (group := GROUP_HEADING.fullmatch(line)):
+            finish_group()
+            # Results above the first group are reported here, all before this line.
+            for loose in [] if groups["names"] else groups["loose"]:
+                errors.append(f"{loose}: put this result under a group heading, because its claim has groups")
+            name = (group[1] or "").strip(" \t")
+            if problem := _text_error(name):
+                errors.append(f"{number}: group name {problem}")
+            # Runs of spaces outside code spans render as one, so they name the same group.
+            key = "`".join(re.sub(r"[ \t]+", " ", part) if index % 2 == 0 else part
+                           for index, part in enumerate(name.split("`")))
+            if not problem and key in groups["names"]:
+                errors.append(f"{number}: duplicate group name {name!r} in this claim")
+            groups["names"].add(key)
+            groups.update(at=number, items=0)
         elif line.startswith("- "):
             needs_evidence = False
+            if groups["at"] is None:
+                groups["loose"].append(number)
+            groups["items"] += 1
             if claim_at is None:
                 errors.append(f"{number}: evidence must follow a claim heading")
-            item = ITEM.fullmatch(line)
-            if item is None:
+            link = None
+            if item := ITEM.fullmatch(line):
+                result, test = item.groups()
+            elif item := LINKED_ITEM.fullmatch(line):
+                result, link, test = item.groups()
+            else:
                 errors.append(f"{number}: expected '{ITEM_SHAPE}', ending with the test in a code span")
                 continue
-            result, test = item.groups()
             if problem := _text_error(result):
                 errors.append(f"{number}: evidence result {problem}")
             path, separator, name = test.rpartition("::")
@@ -209,8 +405,9 @@ def _contract_errors(root, text, label, seen):
             except OSError as exc:
                 errors.append(f"{number}: evidence reference: cannot read: {exc.strerror or exc}")
                 continue
-            if TEST_NAME.fullmatch(name) and not _defines(path, content, name):
-                errors.append(f"{number}: test {name!r} is not defined in {folder}/{path}")
+            if TEST_NAME.fullmatch(name):
+                if problem := _reference_error(f"{folder}/{path}", content, name, link):
+                    errors.append(f"{number}: {problem}")
         else:
             errors.append(f"{number}: unexpected content; expected a claim heading or evidence item")
     finish_claim()

@@ -6,11 +6,13 @@ Read the issue and relevant repository context under
 [Shared decisions](product.md#shared-decisions).
 
 Apply the specification's [scope and decision rules](product.md#refine-the-issue).
-Use the scope cut to propose the first useful delivery and identify deferrals.
+Propose the first useful delivery and name deferrals. Ask the owner before
+deferring an input if doing so would hide output users rely on.
 
-State observable success at the user's level. Each item an
-[adequate test](#adequate-tests) can show becomes a contract claim; each other item
-names the observation its PR will publish, under the
+State observable success at the user's level. When a change suppresses output,
+state in Success what the user still sees and under which input or invocation.
+Each item an [adequate test](#adequate-tests) can show becomes a contract claim;
+each other item names the observation its PR will publish, under the
 [contract rule](product.md#contracts). Test details belong in the contract. Update
 the issue using the specification's [issue requirements](product.md#shared-decisions).
 
@@ -31,7 +33,8 @@ separate outcome emerges while building, apply the
 [outcome rule](product.md#shared-decisions): set that outcome aside and continue
 work already covered by the original issue.
 
-Apply the [claim rule](product.md#contracts) to the proposed change.
+Apply the [claim rule](product.md#contracts) to the proposed change. Check its
+promises against the [adequate-test rules](#adequate-tests) as you write them.
 One result means **per evidence item**, not per test case. Do not restate the claim
 or list cases: the named test carries the individual cases, and its name accurately
 describes what it shows.
@@ -52,6 +55,13 @@ opening a draft PR first if none exists, then implement and record the same chec
 passing.
 
 ### Adequate tests
+
+For every new or reworded promise, including wording-only edits, read the cited
+test's inputs and assertions. Ask “What wrong result could still pass?” If a
+promise covers two reports, check that the test looks for the promised result
+in each. If the citation misses a result, look for another test that checks it
+and cite it. If none covers it, add the missing check within scope. When test
+changes are outside scope, record the specific follow-up in the PR.
 
 - Each test can fail for the reason its claim states; expected results are
   independent of the implementation under test. Expected results copied from the
@@ -104,10 +114,21 @@ document or the current proposal's records cannot be read, report the affected
 review as not performed and stop short of judging scope.
 
 Brief each reviewer on one pass only. If one reviewer runs all passes, run them one
-at a time, re-reading only that pass's section. Start with claim level. Each finding
-names its location, affected claim or principle, mismatch and resolution type:
-**implementation, evidence or contract**. Implementation includes documentation
-changes. Report inapplicable checks with their reason.
+at a time, re-reading only that pass's section. Start with claim level.
+Report inapplicable checks with their reason.
+
+Title each finding with its location and affected claim or principle. Give it
+six fields so a teammate can check it without consulting another finding:
+
+- **Command and setup** — Give the revision, inputs and commands to reproduce it.
+- **Expected** — State the result and cite the source that establishes it.
+- **Actual** — Give the result you saw and how it differs. Mark an unrun check
+  *not run*.
+- **Control** — Change an input that should flip the result. Give the input and
+  outcome, or mark the control *not run*.
+- **Fix location** — Name the implementation (including documentation), evidence
+  or contract to change and why. Identify the specification if the error is there.
+- **Evidence type** — Distinguish what you observed from what the source documents.
 
 Resolve findings through the specification's [build-and-review process](product.md#build-and-review).
 Apply the [decision rule](product.md#refine-the-issue) to conflicts and the
@@ -121,9 +142,23 @@ an unverified statement cannot block a PR or be the reason for a change.
 
 ### 1. Claim level
 
-Compare claims with the proposed change and user-facing documentation using the
-[claim rule](product.md#contracts). Flag claims in that documentation without
-supporting evidence.
+List every in-scope claim, one per line. Check it against the source of the
+expected behavior under [Adequate tests](#adequate-tests). On that line cite the
+source, state what it establishes or leaves unresolved, and say whether you
+tested the claim or checked the source only. If a check could not run, say why.
+
+Choose promising leads for detailed testing across the passes. When asked to
+test every claim, select them all. For each selected lead, run the
+same inputs on base and head. Try the changed condition both present and
+absent, with and without each deferred input, existing special case, and supported
+way of invoking the feature that can reach it. Vary one of those at a time. Compare the
+project's user-visible outputs. Map each distinct difference to an agreed Success
+item or report it as a finding. Group matching results when reporting them.
+
+Use the [claim rule](product.md#contracts) to compare claims with the proposed
+change and user-facing documentation. Flag promises in that documentation without
+supporting evidence. Use the [worked example](product.md#review-an-evidence-sentence)
+to review the wording of evidence items.
 Judge claim and result text as rendered on GitHub, including hidden content and
 unchecked links.
 
@@ -136,17 +171,20 @@ text, evidence descriptions and reference-table entries. Name both the copy and
 authoritative source, and request replacing the duplicated detail with a source
 link before recommending acceptance. Keep examples.
 
-Compare with the merged contract. Record each existing claim as kept, revised or
-removed, with the reason.
-If a kept claim's earlier evidence was inadequate, record **kept; earlier evidence
-inadequate**, name the missed failure and explain the repair.
+Compare with the merged contract. Record revised or removed claims and explain
+why they changed. For a claim that lost protection, name what its checks no
+longer catch. Record a kept claim whose earlier evidence missed a failure as
+**kept; earlier evidence inadequate**, name the failure and explain the repair.
 
 ### 2. Evidence
 
-For each obligation, look for a concrete wrong implementation that would still
-pass its tests. If one exists, the evidence is inadequate: name the missed failure
-and the observation needed. Apply the adequate-test rules and check test mapping
-and discovery. Flag duplicated, tautological or unnecessary tests.
+For each evidence obligation of a selected lead, look for a concrete wrong
+implementation that would pass its tests. Flag inadequate evidence by naming
+the missed failure and the observation needed to catch it. For a weakened or
+removed test, name the failure it caught and the remaining test that catches it,
+or identify the protection lost.
+Apply the [adequate-test rules](#adequate-tests), check test mapping and discovery,
+and flag duplicated, tautological or unnecessary tests.
 
 Inspect the [before-and-after record](#before-implementation); a passing result
 alone does not supply it.
@@ -158,8 +196,9 @@ If run, publish the bugs, revision, reproduction steps, timeouts
 and outcomes with the findings; explain acceptable survivors. Distinguish a
 hypothetical missed failure from an executed check.
 The reviewer chooses independent bugs before reading the author's bug list, then
-checks both sets. For each condition a claim depends on, plant one bug that makes it
-hold when it should not and one that makes it fail when it should hold.
+checks both sets. Consider each condition the selected claim depends on and each
+condition the diff changes that could affect its result. For each, plant one bug
+that makes it hold when it should not and one that makes it fail when it should hold.
 
 ### 3. Fail loudly
 
@@ -182,14 +221,28 @@ Recommend accepting new behavior only if it is required for a claim to be true.
 
 ### 5. Process
 
+Lead the owner's review summary with any gaps in the evidence. Say what the
+automated tests protect, what worked only in a direct check, and what remains
+unverified. Group promises with adequate evidence and link to the detailed
+findings. Say whether the owner needs to decide what the product should do.
+
 Check the [shared-decision requirements](product.md#shared-decisions) and published
 results against the procedure below.
 Name a human as the author or reviewer of text only when they wrote or reviewed
 that exact text.
 Never edit old comments; append corrections as new comments.
-Once the PR exists, publish earlier local review findings with their locations,
-mismatches, resolutions and reasons; identify any review that was local and
-unrecorded.
+In the PR, record or link every known finding, including later or external reports.
+Name the input and mismatch; identify unpublished local reviews. Before summarizing,
+record each result in its finding or replies:
+
+- **Verified** — Rerun the reproduction on the current head; record the revision
+  and result confirming the fix. For wording or contracts, check and link the
+  corrected passage at that revision.
+- **Declined** — Give the reason; for defects handled elsewhere, link the owning
+  issue or fix and state its status.
+- **Open** — State remaining work, including unavailable checks.
+
+Recheck fixes after head changes.
 
 ## Record execution results
 

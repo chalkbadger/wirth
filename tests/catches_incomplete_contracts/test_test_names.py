@@ -16,7 +16,7 @@ class TestNameTests(ValidatorTestCase):
                         'def test_observation[T: int](item: T):\n    pass\n',
                         'class Tests:\n    def test_observation[T](self, item: T):\n        pass\n',
                         'async def test_observation[T](item: T):\n    pass\n',
-                        '"""An example."""\ndef test_observation():\n    pass\n',
+                        '"""Example:\ndef test_observation(): pass\n"""\ndef test_observation(): pass\n',
                         'def test_observation():\n    pass\nexample = """unfinished\n']:
             with self.subTest(content=content):
                 (self.folder / 'check.py').write_bytes(content.encode('utf-8'))
@@ -27,6 +27,7 @@ class TestNameTests(ValidatorTestCase):
                         'test_observation[0] = 1\n', 'test_observation = make_test()\n', 'def test_observation_extra():\n',
                         'def my_test_observation():\n', 'x = "def test_observation()"\n',
                         'def test_observation\n', 'class test_observation:\n',
+                        # Quoted header reported by @Thalassa09: https://github.com/chalkbadger/wirth/issues/29#issuecomment-6997492748
                         'TEMPLATE = """\ndef test_observation():\n    pass\n"""\n',
                         "'''Example method:\n    async def test_observation(self):\n        pass\n'''\n",
                         'example = "Continued string:\\\ndef test_observation():\\\n"\n',
@@ -59,5 +60,5 @@ class TestNameTests(ValidatorTestCase):
     def test_renamed_test_is_named_with_its_line(self):
         self.evidence('check.py', 'def test_renamed_observation():\n    pass\n')
         result = self.cli('validate')
-        self.assert_cli_errors(result, [
+        self.assert_standalone_errors(result, [
             "contracts/one.md:6: test 'test_observation' is not defined in tests/complete_contracts/check.py"])

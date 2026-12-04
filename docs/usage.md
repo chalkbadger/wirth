@@ -22,7 +22,16 @@ Naming a skill works in any repository, with or without the README's opt-in line
 
 ## Local contract validation
 
-Python 3.11 or newer is required. Install Wirth with [pipx](https://pipx.pypa.io/):
+On macOS, use [Python 3.9 or newer](../pyproject.toml) to install Wirth in a virtual environment:
+
+```sh
+python3 -m venv ~/.venvs/wirth
+. ~/.venvs/wirth/bin/activate
+python -m pip install git+https://github.com/chalkbadger/wirth
+```
+
+In a new terminal, activate the same environment to use `wirth` again.
+If you already use [pipx](https://pipx.pypa.io/), you can install Wirth with:
 
 ```sh
 pipx install git+https://github.com/chalkbadger/wirth
@@ -34,7 +43,7 @@ Then, from your project's root, run:
 wirth validate
 ```
 
-[No Git repository or runner configuration is required.](../contracts/claims.md)
+A [standalone project](../contracts/claims.md#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims) can validate its contracts without Git or a test runner. The output identifies the omitted skip comparison, including when the contract has errors.
 
 Put Markdown contracts directly in `contracts/`, for example
 `contracts/claims.md`:
@@ -42,7 +51,7 @@ Put Markdown contracts directly in `contracts/`, for example
 ```markdown
 # Delivery service
 
-## [one_receipt_per_order] I place an order and receive exactly one receipt.
+## [one_receipt_per_order] When I place an order, I receive exactly one receipt.
 Issue: https://github.com/example/service/issues/1
 Tests: [tests/one_receipt_per_order/](../tests/one_receipt_per_order/)
 
@@ -50,6 +59,70 @@ Tests: [tests/one_receipt_per_order/](../tests/one_receipt_per_order/)
 - I retry a declined payment until it succeeds, and still only one receipt arrives. `test_delivery.py::test_retried_payment_sends_one_receipt`
 ```
 
+To sort a long claim's evidence by topic, put `### <group name>` headings after its
+Tests line, with every result under one of them. The
+[claim rule](product.md#contracts) says when to group and when to split a claim.
+
+To give a contract a full-sentence contents list, write one line under its title, such as
+`- [x](#x)`, and run `wirth validate`. It fails and shows every line the list needs;
+paste them in place of yours. When the claims change, it fails again and shows the new
+list. [Wirth's contract](../contracts/claims.md#contents_list_matches_claims-when-my-full-sentence-contents-list-is-out-of-date-i-see-how-to-fix-it) states what the list must match.
+
+For shorter labels, put `## Contents` below the contract title and give each task
+a `###` heading. Copy the fragment starting at `#` from the claim heading's
+permalink on GitHub. Start at 1 under each task heading. Link the number and
+leave the short label as plain text. Use backticks for literal Markdown or URLs.
+End an entry with a backslash to put the next entry on its own line.
+
+```markdown
+## Contents
+
+### Start here
+
+[1](#complete_contracts-a-promise). Understand the promise\
+[2](#receipt-saved). Save a receipt
+
+### Next steps
+
+[1](#return-review). Review a return
+```
+
+When upgrading a contract that used one sequence across groups, change only the
+numbers at the start of the entries. Keep their labels, destinations and order.
+See [Wirth’s grouped contents](../contracts/claims.md#contents) for a complete example.
+
 The [claim rule](product.md#contracts) says how to write claims and evidence and
 how to lay out contracts and test folders. [What validation checks and what a pass
 means](../contracts/claims.md) are stated as claims in Wirth's own contract.
+
+### Compare a change for new Python skips
+
+In a Git working tree, run `wirth validate`. It checks the contracts and the
+current files, including pending edits and new files Git does not ignore. If
+a change newly skips a supported Python test, Wirth exits nonzero and lists
+each affected test with the file and line of its decorator. Contract errors
+remain visible on the same run.
+
+Locally, Wirth compares with the common ancestor of `HEAD` and the first
+available target among `origin/HEAD`, local `main`, and local `master`.
+Without a local target, the comparison covers pending edits against `HEAD`.
+The output names the scope and commit. Wirth never fetches history.
+
+In a GitHub Actions PR, check out the PR head or its test merge and make the
+target and head history available. For example, give `actions/checkout`
+`fetch-depth: 0`, then run `wirth validate`. Wirth compares that checkout
+with its common ancestor with the PR event’s target commit. A wrong checkout
+or missing comparison data fails validation.
+
+Use `wirth validate --base <revision>` to compare directly against a different
+commit, or `wirth validate --no-skip-check` to check contracts alone. Choose
+one option per run. A new Git repository needs its first commit for automatic
+comparison.
+
+The [test comparison](../contracts/claims.md#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips)
+recognizes the literal decorators `@unittest.skip(...)`, `@pytest.mark.skip`
+and `@pytest.mark.skip(...)` on test functions, methods and classes. Names
+start with `test`, or use unittest’s `runTest` fallback when a test case has
+no test-prefixed methods. Wirth reads the source without importing it. It
+does not evaluate conditions, resolve decorator aliases or tell you which
+tests ran.

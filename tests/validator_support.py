@@ -18,7 +18,9 @@ TESTS_SHAPE = 'Tests: [tests/<claim_id>/](../tests/<claim_id>/)'
 
 class ValidatorTestCase(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(self.root)
         (self.root / 'contracts').mkdir()
@@ -84,11 +86,11 @@ sys.exit(main())
         events = 'os.listdir,os.scandir' if listing_only else 'open,os.listdir,os.scandir'
         return self.run_command([sys.executable, '-c', script, str(target), events, 'validate'])
 
-    def run_command(self, command):
+    def run_command(self, command, **environment):
         return subprocess.run(command, cwd=self.root,
                               env={'PATH': os.environ.get('PATH', ''), 'PYTHONPATH': PROJECT_ROOT,
                                    'PYTHONDONTWRITEBYTECODE': '1',
-                                   'GIT_CEILING_DIRECTORIES': str(self.root.parent)},
+                                   'GIT_CEILING_DIRECTORIES': str(self.root.parent), **environment},
                               text=True, capture_output=True, timeout=5)
 
     def assert_failure(self, reason, label='contracts/one.md', line=None):
@@ -100,6 +102,10 @@ sys.exit(main())
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, '')
         self.assertCountEqual(result.stderr.splitlines(), expected_lines)
+
+    def assert_standalone_errors(self, result, expected_lines):
+        self.assertEqual(result.stderr.splitlines()[0], 'skip comparison not run: outside a Git working tree')
+        self.assert_cli_errors(result, ['skip comparison not run: outside a Git working tree', *expected_lines])
 
     def assert_cli_failure(self, reason, label='contracts/one.md'):
         result = self.cli('validate')

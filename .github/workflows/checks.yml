@@ -15,8 +15,23 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
       - run: python -m wirth validate
+
+  apple-python-39:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fetch build tools for the offline install test
+        run: |
+          /usr/bin/python3 -m pip download --only-binary=:all: -d "$RUNNER_TEMP/wheels" 'setuptools>=61' wheel
+      - name: Install Wirth and validate a project with Apple's Python
+        run: sh tests/installs_with_python_39/test_install.sh /usr/bin/python3 "$RUNNER_TEMP/wheels"
+      - name: Run the suite with Apple's Python
+        run: /usr/bin/python3 -m unittest discover -s tests -v
