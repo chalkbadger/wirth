@@ -33,7 +33,8 @@ separate outcome emerges while building, apply the
 [outcome rule](product.md#shared-decisions): set that outcome aside and continue
 work already covered by the original issue.
 
-Apply the [claim rule](product.md#contracts) to the proposed change.
+Apply the [claim rule](product.md#contracts) to the proposed change. Check its
+promises against the [adequate-test rules](#adequate-tests) as you write them.
 One result means **per evidence item**, not per test case. Do not restate the claim
 or list cases: the named test carries the individual cases, and its name accurately
 describes what it shows.
@@ -54,6 +55,13 @@ opening a draft PR first if none exists, then implement and record the same chec
 passing.
 
 ### Adequate tests
+
+For every new or reworded promise, including wording-only edits, read the cited
+test's inputs and assertions. Ask “What wrong result could still pass?” If a
+promise covers two reports, check that the test looks for the promised result
+in each. If the citation misses a result, look for another test that checks it
+and cite it. If none covers it, add the missing check within scope. When test
+changes are outside scope, record the specific follow-up in the PR.
 
 - Each test can fail for the reason its claim states; expected results are
   independent of the implementation under test. Expected results copied from the
@@ -212,6 +220,11 @@ issue did not require.
 Recommend accepting new behavior only if it is required for a claim to be true.
 
 ### 5. Process
+
+Lead the owner's review summary with any gaps in the evidence. Say what the
+automated tests protect, what worked only in a direct check, and what remains
+unverified. Group promises with adequate evidence and link to the detailed
+findings. Say whether the owner needs to decide what the product should do.
 
 Check the [shared-decision requirements](product.md#shared-decisions) and published
 results against the procedure below.
