@@ -68,6 +68,7 @@ class ReportTests(ValidatorTestCase):
         report('unreadable.xml', case())
         for path, content in [('missing.xml', None), ('malformed.xml', '<testsuite>'),
                               ('other.xml', '<log>' + case() + '</log>'),
+                              ('nameless.xml', f'<testsuite><testcase file="{FILE}"/></testsuite>'),
                               ('metadata.xml', '<testsuite><properties>' + case() + '</properties></testsuite>'),
                               ('pathless.xml', '<testsuite><testcase classname="tests.complete_contracts.check" '
                                'name="test_observation"/></testsuite>'), ('unreadable.xml', None)]:

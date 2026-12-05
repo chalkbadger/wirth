@@ -44,7 +44,9 @@ reviewed PR accepts the change](docs/product.md#acceptance).
 - [Local contract validation](docs/usage.md#local-contract-validation) with `wirth validate`.
   In a Git checkout, plain validation fails when a change newly disables Python tests
   with [supported skip decorators](docs/usage.md#compare-a-change-for-new-python-skips).
-- `wirth check` [is not built yet](https://github.com/chalkbadger/wirth/issues/17).
+- [Check cited test results](docs/usage.md#check-cited-test-results) with
+  `wirth check linux.xml macos.xml`. A pass gives the number of distinct cited
+  tests that passed. You still judge whether those tests prove the claims.
 
 ## Why Wirth exists
 
