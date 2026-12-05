@@ -147,6 +147,8 @@ For a contract that cites two distinct tests, a successful check prints:
 ```
 
 A failure points to the report to fix or the contract line whose test needs
-attention. See the [report verdicts](../contracts/claims.md#cited_tests_passed-when-i-check-my-test-reports-i-see-whether-every-cited-test-ran-and-passed)
+attention. If it says `ambiguous test identity`, give the tests in that file
+distinct names. If a failure has no file path, configure the runner to include
+one. See the [report verdicts](../contracts/claims.md#cited_tests_passed-when-i-check-my-test-reports-i-see-whether-every-cited-test-ran-and-passed)
 for examples across multiple reports. Use [validate](#compare-a-change-for-new-python-skips)
 for the separate comparison of Python skip decorators.

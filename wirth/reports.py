@@ -1,8 +1,9 @@
+import ast
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 
-from .validate import validate
+from .validate import _defines, validate
 
 
 def _testcases(root):
@@ -34,14 +35,39 @@ def _outcomes(case):
     return outcomes or {"passed"}
 
 
+def _ambiguous_definition(path, name, source):
+    if not path.endswith(".py") or source.count(name.encode()) < 2:
+        return False
+    # A helper inside a function or text in a string is not a second test.
+    def count(node):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            return int(node.name == name)
+        return sum(count(child) for child in ast.iter_child_nodes(node))
+
+    try:
+        return count(ast.parse(source)) > 1
+    except (SyntaxError, ValueError):
+        # With two candidate definition lines we cannot disambiguate this source.
+        return sum(_defines(path, line, name) for line in source.splitlines()) > 1
+
+
 def check(reports):
     citations = {}
-    errors = validate(citations)
+    ambiguous = set()
+
+    def collect(path, name, location, source):
+        key = (path, name)
+        if key not in citations and _ambiguous_definition(path, name, source):
+            ambiguous.add(key)
+        citations.setdefault(key, []).append(location)
+
+    errors = validate(collect)
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1
 
     results = {key: set() for key in citations}
+    classes = {key: set() for key in citations}
     for report in reports:
         try:
             if not Path(report).is_file():
@@ -57,6 +83,14 @@ def check(reports):
                 key = (path, name)
                 if key in results:
                     results[key].update(_outcomes(case))
+                    if classname := case.get("classname"):
+                        classes[key].add(classname)
+                elif not path.strip():
+                    problems = _outcomes(case) - {"passed", "skipped"}
+                    for key in results:
+                        if key[1] == name and problems:
+                            reason = ", ".join(sorted(problems))
+                            results[key].add(f"{report}: {reason} result without a file path")
             if not has_path:
                 raise ValueError("no JUnit test cases with a file path")
         except (OSError, ValueError, LookupError, ET.ParseError) as exc:
@@ -64,6 +98,8 @@ def check(reports):
 
     for (path, name), outcomes in results.items():
         problems = outcomes - {"passed", "skipped"}
+        if "passed" in outcomes and ((path, name) in ambiguous or len(classes[path, name]) > 1):
+            problems.add("ambiguous test identity")
         if not problems and "passed" in outcomes:
             continue
         reason = ", ".join(sorted(problems or outcomes)) or "missing from reports"

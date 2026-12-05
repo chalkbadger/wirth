@@ -223,9 +223,11 @@ Tests: [tests/cited_tests_passed/](../tests/cited_tests_passed/)
 
 - I supply two reports with a pass on one platform and a skip on another, and I see a count of two distinct cited tests with a reminder that evidence adequacy was not assessed. `test_reports.py::test_pass_and_skip_count_distinct_cited_tests`
 - A same-named test passes in a different file and another cited test is skipped, and I see both citations at their contract lines with the reason each did not pass. `test_reports.py::test_all_missing_and_skipped_citations_identified_by_line`
+- Two tests share a file and name, and I see the citation whose execution the report cannot distinguish. `test_reports.py::test_same_named_test_in_another_class_cannot_cover_a_citation`
 - My report marks the cited test as disabled, and the check names it as skipped. `test_reports.py::test_explicit_nonexecution_does_not_supply_a_pass`
 - I supply a pass and a failure or error for the same test, and the check fails with that test and its outcome. `test_reports.py::test_failure_or_error_anywhere_overrides_a_pass`
 - I add a report Wirth cannot read as JUnit XML with test file paths, and the check fails naming that report. `test_reports.py::test_bad_report_named_even_with_a_complete_passing_report`
+- Another report records a failure under the cited name without its file path, and I see which result prevents a pass. `test_reports.py::test_unattributable_failure_cannot_be_hidden_by_a_cited_pass`
 - I check a broken contract with a missing report, and I see only the same contract and citation errors as in validation. `test_reports.py::test_contract_errors_precede_report_assessment`
 - I run `wirth check` without reports, and the usage error tells me to supply a report. `test_reports.py::test_no_reports_names_required_input_in_usage_error`
 

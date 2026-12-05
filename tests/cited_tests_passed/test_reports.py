@@ -9,8 +9,8 @@ from validator_support import ValidatorTestCase
 FILE = 'tests/complete_contracts/check.py'
 
 
-def case(name='test_observation', outcome='', file=FILE):
-    return f'<testcase file="{file}" name="{name}">{outcome}</testcase>'
+def case(name='test_observation', outcome='', file=FILE, classname=''):
+    return f'<testcase file="{file}" name="{name}" classname="{classname}">{outcome}</testcase>'
 
 
 def report(path, cases, wrapped=False):
@@ -21,11 +21,11 @@ def report(path, cases, wrapped=False):
 class ReportTests(ValidatorTestCase):
     def test_pass_and_skip_count_distinct_cited_tests(self):
         self.write(self.text + '- Another observation `check.py::test_observation`\n' +
-                   '- A linked result [View test](../tests/complete_contracts/other.py#L1 "other.py::test_other")\n')
-        self.evidence('other.py', 'def test_other(): pass\n')
+                   '- A linked result [View test](../tests/complete_contracts/other.py#L1 "other.py::test_observation")\n')
+        self.evidence('other.py')
         # With no commit, plain validation would fail its source-level skip comparison.
         self.assertEqual(self.run_command(['git', 'init', '-q']).returncode, 0)
-        report('linux.xml', case(outcome='<skipped/>') + case('test_other', file=FILE.replace('check', 'other')) +
+        report('linux.xml', case(outcome='<skipped/>') + case(file=FILE.replace('check', 'other')) +
                case('uncited', '<error/>'), wrapped=True)
         report('macos.xml', case(outcome='<system-out>output</system-out>') + case('uncited', '<failure/>'))
         for paths in [('linux.xml', 'macos.xml'), ('macos.xml', 'linux.xml')]:
@@ -45,6 +45,32 @@ class ReportTests(ValidatorTestCase):
         self.assert_cli_errors(self.cli('check', 'linux.xml', 'macos.xml'), [
             f'contracts/one.md:6: {FILE}::test_observation: missing from reports',
             'contracts/one.md:7: tests/complete_contracts/other.py::test_other: skipped'])
+
+    def test_same_named_test_in_another_class_cannot_cover_a_citation(self):
+        self.write(self.text.replace('`check.py::test_observation`',
+                                     '[View test](../tests/complete_contracts/check.py#L2 "check.py::test_observation")'))
+        self.evidence('check.py', 'class TestEmail:\n    def test_observation(self): pass\n'
+                      'class TestPaper:\n    def test_observation(self): pass\n')
+        email = case(outcome='<skipped/>', classname='TestEmail')
+        paper = case(classname='TestPaper')
+        for paths, cases in [(('one.xml',), [email + paper]), (('one.xml', 'two.xml'), [email, paper]),
+                             (('one.xml',), [paper])]:
+            with self.subTest(paths=paths, cases=cases):
+                for path, data in zip(paths, cases):
+                    report(path, data)
+                self.assert_cli_errors(self.cli('check', *paths), [
+                    f'contracts/one.md:6: {FILE}::test_observation: ambiguous test identity'])
+        # Report identities can conflict even when only one definition is visible here,
+        # for example when several test classes inherit the same test method.
+        self.evidence('check.py', 'class TestEmail:\n    def test_observation(self): pass\n'
+                      'def helper():\n    def test_observation(): pass\n')
+        report('one.xml', email + paper)
+        self.assert_cli_errors(self.cli('check', 'one.xml'), [
+            f'contracts/one.md:6: {FILE}::test_observation: ambiguous test identity'])
+        report('one.xml', email + case(classname='TestEmail'))
+        result = self.cli('check', 'one.xml')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('1 distinct cited test passed', result.stdout)
 
     def test_explicit_nonexecution_does_not_supply_a_pass(self):
         # GoogleTest writes these attributes when a test is disabled.
@@ -80,6 +106,22 @@ class ReportTests(ValidatorTestCase):
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertEqual(result.stdout, '')
                 self.assertIn(path + ':', result.stderr)
+
+    def test_unattributable_failure_cannot_be_hidden_by_a_cited_pass(self):
+        self.write(self.other_contract(), name='two.md')
+        other = 'tests/other_claim/check.py'
+        report('pass.xml', case() + case(file=other))
+        for outcome, reason in [('<failure/>', 'failed'), ('<error/>', 'errored'), ('<unknown/>', 'unrecognized outcome')]:
+            with self.subTest(outcome=outcome):
+                report('mixed.xml', case('unrelated') + f'<testcase name="test_observation">{outcome}</testcase>')
+                self.assert_cli_errors(self.cli('check', 'pass.xml', 'mixed.xml'), [
+                    f'contracts/one.md:6: {FILE}::test_observation: mixed.xml: {reason} result without a file path',
+                    f'contracts/two.md:6: {other}::test_observation: mixed.xml: {reason} result without a file path'])
+        report('mixed.xml', case('unrelated') + '<testcase name="another_test"><failure/></testcase>'
+               '<testcase name="test_observation"><skipped/></testcase>')
+        result = self.cli('check', 'pass.xml', 'mixed.xml')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('2 distinct cited tests passed', result.stdout)
 
     def test_contract_errors_precede_report_assessment(self):
         self.write(self.text.replace('A promise', '').replace('::test_observation', '::test_renamed'))

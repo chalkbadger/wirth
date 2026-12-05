@@ -223,7 +223,7 @@ def _grouped_contents_errors(contents, claims):
     return errors
 
 
-def _contract_errors(root, text, label, seen, citations):
+def _contract_errors(root, text, label, seen, on_citation):
     # seen maps each claim ID to where it was first used, across all contract files.
     errors = []
     source_lines = text.split("\n")
@@ -382,8 +382,8 @@ def _contract_errors(root, text, label, seen, citations):
                         link == f"../{folder}/{path}#L{i}" and _defines(path, source_line, name)
                         for i, source_line in enumerate(content.splitlines(), 1)):
                     errors.append(f"{number}: View test link must open the line defining {name!r} in {folder}/{path}")
-                elif citations is not None:
-                    citations.setdefault((f"{folder}/{path}", name), []).append(f"{label}:{number}")
+                elif on_citation is not None:
+                    on_citation(f"{folder}/{path}", name, f"{label}:{number}", content)
         else:
             errors.append(f"{number}: unexpected content; expected a claim heading or evidence item")
     finish_claim()
@@ -392,8 +392,8 @@ def _contract_errors(root, text, label, seen, citations):
     return errors
 
 
-def validate(citations=None):
-    """Return contract errors, optionally collecting the locations of valid citations."""
+def validate(on_citation=None):
+    """Return contract errors, optionally visiting each valid citation."""
     contracts = []
     try:
         root = Path.cwd().resolve()
@@ -426,5 +426,5 @@ def validate(citations=None):
         except (OSError, ValueError) as exc:
             errors.append(f"{label}: cannot read Markdown: {exc}")
             continue
-        errors.extend(f"{label}:{error}" for error in _contract_errors(root, text, label, seen, citations))
+        errors.extend(f"{label}:{error}" for error in _contract_errors(root, text, label, seen, on_citation))
     return errors
