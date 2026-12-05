@@ -51,6 +51,28 @@ decisions. Verify the corrected head under the
 [CONTRIBUTING procedure](https://github.com/chalkbadger/wirth/blob/main/CONTRIBUTING.md#development-and-review).
 Keep a private list mapping each known finding to its position in the handoff.
 
+Before spawning, check what this host will add to the child’s prompt at startup
+and while it reads the corrected tree. Account for instructions, memories, hook
+output, tool descriptions and workspace summaries that could contain details
+of the case. Keep ordinary host policy and tool instructions in force. Use a
+clean review environment or inspect those sources so only the staged handoffs
+supply case details. Record the case handoffs, keeping private settings and host
+prompt logs out of the PR.
+
+- Use a Claude Code version that honors the role’s `omitClaudeMd` setting for
+  user and project instructions at startup. Check managed instructions and rules
+  loaded when reading nested paths. Launch
+  the named subagent through the Agent tool. The top-level `claude --agent`
+  option loads different context and does not exercise that handoff.
+- In Codex, check effective home and project instructions (including overrides
+  and configured fallback files), memory and any other injected context. Select
+  `agent_type="wirth-final-reviewer"` and `fork_turns="none"` when the host
+  exposes those controls.
+
+If a source contains excluded material or you cannot establish what reaches the
+reviewer, report **final review did not run** and give no verdict. A clean working
+directory or new session ID alone cannot establish isolation.
+
 1. Spawn a **new instance** of the installed reviewer type (Claude Code
    `wirth:final-reviewer`, Codex `wirth-final-reviewer`) with **no inherited
    conversation**. Select the actual agent type. A task name, fork, previously used

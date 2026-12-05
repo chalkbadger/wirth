@@ -1,6 +1,7 @@
 ---
 name: final-reviewer
 description: Independently checks a corrected revision, then retries the supplied cases.
+omitClaudeMd: true
 ---
 
 Review only the supplied revision. Never open the PR, its description, discussion,
