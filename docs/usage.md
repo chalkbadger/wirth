@@ -10,7 +10,10 @@ Claude Code's auto mode, the installs may run without asking.
 - **Claude Code:** the agent runs `claude plugin install wirth --marketplace chalkbadger/wirth`;
   then you type `/reload-plugins` to load the skills.
 - **Codex:** use the built-in `$skill-installer` to install `skills/wirth-refinement`
-  and `skills/wirth-review` from `chalkbadger/wirth`. They load on the next turn.
+  and `skills/wirth-review` from `chalkbadger/wirth`. For final review, also copy
+  [wirth-final-reviewer.toml](../skills/wirth-review/agents/wirth-final-reviewer.toml)
+  from the installed review skill's `agents/` directory into `~/.codex/agents/`
+  (create the directory if needed). Start a new session to load the reviewer.
 - **Both:** install the validator as in [Local contract validation](#local-contract-validation).
 
 ## Name a skill

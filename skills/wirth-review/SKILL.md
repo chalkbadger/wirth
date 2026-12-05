@@ -6,10 +6,14 @@ description: Review a GitHub pull request, draft or revise its contract, and car
 # Wirth review
 
 Use the existing coding agent and GitHub access (a GitHub connection or the signed-in `gh` CLI)
-for the repository named in the request. Keep review and correction in the current conversation.
+for the repository named in the request.
 
 1. Resolve the PR identified by the owner or the current conversation. Ask for
-   its number or URL if it is missing or ambiguous.
+   its number or URL if it is missing or ambiguous. For an initial review, if this
+   session built the change (including inherited builder history), stop here. Tell
+   the owner to start a fresh session and ask it to review this PR. Run no passes.
+   For a correction request use step 5. For a review after corrections use
+   [Final review](#final-review).
 2. Read the current [README](https://github.com/chalkbadger/wirth/blob/main/README.md),
    [specification](https://github.com/chalkbadger/wirth/blob/main/docs/product.md),
    [workflow](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md), and every
@@ -34,13 +38,63 @@ for the repository named in the request. Keep review and correction in the curre
    a brief or copy findings. Resolve the requested work under the
    [decision rule](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#refine-the-issue);
    record each resolution against its finding in the same PR.
-6. After corrections, verify the published revision under the
-   [CONTRIBUTING procedure](https://github.com/chalkbadger/wirth/blob/main/CONTRIBUTING.md#development-and-review).
-   Re-read the current GitHub context and review the revised work through the
-   passes above. Keep remaining findings, disagreements, owner decisions and
-   the next step visible in the PR.
-7. Apply [Fail loudly](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#fail-loudly)
+6. Apply [Fail loudly](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#fail-loudly)
    to unavailable context, handoffs, checks or publication. Identify unperformed
    work and unpublished drafts. Follow
    [Acceptance](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#acceptance);
    a review result is not human acceptance.
+
+## Final review
+
+Act as the caller. Read the PR, complete discussion, originating issue and its
+decisions. Verify the corrected head under the
+[CONTRIBUTING procedure](https://github.com/chalkbadger/wirth/blob/main/CONTRIBUTING.md#development-and-review).
+Keep a private list mapping each known finding to its position in the handoff.
+
+Before spawning, check what this host will add to the child’s prompt at startup
+and while it reads the corrected tree. Account for instructions, memories, hook
+output, tool descriptions and workspace summaries that could contain details
+of the case. Keep ordinary host policy and tool instructions in force. Use a
+clean review environment or inspect those sources so only the staged handoffs
+supply case details. Record the case handoffs, keeping private settings and host
+prompt logs out of the PR.
+
+- Use a Claude Code version that honors the role’s `omitClaudeMd` setting for
+  user and project instructions at startup. Check managed instructions and rules
+  loaded when reading nested paths. Launch
+  the named subagent through the Agent tool. The top-level `claude --agent`
+  option loads different context and does not exercise that handoff.
+- In Codex, check effective home and project instructions (including overrides
+  and configured fallback files), memory and any other injected context. Select
+  `agent_type="wirth-final-reviewer"` and `fork_turns="none"` when the host
+  exposes those controls.
+
+If a source contains excluded material or you cannot establish what reaches the
+reviewer, report **final review did not run** and give no verdict. A clean working
+directory or new session ID alone cannot establish isolation.
+
+1. Spawn a **new instance** of the installed reviewer type (Claude Code
+   `wirth:final-reviewer`, Codex `wirth-final-reviewer`) with **no inherited
+   conversation**. Select the actual agent type. A task name, fork, previously used
+   agent or instruction to forget history cannot establish independence. If the
+   host cannot perform or confirm this spawn, report **final review did not run**
+   and give no final verdict. Use the first message below as the spawn prompt.
+2. Send only the originating issue with its settled decisions and the full
+   corrected head SHA. Supply the issue text and decisions directly when its
+   discussion would reveal earlier findings. Keep PR text, prior conversations,
+   recommendations and verdicts out of both messages and the reviewer's working
+   directory. Wait for the reviewer's recorded expectations, chosen inputs and
+   observations. Retain that response before preparing the second message.
+3. Send the **same new instance** only the **Command and setup**, **Expected**,
+   **Actual** and **Control** fields of every known finding, in the mapped order.
+   Provide runnable details directly. Omit finding titles, fix advice, verdicts
+   and links to restricted material even when embedded in a field. Identify
+   missing setup without guessing. If there are no findings, send an empty list.
+4. Re-read the PR head and discussion. If the head changed, start over on the new
+   SHA with a fresh instance. Account for any additional findings on the same
+   head using the same four fields. Publish the type and fresh spawn, both exact
+   handoffs, the independent results, and each finding's observed retry and
+   control or reason it stays open. Link the checked revision and record results
+   under the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process).
+   Leave unavailable checks open. Report a lost or incomplete handoff without a
+   successful verdict. Discard contaminated runs and start fresh.
