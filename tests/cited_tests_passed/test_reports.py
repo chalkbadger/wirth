@@ -25,9 +25,11 @@ class ReportTests(ValidatorTestCase):
         self.evidence('other.py')
         # With no commit, plain validation would fail its source-level skip comparison.
         self.assertEqual(self.run_command(['git', 'init', '-q']).returncode, 0)
-        report('linux.xml', case(outcome='<skipped/>') + case(file=FILE.replace('check', 'other')) +
+        report('linux.xml', case(outcome='<skipped/>', classname='linux.check') +
+               case(file=FILE.replace('check', 'other'), classname='linux.other') +
                case('uncited', '<error/>'), wrapped=True)
-        report('macos.xml', case(outcome='<system-out>output</system-out>') + case('uncited', '<failure/>'))
+        report('macos.xml', case(outcome='<system-out>output</system-out>', classname='macos.check') +
+               case(file=FILE.replace('check', 'other'), classname='macos.other') + case('uncited', '<failure/>'))
         for paths in [('linux.xml', 'macos.xml'), ('macos.xml', 'linux.xml')]:
             with self.subTest(paths=paths):
                 result = self.cli('check', *paths)

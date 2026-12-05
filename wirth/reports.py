@@ -67,8 +67,9 @@ def check(reports):
         return 1
 
     results = {key: set() for key in citations}
-    classes = {key: set() for key in citations}
     for report in reports:
+        # Runners may prefix class labels differently in each report.
+        classes = {}
         try:
             if not Path(report).is_file():
                 raise ValueError("expected a readable report file")
@@ -83,8 +84,9 @@ def check(reports):
                 key = (path, name)
                 if key in results:
                     results[key].update(_outcomes(case))
-                    if classname := case.get("classname"):
-                        classes[key].add(classname)
+                    classname = case.get("classname")
+                    if classname and classes.setdefault(key, classname) != classname:
+                        ambiguous.add(key)
                 elif not path.strip():
                     problems = _outcomes(case) - {"passed", "skipped"}
                     for key in results:
@@ -98,7 +100,7 @@ def check(reports):
 
     for (path, name), outcomes in results.items():
         problems = outcomes - {"passed", "skipped"}
-        if "passed" in outcomes and ((path, name) in ambiguous or len(classes[path, name]) > 1):
+        if "passed" in outcomes and (path, name) in ambiguous:
             problems.add("ambiguous test identity")
         if not problems and "passed" in outcomes:
             continue
