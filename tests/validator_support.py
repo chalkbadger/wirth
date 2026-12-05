@@ -68,7 +68,7 @@ class ValidatorTestCase(unittest.TestCase):
     def cli(self, *args):
         return self.run_command([sys.executable, '-m', 'wirth', *args])
 
-    def denied_cli(self, target, listing_only=False):
+    def denied_cli(self, target, listing_only=False, command=('validate',)):
         # Keep the audit hook in a subprocess so it cannot affect other tests.
         # https://docs.python.org/3.12/library/audit_events.html
         script = '''import os
@@ -84,7 +84,7 @@ from wirth.__main__ import main
 sys.exit(main())
 '''
         events = 'os.listdir,os.scandir' if listing_only else 'open,os.listdir,os.scandir'
-        return self.run_command([sys.executable, '-c', script, str(target), events, 'validate'])
+        return self.run_command([sys.executable, '-c', script, str(target), events, *command])
 
     def run_command(self, command, **environment):
         return subprocess.run(command, cwd=self.root,
