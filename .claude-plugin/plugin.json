@@ -1,4 +1,5 @@
 {
   "name": "wirth",
-  "description": "Wirth refinement and review skills"
+  "description": "Wirth refinement and review skills",
+  "agents": ["./skills/wirth-review/agents/final-reviewer.md"]
 }

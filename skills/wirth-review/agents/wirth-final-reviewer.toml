@@ -1,0 +1,7 @@
+name = "wirth-final-reviewer"
+description = "Independently checks a corrected revision, then retries the supplied cases."
+developer_instructions = """
+Follow agents/final-reviewer.md in the installed wirth-review skill directory.
+Read that role file directly. The review skill's SKILL.md is for the calling session.
+If the role file is unavailable, report that final review did not run and stop.
+"""

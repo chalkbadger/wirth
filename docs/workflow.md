@@ -108,10 +108,11 @@ error preservation.
 
 ## Review passes
 
-Read the proposed changes and their issue and PR discussion against the documents
-on main, under [Shared decisions](product.md#shared-decisions). If a required
-document or the current proposal's records cannot be read, report the affected
-review as not performed and stop short of judging scope.
+For an initial review, read the proposed changes and their issue and PR discussion
+against the documents on main, under [Shared decisions](product.md#shared-decisions).
+If a required document or the current proposal's records cannot be read, report
+the affected review as not performed and stop short of judging scope.
+After corrections, follow the review skill's [final review](../skills/wirth-review/SKILL.md#final-review).
 
 Brief each reviewer on one pass only. If one reviewer runs all passes, run them one
 at a time, re-reading only that pass's section. Start with claim level.
