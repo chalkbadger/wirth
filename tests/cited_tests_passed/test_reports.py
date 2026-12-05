@@ -46,6 +46,13 @@ class ReportTests(ValidatorTestCase):
             f'contracts/one.md:6: {FILE}::test_observation: missing from reports',
             'contracts/one.md:7: tests/complete_contracts/other.py::test_other: skipped'])
 
+    def test_explicit_nonexecution_does_not_supply_a_pass(self):
+        # GoogleTest writes these attributes when a test is disabled.
+        # https://github.com/google/googletest/blob/52eb8108c5bdec04579160ae17225d66034bd723/googletest/src/gtest.cc#L4307-L4312
+        report('disabled.xml', f'<testcase file="{FILE}" name="test_observation" status="notrun" result="suppressed"/>')
+        self.assert_cli_errors(self.cli('check', 'disabled.xml'), [
+            f'contracts/one.md:6: {FILE}::test_observation: skipped'])
+
     def test_failure_or_error_anywhere_overrides_a_pass(self):
         report('pass.xml', case())
         for marker, reason in [('failure', 'failed'), ('error', 'errored')]:
@@ -61,6 +68,7 @@ class ReportTests(ValidatorTestCase):
         report('unreadable.xml', case())
         for path, content in [('missing.xml', None), ('malformed.xml', '<testsuite>'),
                               ('other.xml', '<log>' + case() + '</log>'),
+                              ('metadata.xml', '<testsuite><properties>' + case() + '</properties></testsuite>'),
                               ('pathless.xml', '<testsuite><testcase classname="tests.complete_contracts.check" '
                                'name="test_observation"/></testsuite>'), ('unreadable.xml', None)]:
             with self.subTest(path=path):
