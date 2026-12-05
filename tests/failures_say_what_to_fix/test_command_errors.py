@@ -11,8 +11,8 @@ class CommandErrorTests(ValidatorTestCase):
             'contracts/one.md:3: claim must be nonblank',
             'contracts/one.md:6: evidence result must be nonblank'])
 
-    def test_only_validate_command(self):
-        for args in [(), ('check',), ('validate', '--validate-only')]:
+    def test_unknown_command_and_option_show_usage(self):
+        for args in [(), ('unknown',), ('validate', '--validate-only')]:
             with self.subTest(args=args):
                 result = self.cli(*args)
                 self.assertNotEqual(result.returncode, 0)

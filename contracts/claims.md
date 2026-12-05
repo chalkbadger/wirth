@@ -13,7 +13,8 @@
 [3](#rejects_anything_unexpected-when-i-put-something-validation-does-not-recognize-in-a-contract-or-in-contracts-it-fails-instead-of-ignoring-it). Spot unsupported files or Markdown\
 [4](#failures_say_what_to_fix-when-validation-fails-i-see-every-problem-with-its-file-and-line-and-the-command-exits-unsuccessfully). Find the line to fix\
 [5](#newly_skipped_python_tests-when-i-compare-my-change-with-a-base-revision-i-see-which-python-tests-it-newly-skips). Find tests my change skips\
-[6](#default_skip_comparison-when-i-validate-my-project-i-see-which-changes-wirth-checked-for-newly-skipped-tests). Understand what ordinary validation compares
+[6](#default_skip_comparison-when-i-validate-my-project-i-see-which-changes-wirth-checked-for-newly-skipped-tests). Understand what ordinary validation compares\
+[7](#cited_tests_passed-when-i-check-my-test-reports-i-see-whether-every-cited-test-ran-and-passed). Check results for my cited tests
 
 ### Organize a contract
 
@@ -142,7 +143,7 @@ Tests: [tests/failures_say_what_to_fix/](../tests/failures_say_what_to_fix/)
 ### Command errors and exit status
 
 - I run `wirth validate` on a broken contract, and it exits nonzero, prints each problem with its line and prints no success message. `test_command_errors.py::test_invalid_content_reports_lines_without_success`
-- I run it with no command, another command or an unknown option, and it prints usage and exits nonzero. `test_command_errors.py::test_only_validate_command`
+- I run it with no command, another command or an unknown option, and it prints usage and exits nonzero. `test_command_errors.py::test_unknown_command_and_option_show_usage`
 
 ### Errors across claims and contracts
 
@@ -215,6 +216,20 @@ Tests: [tests/default_skip_comparison/](../tests/default_skip_comparison/)
 - When my Git checkout is empty or broken, ordinary validation tells me why it cannot compare my changes. `test_default.py::test_unborn_or_broken_repository_does_not_silently_omit_the_check`
 - When my standalone contract is invalid, I see the omitted skip comparison before its ordinary errors. `test_default.py::test_invalid_standalone_contract_names_the_omitted_comparison_first`
 - When my shallow PR checkout has both commit objects but lacks their common history, validation fails and tells me to fetch it. `test_default.py::test_shallow_pr_with_both_commits_requires_their_common_history`
+
+## [cited_tests_passed] When I check my test reports, I see whether every cited test ran and passed.
+Issue: https://github.com/chalkbadger/wirth/issues/17
+Tests: [tests/cited_tests_passed/](../tests/cited_tests_passed/)
+
+- I supply two reports with a pass on one platform and a skip on another, and I see a count of two distinct cited tests with a reminder that evidence adequacy was not assessed. `test_reports.py::test_pass_and_skip_count_distinct_cited_tests`
+- A same-named test passes in a different file and another cited test is skipped, and I see both citations at their contract lines with the reason each did not pass. `test_reports.py::test_all_missing_and_skipped_citations_identified_by_line`
+- Two tests share a file and name, and I see the citation whose execution the report cannot distinguish. `test_reports.py::test_same_named_test_in_another_class_cannot_cover_a_citation`
+- My report marks the cited test as disabled, and the check names it as skipped. `test_reports.py::test_explicit_nonexecution_does_not_supply_a_pass`
+- I supply a pass and a failure or error for the same test, and the check fails with that test and its outcome. `test_reports.py::test_failure_or_error_anywhere_overrides_a_pass`
+- I add a report Wirth cannot read as JUnit XML with test file paths, and the check fails naming that report. `test_reports.py::test_bad_report_named_even_with_a_complete_passing_report`
+- Another report records a failure under the cited name without its file path, and I see which result prevents a pass. `test_reports.py::test_unattributable_failure_cannot_be_hidden_by_a_cited_pass`
+- I check a broken contract with a missing report, and I see only the same contract and citation errors as in validation. `test_reports.py::test_contract_errors_precede_report_assessment`
+- I run `wirth check` without reports, and the usage error tells me to supply a report. `test_reports.py::test_no_reports_names_required_input_in_usage_error`
 
 ## [contents_list_matches_claims] When my full-sentence contents list is out of date, I see how to fix it.
 Issue: https://github.com/chalkbadger/wirth/issues/38

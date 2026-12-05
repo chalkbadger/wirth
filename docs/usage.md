@@ -126,3 +126,29 @@ start with `test`, or use unittest’s `runTest` fallback when a test case has
 no test-prefixed methods. Wirth reads the source without importing it. It
 does not evaluate conditions, resolve decorator aliases or tell you which
 tests ran.
+
+### Check cited test results
+
+From the project root, supply the JUnit XML reports from the change you tested:
+
+```sh
+wirth check linux.xml macos.xml
+```
+
+Use a runner that writes the project-relative file path and test name on each
+`testcase`. For example, pytest can write these with
+`pytest -o junit_family=xunit1 --junitxml=linux.xml`. A `classname` alone
+does not identify the file. Wirth reads the supplied reports locally.
+
+For a contract that cites two distinct tests, a successful check prints:
+
+```text
+2 distinct cited tests passed; evidence adequacy was not assessed
+```
+
+A failure points to the report to fix or the contract line whose test needs
+attention. If it says `ambiguous test identity`, give the tests in that file
+distinct names. If a failure has no file path, configure the runner to include
+one. See the [report verdicts](../contracts/claims.md#cited_tests_passed-when-i-check-my-test-reports-i-see-whether-every-cited-test-ran-and-passed)
+for examples across multiple reports. Use [validate](#compare-a-change-for-new-python-skips)
+for the separate comparison of Python skip decorators.
