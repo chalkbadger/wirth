@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 
-from .validate import _defines, validate
+from .validate import PYTHON_SOURCE_ERRORS, _definition_lines, validate
 
 
 def _testcases(root):
@@ -47,8 +47,14 @@ def _ambiguous_definition(path, name, source):
     try:
         return count(ast.parse(source)) > 1
     except (SyntaxError, ValueError):
-        # With two candidate definition lines we cannot disambiguate this source.
-        return sum(_defines(path, line, name) for line in source.splitlines()) > 1
+        # Older Python can tokenize generic headers even when it cannot parse them.
+        lines = _definition_lines(path, source, name)
+        try:
+            next(lines, None)
+            return next(lines, None) is not None
+        except PYTHON_SOURCE_ERRORS:
+            # The unread portion may contain another definition of the same name.
+            return True
 
 
 def check(reports):

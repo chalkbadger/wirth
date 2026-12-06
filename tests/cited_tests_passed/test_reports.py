@@ -74,6 +74,26 @@ class ReportTests(ValidatorTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('1 distinct cited test passed', result.stdout)
 
+    def test_report_pass_requires_one_real_definition(self):
+        quoted = '"""Example:\ndef test_observation(): pass\n"""\n'
+        real = 'def test_observation[T](): pass\n'
+        # The unfinished statement makes every Python version use the fallback.
+        tail = 'if True:\n'
+        report('pass.xml', case())
+        for source, error in (
+                (quoted, f"test 'test_observation' is not defined in {FILE}"),
+                (quoted + real + tail, None),
+                (real + real + tail, f'{FILE}::test_observation: ambiguous test identity'),
+                (real + '"""unfinished\ntest_observation\n', f'{FILE}::test_observation: ambiguous test identity')):
+            with self.subTest(source=source):
+                self.evidence('check.py', source)
+                result = self.cli('check', 'pass.xml')
+                if error is None:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), '1 distinct cited test passed; evidence adequacy was not assessed')
+                else:
+                    self.assert_cli_errors(result, [f'contracts/one.md:6: {error}'])
+
     def test_explicit_nonexecution_does_not_supply_a_pass(self):
         # GoogleTest writes these attributes when a test is disabled.
         # https://github.com/google/googletest/blob/52eb8108c5bdec04579160ae17225d66034bd723/googletest/src/gtest.cc#L4307-L4312
