@@ -211,8 +211,8 @@ Tests: [tests/default_skip_comparison/](../tests/default_skip_comparison/)
 
 - When my edits skip six uncited tests and break a contract, ordinary validation lists all six decorator locations and the contract error. `test_default.py::test_default_reports_all_six_uncited_skips_and_contract_errors`
 - When I validate locally, the output identifies the available target branch and commit or says it checked only pending edits. `test_default.py::test_default_target_order_and_pending_only_fallback`
-- When I validate a PR head or its test merge, I see only skips introduced by the candidate since it diverged from the target. `test_default.py::test_pr_head_and_test_merge_compare_only_the_candidate_changes`
-- When my PR checkout or event data cannot identify the comparison, validation exits unsuccessfully and tells me what it could not use. `test_default.py::test_pr_missing_metadata_objects_or_candidate_prevent_success`
+- When I validate a PR head, or its test merge after the target branch has moved on, I see only the skips my PR introduces. `test_default.py::test_pr_head_and_test_merge_compare_only_the_candidate_changes`
+- When my PR checkout lacks the target branch as `origin/<target>`, validation exits unsuccessfully and tells me to fetch it. `test_default.py::test_pr_without_the_fetched_target_branch_fails`
 - When I explicitly omit the skip check, the command says so and still reports contract errors. `test_default.py::test_opt_out_keeps_contract_errors_and_conflicts_with_an_explicit_base`
 - When my Git checkout is empty or broken, ordinary validation tells me why it cannot compare my changes. `test_default.py::test_unborn_or_broken_repository_does_not_silently_omit_the_check`
 - When my standalone contract is invalid, I see the omitted skip comparison before its ordinary errors. `test_default.py::test_invalid_standalone_contract_names_the_omitted_comparison_first`
