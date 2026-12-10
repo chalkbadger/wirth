@@ -14,9 +14,11 @@ behind the change in GitHub. Wirth needs no hosted service of its own and no Git
 
 ## Refine the issue
 
-The refinement skill reads the issue, its discussion, and the repository context.
-It helps the developer define a clear, coherent problem and the simplest change that
-addresses it.
+In refinement and review, check what the user needs against what happens today.
+If the existing behavior meets the need, cite the evidence and recommend closing
+the issue or resolving the finding without a change. If removing something solves
+the problem, recommend the cut and name what the user must still be able to do or see.
+A discarded suggestion needs no follow-up ticket unless it addresses a separate user need.
 
 Refinement cuts scope to the core: cut so much that you have to add back 10%.
 Trimming obvious excess is not enough. Refinement identifies the first independently

@@ -6,8 +6,8 @@ Read the issue and relevant repository context under
 [Shared decisions](product.md#shared-decisions).
 
 Apply the specification's [scope and decision rules](product.md#refine-the-issue).
-Propose the first useful delivery and name deferrals. Ask the owner before
-deferring an input if doing so would hide output users rely on.
+When a change is needed, propose the first useful delivery and name deferrals.
+Ask the owner before deferring an input if doing so would hide output users rely on.
 
 State observable success at the user's level. When a change suppresses output,
 state in Success what the user still sees and under which input or invocation.
