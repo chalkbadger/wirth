@@ -57,8 +57,8 @@ reviewed PR accepts the change](docs/product.md#acceptance).
 Wirth is the review tool in [chalkbadger](https://github.com/chalkbadger), whose
 mission is to promote AI safety using adversarial peer review.
 
-In Wirth, owners use [refine](skills/wirth-refinement/SKILL.md) to make sure every
-issue is coherent and [names one small change to implement](docs/product.md#refine-the-issue)
+In Wirth, owners use [refine](skills/wirth-refinement/SKILL.md) to
+[decide what, if anything, needs to change](docs/product.md#refine-the-issue)
 before coding begins. After coding produces a candidate,
 [review](skills/wirth-review/SKILL.md) makes sure [each claim names a test that could
 fail](docs/product.md#contracts), and also [plants bugs to see whether the tests catch
