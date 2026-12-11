@@ -116,7 +116,8 @@ In a GitHub Actions PR, give `actions/checkout` `fetch-depth: 0`, then run
 `origin/<target>`, the target branch named by `GITHUB_BASE_REF`. For the
 default test merge, that is the target commit GitHub merged onto; for the PR
 head, it is where the branch left the target. A missing target branch or
-common history fails validation.
+common history fails validation. Automatic comparison also fails on a PR ref
+when `GITHUB_BASE_REF` is missing.
 
 Use `wirth validate --base <revision>` to compare directly against a different
 commit, or `wirth validate --no-skip-check` to check contracts alone. Choose

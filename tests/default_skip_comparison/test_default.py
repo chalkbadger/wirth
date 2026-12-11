@@ -112,6 +112,24 @@ class DefaultComparisonTests(ValidatorTestCase):
         self.assertIn('fetch', result.stderr)
         self.skips(self.pr('--base', base), 'committed')
 
+    def test_pr_review_without_target_branch_name_fails(self):
+        target = self.init()
+        self.git('update-ref', 'refs/remotes/origin/target', target)
+        self.skip('candidate')
+        self.commit()
+        head = self.git('rev-parse', 'HEAD')
+        self.git('checkout', '-q', '--detach', target)
+        self.git('merge', '--no-ff', '-qm', 'PR test merge', head)
+        command = [sys.executable, '-m', 'wirth', 'validate']
+        # A pull_request_review workflow gets a PR merge ref but no GITHUB_BASE_REF.
+        # https://github.com/github/docs/blob/b54b5447c0b107279a7338bcd209c4dba05d7598/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md?plain=1#L664
+        review = dict(GITHUB_EVENT_NAME='pull_request_review', GITHUB_REF='refs/pull/1/merge')
+        result = self.run_command(command, **review)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, '')
+        self.assertIn('GITHUB_BASE_REF is unset', result.stderr)
+        self.skips(self.run_command(command, GITHUB_BASE_REF='target', **review), 'candidate')
+
     def test_opt_out_keeps_contract_errors_and_conflicts_with_an_explicit_base(self):
         self.init()
         self.skip('pending')
@@ -148,27 +166,23 @@ class DefaultComparisonTests(ValidatorTestCase):
             'skip comparison not run: outside a Git working tree',
             'contracts/one.md:3: claim must be nonblank'])
 
-    def test_shallow_pr_with_both_commits_requires_their_common_history(self):
+    def test_shallow_pr_with_fetched_target_requires_common_history(self):
         import tempfile
         repo = self.root.as_uri()
         base = self.init()
         self.git('branch', 'target', base)
-        names = ['one', 'two', 'three', 'four', 'five', 'six']
-        for name in names:
-            self.skip(name)
+        self.skip('candidate')
         self.commit()
-        head = self.git('rev-parse', 'HEAD')
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         checkout = Path(temp.name) / 'checkout'
         self.git('clone', '-q', '--depth=1', '--branch', 'topic', repo, str(checkout))
         self.root = checkout
         self.git('fetch', '-q', '--depth=1', 'origin', 'target:refs/remotes/origin/target')
-        for sha in (base, head):
-            self.git('cat-file', '-e', sha + '^{commit}')
+        self.assertEqual(self.git('rev-parse', '--verify', 'refs/remotes/origin/target'), base)
         result = self.pr()
-        self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn('common history', result.stderr)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertEqual(result.stdout, '')
+        self.assertIn('cannot determine comparison base with origin/target; fetch the common history', result.stderr)
         self.git('fetch', '-q', '--unshallow', 'origin')
-        self.skips(self.pr(), *names)
+        self.skips(self.pr(), 'candidate')

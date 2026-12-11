@@ -27,6 +27,8 @@ def _git_marker():
 def default_comparison():
     # GitHub sets GITHUB_BASE_REF to the target branch's name for pull_request and pull_request_target events.
     pr = os.environ.get('GITHUB_BASE_REF')
+    if not pr and os.environ.get('GITHUB_REF', '').startswith('refs/pull/'):
+        raise ValueError('GITHUB_BASE_REF is unset for this PR ref. Pass --base to choose a comparison.')
     try:
         working = git('rev-parse', '--is-inside-work-tree').strip()
     except (OSError, ValueError) as exc:
