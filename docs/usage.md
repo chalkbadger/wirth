@@ -112,11 +112,13 @@ available target among `origin/HEAD`, local `main`, and local `master`.
 Without a local target, the comparison covers pending edits against `HEAD`.
 The output names the scope and commit. Wirth never fetches history.
 
-In a GitHub Actions PR, check out the PR head or its test merge and make the
-target and head history available. For example, give `actions/checkout`
-`fetch-depth: 0`, then run `wirth validate`. Wirth compares that checkout
-with its common ancestor with the PR event’s target commit. A wrong checkout
-or missing comparison data fails validation.
+In a GitHub Actions PR, give `actions/checkout` `fetch-depth: 0`, then run
+`wirth validate`. Wirth compares the checkout with its common ancestor with
+`origin/<target>`, the target branch named by `GITHUB_BASE_REF`. For the
+default test merge, that is the target commit GitHub merged onto; for the PR
+head, it is where the branch left the target. A missing target branch or
+common history fails validation. Automatic comparison also fails on a PR ref
+when `GITHUB_BASE_REF` is missing.
 
 Use `wirth validate --base <revision>` to compare directly against a different
 commit, or `wirth validate --no-skip-check` to check contracts alone. Choose
