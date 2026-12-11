@@ -35,7 +35,7 @@ This repository uses Wirth: https://github.com/chalkbadger/wirth
 Then ask "refine #12" before building. Once the builder opens a PR, start a fresh
 session and ask "review PR #34". Asking the builder gives you a reminder to start
 a fresh session. After corrections, ask "final review PR #34" in the correcting
-session. It [starts the final reviewer](skills/wirth-review/SKILL.md#final-review).
+session. Follow the [final review procedure](skills/wirth-review/SKILL.md#final-review).
 
 Without the opt-in line, plain requests get the agent's ordinary help;
 [Usage](docs/usage.md#name-a-skill) shows how to name a skill instead. [Merging the

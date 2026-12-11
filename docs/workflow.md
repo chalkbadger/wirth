@@ -243,7 +243,8 @@ record each result in its finding or replies:
   issue or fix and state its status.
 - **Open** — State remaining work, including unavailable checks.
 
-Recheck fixes after head changes.
+When the head changes, follow the [final review procedure](../skills/wirth-review/SKILL.md#final-review)
+to determine which fixes to recheck.
 
 ## Record execution results
 

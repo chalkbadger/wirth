@@ -50,6 +50,12 @@ Act as the caller. Read the PR, complete discussion, originating issue and its
 decisions. Verify the corrected head under the
 [CONTRIBUTING procedure](https://github.com/chalkbadger/wirth/blob/main/CONTRIBUTING.md#development-and-review).
 
+Record the PR head SHA, target branch and its current SHA, and settled
+decisions. Before publishing either result, re-read the PR and issue and
+resolve the target branch again. If any of those inputs changed, restart at
+the focused wording comparison. Do not treat the interrupted run as a
+completed review of either revision.
+
 ### Focused wording check
 
 Start from the last head with a recorded, completed independent review that met
@@ -65,12 +71,15 @@ independent review. If you cannot establish that the whole change qualifies
 and that the earlier review still applies, use the two-stage review below.
 
 On the current head, inspect the rendered correction and check affected links
-and examples. Record both SHAs, what you checked and observed on the current
-head, and which earlier results still apply and why. Do not report carried
-results as rerun. Keep outstanding findings and unavailable checks open. This
-check does not replace applicable checks or human acceptance. Re-read the head
-and discussion before publishing under the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process).
-If the head or settled decisions changed, repeat the comparison.
+and examples. For reworded promises, read the cited tests' inputs and assertions
+under [Adequate tests](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#adequate-tests).
+Recheck any finding whose fix or evidence the change can affect and any
+reproduction still required. Apply the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process)
+for fixes verified on this head. Record both SHAs and the new observations.
+Link unaffected results to their original head and explain why they still
+apply. Do not report carried results as rerun. Keep outstanding findings and
+unavailable checks open. This check does not replace applicable checks or
+human acceptance.
 
 ### Two-stage review
 
@@ -115,14 +124,11 @@ directory or new session ID alone cannot establish isolation.
    Provide runnable details directly. Omit finding titles, fix advice, verdicts
    and links to restricted material even when embedded in a field. Identify
    missing setup without guessing. If there are no findings, send an empty list.
-4. Re-read the PR head and discussion. If the head or settled decisions changed,
-   return to the [focused wording comparison](#focused-wording-check). Do not
-   treat this interrupted run as a completed review of either revision. If a
-   two-stage review is required, spawn a fresh instance. When the head and
-   decisions are unchanged, account for any additional findings using the same
-   four fields. Publish the type and fresh spawn, both exact handoffs, the
-   independent results, and each finding's observed retry and
-   control or reason it stays open. Link the checked revision and record results
-   under the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process).
+4. Re-read the PR and issue. If the review still applies, account for any
+   additional findings using the same four fields. Confirm the review inputs
+   again as described above before publishing the type and fresh spawn, both
+   exact handoffs, the independent results, and each finding's observed retry
+   and control or reason it stays open. Link the checked revision and record
+   results under the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process).
    Leave unavailable checks open. Report a lost or incomplete handoff without a
    successful verdict. Discard contaminated runs and start fresh.
