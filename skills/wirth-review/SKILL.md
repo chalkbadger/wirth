@@ -52,34 +52,35 @@ decisions. Verify the corrected head under the
 [CONTRIBUTING procedure](https://github.com/chalkbadger/wirth/blob/main/CONTRIBUTING.md#development-and-review).
 Keep a private list mapping each known finding to its position in the handoff.
 
-Before spawning, check what this host will add to the child’s prompt at startup
-and while it reads the corrected tree. Account for instructions, memories, hook
-output, tool descriptions and workspace summaries that could contain details
-of the case. Keep ordinary host policy and tool instructions in force. Use a
-clean review environment or inspect those sources so only the staged handoffs
-supply case details. Record the case handoffs, keeping private settings and host
+Before starting a reviewer, establish that it will have no inherited
+conversation and that the host cannot reveal earlier case details at startup
+or through the reviewer's read paths. Account for instructions, memories, hook
+output, tool descriptions and workspace summaries. Keep ordinary host policy
+and tool instructions in force. Use a clean review environment or inspect
+those sources and restrict reads to the supplied revisions, without commit
+messages. Record what establishes isolation. Keep private settings and host
 prompt logs out of the PR.
 
-- Use a Claude Code version that honors the role’s `omitClaudeMd` setting for
-  user and project instructions at startup. Check managed instructions and rules
-  loaded when reading nested paths. Launch
-  the named subagent through the Agent tool. The top-level `claude --agent`
-  option loads different context and does not exercise that handoff.
-- In Codex, check effective home and project instructions (including overrides
-  and configured fallback files), memory and any other injected context. Select
-  `agent_type="wirth-final-reviewer"` and `fork_turns="none"` when the host
-  exposes those controls.
+- If the Wirth role is available, use the installed type. In Claude Code,
+  select `wirth:final-reviewer` through the Agent tool on a version that honors
+  `omitClaudeMd`. The top-level `claude --agent` option does not exercise that
+  handoff. In Codex, select `wirth-final-reviewer` with `fork_turns="none"` when
+  the host exposes those controls.
+- Otherwise, use a fresh reviewer the host can start without inherited
+  conversation. Give it the [final reviewer's input restrictions](agents/final-reviewer.md)
+  explicitly: read only the supplied revisions, do not read the PR, commit
+  messages or previous review records, and stop if earlier case details reach
+  it. Keep the two handoffs separate.
 
-If a source contains excluded material or you cannot establish what reaches the
-reviewer, report **final review did not run** and give no verdict. A clean working
-directory or new session ID alone cannot establish isolation.
+For either route, a type name, a clean working directory, a new session ID,
+or an instruction to forget prior work does not establish isolation. If the
+host cannot establish isolation or send both handoffs to the same instance,
+report **final review did not run** and give no verdict.
 
-1. Spawn a **new instance** of the installed reviewer type (Claude Code
-   `wirth:final-reviewer`, Codex `wirth-final-reviewer`) with **no inherited
-   conversation**. Select the actual agent type. A task name, fork, previously used
-   agent or instruction to forget history cannot establish independence. If the
-   host cannot perform or confirm this spawn, report **final review did not run**
-   and give no final verdict. Use the first message below as the spawn prompt.
+1. Start a **new reviewer instance** through the route established above. Do
+   not resume or reuse a reviewer. Record the host control that prevented
+   inherited context and the actual reviewer type, or say no named type was
+   used. Use the first message below as the starting prompt.
 2. Send only the originating issue with its settled decisions and the full
    corrected head SHA. Supply the issue text and decisions directly when its
    discussion would reveal earlier findings. Keep PR text, prior conversations,
