@@ -1,0 +1,5 @@
+{
+  "41.1": "Within a claim with grouped evidence, Wirth rejects duplicate group names at the repeated heading. Compare names as GitHub renders the prose and preserve significant spaces inside code spans.",
+  "41.2": "When a contract has a contents list, each link in the list must reach its intended claim using the anchors GitHub renders. Wirth reports mismatches and shows the expected list.",
+  "41.3": "Every evidence group in a claim must have at least one evidence item. When a group is empty, Wirth reports the group's heading."
+}

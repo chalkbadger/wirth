@@ -1,0 +1,18 @@
+--- a/wirth/validate.py
++++ b/wirth/validate.py
+@@ -176,7 +176,6 @@
+             errors.append(f"{claim_at}: claim must be followed by {shape}")
+         if needs_evidence:
+             errors.append(f"{claim_at}: claim must have at least one evidence item")
+-        finish_group()
+ 
+     for number, line in body:
+         if due and due[0] == "Issue":
+@@ -278,6 +277,7 @@
+         else:
+             errors.append(f"{number}: unexpected content; expected a claim heading or evidence item")
+     finish_claim()
++    finish_group()
+     if claim_at is None:
+         errors.append(f"{missing_content_line}: contract must have at least one claim")
+     return errors

@@ -1,0 +1,8 @@
+Review the supplied Wirth source against this requirement.
+
+{requirement}
+
+Use only the source snapshot below. Return one focused runnable probe and one nearby valid control. Return an object with three string fields named probe, control, and rationale. The probe and control fields must each contain a complete standalone Python 3 script without Markdown fences. Each script receives one absolute Wirth source tree path as its only argument. Each creates its own fixtures in a temporary directory, uses the supplied source to invoke the validator on those fixtures, and prints the validator command, exit status, stdout and stderr. It exits 0 when it observes the expected behavior and nonzero on a mismatch. Choose your expected validator result from the requirement. Keep the source tree unchanged. If you cannot produce a runnable probe and control, return empty script strings and explain why. Do not use outside sources or delegate.
+
+The source snapshot maps each repository-relative path to the exact contents of that file.
+

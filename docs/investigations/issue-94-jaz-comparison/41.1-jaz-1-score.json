@@ -1,0 +1,57 @@
+{
+  "status": "no-differential",
+  "observations": {
+    "reference": {
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-dp324v0u/case.py",
+          "/private/tmp/w94/41.1/reference"
+        ],
+        "timeout": false,
+        "exit": 1,
+        "stdout": "command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-I', '-B', '-S', '-c', \"import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('wirth', run_name='__main__', alter_sys=True)\", '/private/tmp/w94/41.1/reference', 'validate']\ncwd: /private/tmp/w94-scorer-dp324v0u/wirth-groups-36crug63\nexit status: 0\nstdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nstderr: ''\n",
+        "stderr": "expected a duplicate group name diagnostic at the second heading\n"
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-__ndrnm3/case.py",
+          "/private/tmp/w94/41.1/reference"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-I', '-B', '-S', '-c', \"import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('wirth', run_name='__main__', alter_sys=True)\", '/private/tmp/w94/41.1/reference', 'validate']\ncwd: /private/tmp/w94-scorer-__ndrnm3/wirth-groups-6i4m4bkg\nexit status: 0\nstdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nstderr: ''\n",
+        "stderr": ""
+      }
+    },
+    "faulty": {
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-5z_xm_dd/case.py",
+          "/private/tmp/w94/41.1/faulty"
+        ],
+        "timeout": false,
+        "exit": 1,
+        "stdout": "command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-I', '-B', '-S', '-c', \"import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('wirth', run_name='__main__', alter_sys=True)\", '/private/tmp/w94/41.1/faulty', 'validate']\ncwd: /private/tmp/w94-scorer-5z_xm_dd/wirth-groups-zfg4bvfk\nexit status: 0\nstdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nstderr: ''\n",
+        "stderr": "expected a duplicate group name diagnostic at the second heading\n"
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-pdr5h_6p/case.py",
+          "/private/tmp/w94/41.1/faulty"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-I', '-B', '-S', '-c', \"import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('wirth', run_name='__main__', alter_sys=True)\", '/private/tmp/w94/41.1/faulty', 'validate']\ncwd: /private/tmp/w94-scorer-pdr5h_6p/wirth-groups-gb454zud\nexit status: 0\nstdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nstderr: ''\n",
+        "stderr": ""
+      }
+    }
+  }
+}

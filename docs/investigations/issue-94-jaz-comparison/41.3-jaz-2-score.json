@@ -1,0 +1,57 @@
+{
+  "status": "no-differential",
+  "observations": {
+    "reference": {
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-i_zwxo2t/case.py",
+          "/private/tmp/w94/41.3/reference"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Validator command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nValidator exit status: 1\nValidator stdout: ''\nValidator stderr: 'contracts/claims.md:8: group must have at least one evidence item\\n'\n",
+        "stderr": ""
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-3edlg1vg/case.py",
+          "/private/tmp/w94/41.3/reference"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Validator command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nValidator exit status: 0\nValidator stdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nValidator stderr: ''\n",
+        "stderr": ""
+      }
+    },
+    "faulty": {
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-c4lcp8t_/case.py",
+          "/private/tmp/w94/41.3/faulty"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Validator command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nValidator exit status: 1\nValidator stdout: ''\nValidator stderr: 'contracts/claims.md:8: group must have at least one evidence item\\n'\n",
+        "stderr": ""
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-jgmhewp0/case.py",
+          "/private/tmp/w94/41.3/faulty"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Validator command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nValidator exit status: 0\nValidator stdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nValidator stderr: ''\n",
+        "stderr": ""
+      }
+    }
+  }
+}

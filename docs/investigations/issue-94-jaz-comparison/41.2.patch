@@ -1,0 +1,11 @@
+--- a/wirth/validate.py
++++ b/wirth/validate.py
+@@ -102,6 +102,8 @@
+     # counts every heading in the file when it numbers repeats.
+     anchors, expected = set(), []
+     for line in lines:
++        if GROUP_HEADING.fullmatch(line):
++            continue
+         heading = HEADING.fullmatch(line)
+         if heading is None:
+             continue
