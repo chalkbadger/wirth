@@ -61,13 +61,13 @@ those sources and restrict reads to the supplied revisions, without commit
 messages. Record what establishes isolation. Keep private settings and host
 prompt logs out of the PR.
 
-- If the Wirth role is available, use the installed type. In Claude Code,
+- The installed Wirth role is one way to configure the reviewer. In Claude Code,
   select `wirth:final-reviewer` through the Agent tool on a version that honors
   `omitClaudeMd`. The top-level `claude --agent` option does not exercise that
   handoff. In Codex, select `wirth-final-reviewer` with `fork_turns="none"` when
   the host exposes those controls.
-- Otherwise, use a fresh reviewer the host can start without inherited
-  conversation. Give it the [final reviewer's input restrictions](agents/final-reviewer.md)
+- Without relying on an installed role, use a fresh reviewer the host can
+  start without inherited conversation. Give it the [final reviewer's input restrictions](agents/final-reviewer.md)
   explicitly: read only the supplied revisions, do not read the PR, commit
   messages or previous review records, and stop if earlier case details reach
   it. Keep the two handoffs separate.
