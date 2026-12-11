@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/private/tmp/w93-author/run.py", line 73, in <module>
+    result = jaz.invoke(
+        ReturnType(dict), RecursionLimit(max_depth=1), IterationLimit(max_iterations=9),
+        task=Path(__file__).with_name('task.txt').read_text(encoding='utf-8'),
+        paths=paths, read_source=read_source,
+    )
+  File "/private/tmp/w93-jaz-runtime/lib/python3.15/site-packages/jaz/_invoke.py", line 893, in invoke
+    return _invoke(
+        local_hooks=hooks,
+    ...<6 lines>...
+        inputs=inputs,
+    )
+  File "/private/tmp/w93-jaz-runtime/lib/python3.15/site-packages/jaz/_invoke.py", line 571, in _invoke
+    _activate_local_hooks(local),
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/contextlib.py", line 203, in __enter__
+    return next(self.gen)
+  File "/private/tmp/w93-jaz-runtime/lib/python3.15/site-packages/jaz/_invoke.py", line 196, in _activate_local_hooks
+    hook.setup()
+    ~~~~~~~~~~^^
+  File "/private/tmp/w93-jaz-runtime/lib/python3.15/site-packages/jaz/hooks/_builtin/recursion_limit.py", line 233, in setup
+    raise HookActivationError(
+    ...<3 lines>...
+    )
+jaz.exceptions.HookActivationError: RecursionLimit cannot be passed to a single invoke: a hook passed that way is not dispatched to nested invokes, so it could not cap the subtree. Install it with `with RecursionLimit(max_depth=...):` instead.

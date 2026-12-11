@@ -1,0 +1,13 @@
+(version 1)
+(allow default)
+(deny network*)
+(deny file-read-data
+    (subpath "/Users")
+    (subpath "/private/tmp")
+    (subpath "/private/var/folders"))
+(deny file-write*
+    (subpath "/Users")
+    (subpath "/private/tmp")
+    (subpath "/private/var/folders"))
+(allow file-read-data (subpath "/private/tmp/w93-replay"))
+(allow file-write* (subpath "/private/tmp/w93-replay/scratch"))

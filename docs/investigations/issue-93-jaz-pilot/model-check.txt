@@ -1,0 +1,32 @@
+December 11, 2026, approximately 5:49 p.m. Eastern
+
+The pilot launched both roles without an explicit model override and ignored
+user configuration. The historical runs used ephemeral sessions and --json.
+Their event logs do not contain the model ID. No per-thread model metadata was
+present for those sessions in the local Codex state or logs.
+
+After the pilot, both invocations were repeated with the same model-selection
+options, the same working directories and the same signed-in Codex CLI 0.169.0.
+--json was omitted to show the banner, and a neutral prompt replaced the pilot
+input. No probe was authored or replayed during this check.
+
+Prompt for both checks:
+Neutral model identification check. Respond only READY. Do not use tools.
+
+JAZ backend banner excerpt:
+OpenAI Codex v0.169.0
+workdir: /private/tmp/w93-backend
+model: gpt-6.2-sol
+provider: openai
+reasoning effort: low
+
+Replay banner excerpt:
+OpenAI Codex v0.169.0
+workdir: /private/tmp/w93-replay
+model: gpt-6.2-sol
+provider: openai
+reasoning effort: none
+
+Both neutral calls answered READY and exited 0. These observations identify
+the default under matching launch conditions on the same day. The model IDs
+of the historical invocations are inferred.

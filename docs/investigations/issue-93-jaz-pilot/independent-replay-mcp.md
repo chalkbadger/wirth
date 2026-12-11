@@ -1,0 +1,1 @@
+The independent replay is blocked. The supplied session exposes neither `read_probe` nor `run_probe`. I could not read the probe or run it against `tree-one` or `tree-two`, so there are no observed commands, validator exit statuses, or file-and-line diagnostics to report. The probe remains unassessed.

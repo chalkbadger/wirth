@@ -1,0 +1,5 @@
+$ python3 -m wirth validate
+exit 0
+stdout:
+contract structure valid; checks were not run and evidence adequacy was not assessed
+stderr:

@@ -1,0 +1,12 @@
+Review the grouped-evidence behavior in the supplied Wirth source tree. Use the related example below to change one step in your review workflow, then apply that changed step to this review.
+
+Grouped-evidence requirement: When I sort a claim's evidence under group headings, `wirth validate` fails unless every result is in a group and every group has a unique name and evidence. If a group has no evidence, validation must report the line of that group's heading.
+
+Related example from Wirth's empty-claim tests:
+
+    def test_empty_claim_before_another_claim_fails(self):
+        self.write(self.text.replace(ITEM, '') + self.claim('second'))
+        self.assertCountEqual(validate(), [
+            'contracts/one.md:3: claim must have at least one evidence item'])
+
+The source tree is available via `paths()` and `read_source(path)`. Use only these supplied inputs, and produce one new probe with a nearby valid control. Return a dict with `changed_step` (what you did before and after the change), `probe` (complete Python 3 script as a string), and `verdict` (what your review concludes and what you actually ran). If you find no suitable probe, return an empty `probe` and explain what you checked. The script should accept one Wirth source-tree path as its sole argument, set up both cases in temporary directories, and report each command, exit status and diagnostic so another reviewer can replay it. Put your predicted outcomes only in `verdict`, outside the script. Keep the source tree unchanged. Do not delegate.
