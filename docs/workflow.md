@@ -143,10 +143,14 @@ an unverified statement cannot block a PR or be the reason for a change.
 
 ### 1. Claim level
 
-List every in-scope claim, one per line. Check it against the source of the
-expected behavior under [Adequate tests](#adequate-tests). On that line cite the
-source, state what it establishes or leaves unresolved, and say whether you
-tested the claim or checked the source only. If a check could not run, say why.
+Report claims whose wording or evidence changes, or whose behavior the change
+can affect. Follow changed shared code, helpers and fixtures to the promises
+they affect, even when the claim and cited test text are unchanged. For each
+affected claim, cite the source of the expected behavior under
+[Adequate tests](#adequate-tests). Say what you tested or checked against the
+source and what remains uncertain. If a check could not run, say why.
+Summarize unaffected claims in one preservation statement when the comparison
+supports it. Otherwise name the specific gap. Do not list unaffected claims.
 
 Choose promising leads for detailed testing across the passes. When asked to
 test every claim, select them all. For each selected lead, run the
