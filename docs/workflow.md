@@ -114,9 +114,9 @@ If a required document or the current proposal's records cannot be read, report
 the affected review as not performed and stop short of judging scope.
 After corrections, follow the review skill's [final review](../skills/wirth-review/SKILL.md#final-review).
 
-Brief each reviewer on one pass only. If one reviewer runs all passes, run them one
-at a time, re-reading only that pass's section. Start with claim level.
-Report inapplicable checks with their reason.
+One reviewer applies the checks that bear on the change. Use the sections below
+as a reference, not as a sequence or report outline. Do not report checks that
+do not apply.
 
 Title each finding with its location and affected claim or principle. Give it
 six fields so a teammate can check it without consulting another finding:
@@ -222,10 +222,12 @@ Recommend accepting new behavior only if it is required for a claim to be true.
 
 ### 5. Process
 
-Lead the owner's review summary with any gaps in the evidence. Say what the
-automated tests protect, what worked only in a direct check, and what remains
-unverified. Group promises with adequate evidence and link to the detailed
-findings. Say whether the owner needs to decide what the product should do.
+Lead the owner's review with blockers, relevant unverified work, and any
+decisions for the owner. Name the checked head and what the change does. Say
+what the automated tests protect and what worked only in a direct check. Group
+promises with adequate evidence. Record each distinct finding once and link to
+its record rather than repeating it. Keep minor observations separate from
+blockers.
 
 Check the [shared-decision requirements](product.md#shared-decisions) and published
 results against the procedure below.
