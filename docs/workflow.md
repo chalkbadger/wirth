@@ -196,15 +196,18 @@ deliberate sabotage is outside this pass's scope.
 If run, publish the bugs, revision, reproduction steps, timeouts
 and outcomes with the findings; explain acceptable survivors. Distinguish a
 hypothetical missed failure from an executed check.
-The reviewer chooses independent bugs before reading the author's bug list, then
-checks both sets. Consider each condition the selected claim depends on and each
-condition the diff changes that could affect its result. For each, plant one bug
-that makes it hold when it should not and one that makes it fail when it should hold.
+Choose plausible wrong results that the diff can introduce or leave less protected.
+Follow changes through shared code and fixtures, and account for weakened or removed
+tests. Try nearby valid and invalid inputs when both results could go wrong. Include
+reachable [false success](#3-fail-loudly) and leave unrelated inherited conditions
+out. Choose independent bugs before reading the author's bug list, then check both
+sets for the affected behavior.
 
 ### 3. Fail loudly
 
 Apply the [product principle](product.md#fail-loudly).
 Look for success on ambiguous, missing, unexpected, external or skipped input.
+Reuse cases already checked under [Evidence](#2-evidence) and report each result once.
 Report only inputs an honest author could plausibly write. Deliberate obfuscation
 is outside this pass's scope.
 Prefer allow-lists that define accepted input over lists of forbidden cases.
