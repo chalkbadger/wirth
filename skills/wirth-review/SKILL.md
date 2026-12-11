@@ -11,7 +11,8 @@ for the repository named in the request.
 1. Resolve the PR identified by the owner or the current conversation. Ask for
    its number or URL if it is missing or ambiguous. For an initial review, if this
    session built the change (including inherited builder history), stop here. Tell
-   the owner to start a fresh session and ask it to review this PR. Run no passes.
+   the owner to start a fresh session and ask it to review this PR. Run no review
+   checks.
    For a correction request use step 5. For a review after corrections use
    [Final review](#final-review).
 2. Read the current [README](https://github.com/chalkbadger/wirth/blob/main/README.md),
@@ -22,9 +23,9 @@ for the repository named in the request.
    Read the PR's current description, complete discussion, changes and proposed
    contracts, plus its originating issue and all comments. Identify the reviewed
    head commit and recover prior decisions and unresolved findings.
-3. Use one reviewer to carry out the
-   [review passes](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#review-passes)
-   in order, one at a time. Draft or revise the contract in the implementation PR
+3. Follow the
+   [review workflow](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#review-passes).
+   Draft or revise the contract in the implementation PR
    under [Build and review](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#build-and-review).
    Keep each finding identifiable so corrections can refer back to it.
 4. Prepare the findings and contract changes for publication under
