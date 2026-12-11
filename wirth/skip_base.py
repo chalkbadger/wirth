@@ -44,8 +44,11 @@ def default_comparison():
         raise ValueError('cannot resolve Git HEAD; make a first commit or use --no-skip-check') from exc
 
     if pr:
-        target = 'refs/remotes/origin/' + pr
         label = 'origin/' + pr
+        try:
+            target = git('show-ref', '--verify', '--hash', 'refs/remotes/' + label).decode().strip()
+        except (OSError, ValueError) as exc:
+            raise ValueError(f'cannot resolve PR target {label}. Fetch the target branch: {exc}') from exc
     else:
         choices = ('refs/remotes/origin/HEAD', 'refs/heads/main', 'refs/heads/master')
         available = git('for-each-ref', '--format=%(refname)', *choices).decode().splitlines()

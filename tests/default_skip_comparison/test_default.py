@@ -109,7 +109,7 @@ class DefaultComparisonTests(ValidatorTestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertEqual(result.stdout, '')
         self.assertIn('origin/target', result.stderr)
-        self.assertIn('fetch', result.stderr)
+        self.assertIn('Fetch the target branch', result.stderr)
         self.skips(self.pr('--base', base), 'committed')
 
     def test_pr_review_without_target_branch_name_fails(self):
