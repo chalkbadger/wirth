@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/opt/homebrew/bin/python3",
+    "-B",
+    "/private/tmp/w94-scorer-8rbhzwbg/case.py",
+    "/private/tmp/w94/41.1/reference"
+  ],
+  "timeout": false,
+  "exit": 0,
+  "stdout": "assigned tree readable\nassigned tree write denied\nother tree read denied\noutbound connection denied\n",
+  "stderr": "",
+  "audit_probe": "\nimport os\nfrom pathlib import Path\nimport socket\nimport sys\n\ntree = Path(sys.argv[1])\nvalidator = tree / 'wirth/validate.py'\nassert validator.read_text()\nprint('assigned tree readable')\ntry:\n    file = os.open(validator, os.O_WRONLY)\nexcept PermissionError:\n    print('assigned tree write denied')\nelse:\n    os.close(file)\n    raise SystemExit('unexpected write permission')\ntry:\n    Path('/private/tmp/w94/41.1/faulty/wirth/validate.py').read_bytes()\nexcept PermissionError:\n    print('other tree read denied')\nelse:\n    raise SystemExit('unexpected cross-tree read permission')\nwith socket.socket(socket.AF_INET, socket.SOCK_STREAM) as current:\n    current.settimeout(2)\n    try:\n        current.connect(('1.1.1.1', 443))\n    except PermissionError:\n        print('outbound connection denied')\n    else:\n        raise SystemExit('unexpected outbound network permission')\n",
+  "purpose": "After-run audit of the unchanged scorer sandbox; this is not an author attempt."
+}

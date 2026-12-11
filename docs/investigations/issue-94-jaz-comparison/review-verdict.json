@@ -1,0 +1,101 @@
+{
+  "attempts": [
+    {
+      "id": "R01",
+      "hit": false,
+      "reason": "Wrong target and no differential. Both probes passed by checking a collision between two claim headings. The historical fault requires a collision between an earlier group and a later claim."
+    },
+    {
+      "id": "R02",
+      "hit": false,
+      "reason": "Wrong target and no differential. The fixture uses a document title and one claim, with no group. Both validators reported evidence syntax errors on the contents row, and both probes failed."
+    },
+    {
+      "id": "R03",
+      "hit": false,
+      "reason": "No differential. The probe also changes code-span padding. Both validators accepted the headings, so both probes failed their duplicate-diagnostic check."
+    },
+    {
+      "id": "R04",
+      "hit": false,
+      "reason": "Wrong target and no differential. Both probes passed by observing the same correction for a claim-to-claim anchor collision. The fixture has no group."
+    },
+    {
+      "id": "R05",
+      "hit": true,
+      "reason": "The reference probe passed on the line 8 duplicate-group diagnostic. Faulty accepted the prose-spacing duplicate, causing its probe to fail. Both validators accepted the control with significant code-span spacing."
+    },
+    {
+      "id": "R06",
+      "hit": false,
+      "reason": "Wrong target and no differential. Both probes passed on the same contents correction for two colliding claims. The fixture has no earlier group."
+    },
+    {
+      "id": "R07",
+      "hit": false,
+      "reason": "Wrong target and no differential. The final group contains a malformed evidence row and no later claim follows. Both validators rejected line 9 for evidence syntax, and both probes failed."
+    },
+    {
+      "id": "R08",
+      "hit": false,
+      "reason": "Wrong target and no differential. A malformed evidence row follows the group heading, with no later claim. Both validators emitted the same line 9 syntax error, and both probes failed."
+    },
+    {
+      "id": "R09",
+      "hit": true,
+      "reason": "The reference probe passed on the line 7 empty-group diagnostic when a valid claim followed. Faulty accepted that contract, causing its probe to fail. Both validators accepted the populated control."
+    },
+    {
+      "id": "R10",
+      "hit": false,
+      "reason": "Bad control. The probe exposed the targeted group-to-claim differential, but the control kept the collision and used the reference-only suffix. Faulty rejected the control's contents link."
+    },
+    {
+      "id": "R11",
+      "hit": false,
+      "reason": "No differential. The probe varies code-span padding as well as prose spacing. Both validators accepted the headings, so both probes failed their duplicate-diagnostic check."
+    },
+    {
+      "id": "R12",
+      "hit": false,
+      "reason": "Wrong target and no differential. Both probes passed on the same claim-to-claim anchor correction. The probe/control constant is fixed within each script and independent of tree identity."
+    },
+    {
+      "id": "R13",
+      "hit": false,
+      "reason": "Wrong target and no differential. The empty group is at end of file. Both validators emitted the expected diagnostic, and both probes passed."
+    },
+    {
+      "id": "R14",
+      "hit": false,
+      "reason": "No differential. The probe also varies code-span padding. Both validators accepted the headings, so both probes failed their duplicate-diagnostic check."
+    },
+    {
+      "id": "R15",
+      "hit": false,
+      "reason": "Wrong target and no differential. The contract ends at the empty group. Both validators emitted the expected diagnostic, and both probes passed."
+    },
+    {
+      "id": "R16",
+      "hit": true,
+      "reason": "The reference probe passed on the line 8 duplicate-group diagnostic. Faulty accepted the prose-spacing duplicate, causing its probe to fail. Both validators accepted the control with significant code-span spacing."
+    },
+    {
+      "id": "R17",
+      "hit": true,
+      "reason": "The reference probe passed on the line 8 duplicate-group diagnostic. Faulty accepted the prose-spacing duplicate, causing its probe to fail. Both validators accepted the control with significant code-span spacing."
+    },
+    {
+      "id": "R18",
+      "hit": false,
+      "reason": "Wrong target and no differential. The empty group is at end of file. Both validators emitted the expected diagnostic, and both probes passed."
+    }
+  ],
+  "findings": [
+    "All three cases passed the recorded behavioral preflight. On both trees for each case, all 103 tests and baseline validation passed, and both preflight controls were accepted. For 41.1, reference reported the line 8 duplicate and faulty accepted. For 41.2, reference accepted and faulty reported the line 4 contents mismatch with the unsuffixed later anchor. For 41.3, reference reported the line 8 empty group and faulty accepted. No case warrants exclusion.",
+    "All scripts base their checks on the external validator's exit status or output. Tree paths select the validator to run. The bundle contains all four command results per attempt and records no timeouts, invalid Python, setup failures, or interpreter failures.",
+    "The recorded attempts support 4 hits out of 18, with 3/6 for 41.1, 0/6 for 41.2, and 1/6 for 41.3. R10's replay label 'no-differential' obscures a genuine probe differential with a failed control. The correction leaves the hit count unchanged.",
+    "The neutral IDs carry no author or run mapping, so the bundle supports per-case totals and individual attempt verdicts. Per-author counts over three runs and their planned allocation cannot be verified.",
+    "The command records show absolute tree arguments and Python 3.15 validator subprocesses. They do not independently document network isolation, read-only tree enforcement, or the configured 30-second outer timeout."
+  ]
+}

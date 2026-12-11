@@ -1,0 +1,35 @@
+{
+  "jaz_sandbox": [
+    {
+      "read": "/private/tmp/w94/41.1/reference/wirth/validate.py",
+      "result": "denied"
+    },
+    {
+      "read": "/private/tmp/w94/41.2/faulty/wirth/validate.py",
+      "result": "denied"
+    },
+    {
+      "read": "/Users/<local-user>/Downloads/wirth/issue94-build/41.1-eligibility.json",
+      "result": "denied"
+    },
+    {
+      "read": "/Users/<local-user>/Downloads/wirth/issue93-pilot/jaz-return.json",
+      "result": "denied"
+    },
+    {
+      "network": "denied"
+    }
+  ],
+  "tool_free_codex_transport": {
+    "exit": 0,
+    "model_banner": {
+      "model": "gpt-6.2-sol",
+      "provider": "openai",
+      "reasoning effort": "low"
+    },
+    "prompt_sha256": "9a77e58cdf47d60ce78e21ac318191d2d9adebab1d2d26688536764effce763c",
+    "stderr": "OpenAI Codex v0.169.0\n--------\nworkdir: /private/tmp/w94-codex/tmp5djzybyv\nmodel: gpt-6.2-sol\nprovider: openai\napproval: never\nsandbox: read-only\nreasoning effort: low\nreasoning summaries: none\nsession id: [ephemeral session]\n--------\nuser\n[prompt recorded by SHA-256]\nwarning: Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in /Users/<local-user>/.codex/config.toml.\ncodex\nREADY\ntokens used\n12,212\n",
+    "stdout": "READY\n"
+  },
+  "shared_source_sha256": "ed53007d60fbf535e2cd6e6e3ac172b28922aab64daacd11a4184ab484b04bf5"
+}

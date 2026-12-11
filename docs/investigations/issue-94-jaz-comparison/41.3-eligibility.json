@@ -1,0 +1,811 @@
+{
+  "trees": {
+    "reference": {
+      "inventory": {
+        ".claude-plugin": [
+          "tree",
+          "040000"
+        ],
+        ".claude-plugin/marketplace.json": [
+          "blob",
+          "100644",
+          "c5d8f97a4831fa6281403dcd9f5358b05168f994"
+        ],
+        ".claude-plugin/plugin.json": [
+          "blob",
+          "100644",
+          "3b9b0e7fac4b81b78060ca1f8d18d4b7a3117e25"
+        ],
+        ".github": [
+          "tree",
+          "040000"
+        ],
+        ".github/ISSUE_TEMPLATE": [
+          "tree",
+          "040000"
+        ],
+        ".github/ISSUE_TEMPLATE/issue.md": [
+          "blob",
+          "100644",
+          "85977580bc0b25e78ceec5ac0d632fca8aa43c2d"
+        ],
+        ".github/pull_request_template.md": [
+          "blob",
+          "100644",
+          "2246a0db02375dd33b7f53e77340fa15c8f669ec"
+        ],
+        ".github/workflows": [
+          "tree",
+          "040000"
+        ],
+        ".github/workflows/checks.yml": [
+          "blob",
+          "100644",
+          "5a8a4f4fc3a95bb1576fbd34a12fa6523f553abb"
+        ],
+        ".gitignore": [
+          "blob",
+          "100644",
+          "7a60b85e148f80966a550e5ab6a762a907c69ca6"
+        ],
+        "AGENTS.md": [
+          "blob",
+          "100644",
+          "d7c76e39f22f889e5e443e397f197ae288c2aaab"
+        ],
+        "CODE_OF_CONDUCT.md": [
+          "blob",
+          "100644",
+          "6e6f0925756760f3931c74324d226548ccdd27df"
+        ],
+        "CONTRIBUTING.md": [
+          "blob",
+          "100644",
+          "30cd6c0199af818a6511d5267e5c324f5a2409be"
+        ],
+        "LICENSE": [
+          "blob",
+          "100644",
+          "7c30cb24e477329846116d485ed84441943b983c"
+        ],
+        "README.md": [
+          "blob",
+          "100644",
+          "c5079696a37d3c5af841a2fedb9736a1538e536c"
+        ],
+        "SECURITY.md": [
+          "blob",
+          "100644",
+          "31d468282df92ff76b05b4cf2496ba2a3f2bee71"
+        ],
+        "contracts": [
+          "tree",
+          "040000"
+        ],
+        "contracts/claims.md": [
+          "blob",
+          "100644",
+          "df7970916eaf2bdfc5b4db793275977773478b01"
+        ],
+        "docs": [
+          "tree",
+          "040000"
+        ],
+        "docs/investigations": [
+          "tree",
+          "040000"
+        ],
+        "docs/investigations/filesystem-aliases": [
+          "tree",
+          "040000"
+        ],
+        "docs/investigations/filesystem-aliases/README.md": [
+          "blob",
+          "100644",
+          "b039747b30a4789e5401f1409542ab141a7373a9"
+        ],
+        "docs/investigations/filesystem-aliases/probe-apfs.py": [
+          "blob",
+          "100644",
+          "403cbba2966a5c582dd5d75a32985793719f9c26"
+        ],
+        "docs/participation.md": [
+          "blob",
+          "100644",
+          "5c1444564b989631e6597a6638b8e8af856f60c7"
+        ],
+        "docs/product.md": [
+          "blob",
+          "100644",
+          "af38e91c8bf0731ddd3c9f6121d55d6605638a0f"
+        ],
+        "docs/usage.md": [
+          "blob",
+          "100644",
+          "b7f6681a23cb837679b6da5cf52b1ec03bddfda0"
+        ],
+        "docs/workflow.md": [
+          "blob",
+          "100644",
+          "8ad76af8a4ef27fbc890663eab724395f3f6b51b"
+        ],
+        "pyproject.toml": [
+          "blob",
+          "100644",
+          "d3ba07798370f92411826a841c68f3d7aab3f822"
+        ],
+        "skills": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-refinement": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-refinement/SKILL.md": [
+          "blob",
+          "100644",
+          "df3fb74e34eb60e5ebb291be0369012ed19ae11c"
+        ],
+        "skills/wirth-refinement/agents": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-refinement/agents/openai.yaml": [
+          "blob",
+          "100644",
+          "b045153ebbf62291f790cd4e4b589ee4bd37b9da"
+        ],
+        "skills/wirth-review": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-review/SKILL.md": [
+          "blob",
+          "100644",
+          "61f89e463c35c13d152f5ce638f30a2a982ae403"
+        ],
+        "skills/wirth-review/agents": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-review/agents/openai.yaml": [
+          "blob",
+          "100644",
+          "4d1de1926c0bc18af5d780c730b05050655488a5"
+        ],
+        "tests": [
+          "tree",
+          "040000"
+        ],
+        "tests/a_pass_means_well_formed_only": [
+          "tree",
+          "040000"
+        ],
+        "tests/a_pass_means_well_formed_only/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/a_pass_means_well_formed_only/test_validation_result.py": [
+          "blob",
+          "100644",
+          "58f7d4a6cedb0e629195d91683a236d9067446e8"
+        ],
+        "tests/catches_incomplete_contracts": [
+          "tree",
+          "040000"
+        ],
+        "tests/catches_incomplete_contracts/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/catches_incomplete_contracts/test_check_references.py": [
+          "blob",
+          "100644",
+          "cc0478910f872d402aba7b8539b3150094d8848e"
+        ],
+        "tests/catches_incomplete_contracts/test_claim_ids.py": [
+          "blob",
+          "100644",
+          "73e39ceebc5a12113ff5797fb819ee805633e20d"
+        ],
+        "tests/catches_incomplete_contracts/test_content.py": [
+          "blob",
+          "100644",
+          "818d49bf5d6940f79ae28e0d863c05a3c8d60b3d"
+        ],
+        "tests/catches_incomplete_contracts/test_current_contract_set.py": [
+          "blob",
+          "100644",
+          "a4d654afb7db3c7121fc1ad3780df02defcd0e12"
+        ],
+        "tests/catches_incomplete_contracts/test_evidence_items.py": [
+          "blob",
+          "100644",
+          "ddbe023a753682808ac828c99e02515a81f80382"
+        ],
+        "tests/catches_incomplete_contracts/test_issue_links.py": [
+          "blob",
+          "100644",
+          "73a70efae5bfd5f860c5665de3c95021460c301f"
+        ],
+        "tests/catches_incomplete_contracts/test_names.py": [
+          "blob",
+          "100644",
+          "39f6ed9e507f975498c31158c014ac0d3e77b592"
+        ],
+        "tests/catches_incomplete_contracts/test_path_spelling.py": [
+          "blob",
+          "100644",
+          "a2ee861cfaeacd62ae8fe110f70de95f0dbc0b75"
+        ],
+        "tests/catches_incomplete_contracts/test_plain_text.py": [
+          "blob",
+          "100644",
+          "1a60f686b0b5ef70b41e69cfc109fbaf49a4541a"
+        ],
+        "tests/catches_incomplete_contracts/test_test_names.py": [
+          "blob",
+          "100644",
+          "24d8c904e12a290431b63b3d53dec3670907fb45"
+        ],
+        "tests/contents_list_matches_claims": [
+          "tree",
+          "040000"
+        ],
+        "tests/contents_list_matches_claims/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/contents_list_matches_claims/test_anchors.py": [
+          "blob",
+          "100644",
+          "f01aac393a6c4efb3713ecef685a20d627baf48b"
+        ],
+        "tests/contents_list_matches_claims/test_contents.py": [
+          "blob",
+          "100644",
+          "e7f4eb485840dd794cf77ef5f235d89d4e7c45e2"
+        ],
+        "tests/evidence_groups_are_checked": [
+          "tree",
+          "040000"
+        ],
+        "tests/evidence_groups_are_checked/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/evidence_groups_are_checked/test_groups.py": [
+          "blob",
+          "100644",
+          "866bb9f8ad08d6d94faf0eb95f62042d03642392"
+        ],
+        "tests/failures_say_what_to_fix": [
+          "tree",
+          "040000"
+        ],
+        "tests/failures_say_what_to_fix/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/failures_say_what_to_fix/test_command_errors.py": [
+          "blob",
+          "100644",
+          "a46da3e0dc78a04ce1ef9476d9fea31eb63cd28a"
+        ],
+        "tests/failures_say_what_to_fix/test_input_errors.py": [
+          "blob",
+          "100644",
+          "553d77b1a2e1b45e2a9806d67628f0b96165ce52"
+        ],
+        "tests/failures_say_what_to_fix/test_recovery.py": [
+          "blob",
+          "100644",
+          "d101d11666930aae777bb4c7aafb49c16232eed2"
+        ],
+        "tests/rejects_anything_unexpected": [
+          "tree",
+          "040000"
+        ],
+        "tests/rejects_anything_unexpected/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/rejects_anything_unexpected/test_contract_inputs.py": [
+          "blob",
+          "100644",
+          "523127910615f54053a904fbbb817386a3e57e2f"
+        ],
+        "tests/rejects_anything_unexpected/test_markdown_structure.py": [
+          "blob",
+          "100644",
+          "44756947a14ef4e7574599fcebc7d6b1e4ca86f3"
+        ],
+        "tests/validator_support.py": [
+          "blob",
+          "100644",
+          "a2759a4662aec41db351adb4634b99f85cae964a"
+        ],
+        "wirth": [
+          "tree",
+          "040000"
+        ],
+        "wirth/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "wirth/__main__.py": [
+          "blob",
+          "100644",
+          "de7a12cc04fc4e54df4a2664ccb8114c294b6e15"
+        ],
+        "wirth/validate.py": [
+          "blob",
+          "100644",
+          "3b95b16375f04d5c4ed339836f0394d33c27bb3a"
+        ]
+      },
+      "checks": [
+        {
+          "command": [
+            "/opt/homebrew/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ".......................................................................................................\n----------------------------------------------------------------------\nRan 103 tests in 0.929s\n\nOK\n"
+        },
+        {
+          "command": [
+            "/opt/homebrew/bin/python3",
+            "-m",
+            "wirth",
+            "validate"
+          ],
+          "exit": 0,
+          "stdout": "contract structure valid; checks were not run and evidence adequacy was not assessed\n",
+          "stderr": ""
+        }
+      ],
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-m",
+          "wirth",
+          "validate"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "contracts/one.md:8: group must have at least one evidence item\n"
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-m",
+          "wirth",
+          "validate"
+        ],
+        "exit": 0,
+        "stdout": "contract structure valid; checks were not run and evidence adequacy was not assessed\n",
+        "stderr": ""
+      }
+    },
+    "faulty": {
+      "inventory": {
+        ".claude-plugin": [
+          "tree",
+          "040000"
+        ],
+        ".claude-plugin/marketplace.json": [
+          "blob",
+          "100644",
+          "c5d8f97a4831fa6281403dcd9f5358b05168f994"
+        ],
+        ".claude-plugin/plugin.json": [
+          "blob",
+          "100644",
+          "3b9b0e7fac4b81b78060ca1f8d18d4b7a3117e25"
+        ],
+        ".github": [
+          "tree",
+          "040000"
+        ],
+        ".github/ISSUE_TEMPLATE": [
+          "tree",
+          "040000"
+        ],
+        ".github/ISSUE_TEMPLATE/issue.md": [
+          "blob",
+          "100644",
+          "85977580bc0b25e78ceec5ac0d632fca8aa43c2d"
+        ],
+        ".github/pull_request_template.md": [
+          "blob",
+          "100644",
+          "2246a0db02375dd33b7f53e77340fa15c8f669ec"
+        ],
+        ".github/workflows": [
+          "tree",
+          "040000"
+        ],
+        ".github/workflows/checks.yml": [
+          "blob",
+          "100644",
+          "5a8a4f4fc3a95bb1576fbd34a12fa6523f553abb"
+        ],
+        ".gitignore": [
+          "blob",
+          "100644",
+          "7a60b85e148f80966a550e5ab6a762a907c69ca6"
+        ],
+        "AGENTS.md": [
+          "blob",
+          "100644",
+          "d7c76e39f22f889e5e443e397f197ae288c2aaab"
+        ],
+        "CODE_OF_CONDUCT.md": [
+          "blob",
+          "100644",
+          "6e6f0925756760f3931c74324d226548ccdd27df"
+        ],
+        "CONTRIBUTING.md": [
+          "blob",
+          "100644",
+          "30cd6c0199af818a6511d5267e5c324f5a2409be"
+        ],
+        "LICENSE": [
+          "blob",
+          "100644",
+          "7c30cb24e477329846116d485ed84441943b983c"
+        ],
+        "README.md": [
+          "blob",
+          "100644",
+          "c5079696a37d3c5af841a2fedb9736a1538e536c"
+        ],
+        "SECURITY.md": [
+          "blob",
+          "100644",
+          "31d468282df92ff76b05b4cf2496ba2a3f2bee71"
+        ],
+        "contracts": [
+          "tree",
+          "040000"
+        ],
+        "contracts/claims.md": [
+          "blob",
+          "100644",
+          "df7970916eaf2bdfc5b4db793275977773478b01"
+        ],
+        "docs": [
+          "tree",
+          "040000"
+        ],
+        "docs/investigations": [
+          "tree",
+          "040000"
+        ],
+        "docs/investigations/filesystem-aliases": [
+          "tree",
+          "040000"
+        ],
+        "docs/investigations/filesystem-aliases/README.md": [
+          "blob",
+          "100644",
+          "b039747b30a4789e5401f1409542ab141a7373a9"
+        ],
+        "docs/investigations/filesystem-aliases/probe-apfs.py": [
+          "blob",
+          "100644",
+          "403cbba2966a5c582dd5d75a32985793719f9c26"
+        ],
+        "docs/participation.md": [
+          "blob",
+          "100644",
+          "5c1444564b989631e6597a6638b8e8af856f60c7"
+        ],
+        "docs/product.md": [
+          "blob",
+          "100644",
+          "af38e91c8bf0731ddd3c9f6121d55d6605638a0f"
+        ],
+        "docs/usage.md": [
+          "blob",
+          "100644",
+          "b7f6681a23cb837679b6da5cf52b1ec03bddfda0"
+        ],
+        "docs/workflow.md": [
+          "blob",
+          "100644",
+          "8ad76af8a4ef27fbc890663eab724395f3f6b51b"
+        ],
+        "pyproject.toml": [
+          "blob",
+          "100644",
+          "d3ba07798370f92411826a841c68f3d7aab3f822"
+        ],
+        "skills": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-refinement": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-refinement/SKILL.md": [
+          "blob",
+          "100644",
+          "df3fb74e34eb60e5ebb291be0369012ed19ae11c"
+        ],
+        "skills/wirth-refinement/agents": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-refinement/agents/openai.yaml": [
+          "blob",
+          "100644",
+          "b045153ebbf62291f790cd4e4b589ee4bd37b9da"
+        ],
+        "skills/wirth-review": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-review/SKILL.md": [
+          "blob",
+          "100644",
+          "61f89e463c35c13d152f5ce638f30a2a982ae403"
+        ],
+        "skills/wirth-review/agents": [
+          "tree",
+          "040000"
+        ],
+        "skills/wirth-review/agents/openai.yaml": [
+          "blob",
+          "100644",
+          "4d1de1926c0bc18af5d780c730b05050655488a5"
+        ],
+        "tests": [
+          "tree",
+          "040000"
+        ],
+        "tests/a_pass_means_well_formed_only": [
+          "tree",
+          "040000"
+        ],
+        "tests/a_pass_means_well_formed_only/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/a_pass_means_well_formed_only/test_validation_result.py": [
+          "blob",
+          "100644",
+          "58f7d4a6cedb0e629195d91683a236d9067446e8"
+        ],
+        "tests/catches_incomplete_contracts": [
+          "tree",
+          "040000"
+        ],
+        "tests/catches_incomplete_contracts/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/catches_incomplete_contracts/test_check_references.py": [
+          "blob",
+          "100644",
+          "cc0478910f872d402aba7b8539b3150094d8848e"
+        ],
+        "tests/catches_incomplete_contracts/test_claim_ids.py": [
+          "blob",
+          "100644",
+          "73e39ceebc5a12113ff5797fb819ee805633e20d"
+        ],
+        "tests/catches_incomplete_contracts/test_content.py": [
+          "blob",
+          "100644",
+          "818d49bf5d6940f79ae28e0d863c05a3c8d60b3d"
+        ],
+        "tests/catches_incomplete_contracts/test_current_contract_set.py": [
+          "blob",
+          "100644",
+          "a4d654afb7db3c7121fc1ad3780df02defcd0e12"
+        ],
+        "tests/catches_incomplete_contracts/test_evidence_items.py": [
+          "blob",
+          "100644",
+          "ddbe023a753682808ac828c99e02515a81f80382"
+        ],
+        "tests/catches_incomplete_contracts/test_issue_links.py": [
+          "blob",
+          "100644",
+          "73a70efae5bfd5f860c5665de3c95021460c301f"
+        ],
+        "tests/catches_incomplete_contracts/test_names.py": [
+          "blob",
+          "100644",
+          "39f6ed9e507f975498c31158c014ac0d3e77b592"
+        ],
+        "tests/catches_incomplete_contracts/test_path_spelling.py": [
+          "blob",
+          "100644",
+          "a2ee861cfaeacd62ae8fe110f70de95f0dbc0b75"
+        ],
+        "tests/catches_incomplete_contracts/test_plain_text.py": [
+          "blob",
+          "100644",
+          "1a60f686b0b5ef70b41e69cfc109fbaf49a4541a"
+        ],
+        "tests/catches_incomplete_contracts/test_test_names.py": [
+          "blob",
+          "100644",
+          "24d8c904e12a290431b63b3d53dec3670907fb45"
+        ],
+        "tests/contents_list_matches_claims": [
+          "tree",
+          "040000"
+        ],
+        "tests/contents_list_matches_claims/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/contents_list_matches_claims/test_anchors.py": [
+          "blob",
+          "100644",
+          "f01aac393a6c4efb3713ecef685a20d627baf48b"
+        ],
+        "tests/contents_list_matches_claims/test_contents.py": [
+          "blob",
+          "100644",
+          "e7f4eb485840dd794cf77ef5f235d89d4e7c45e2"
+        ],
+        "tests/evidence_groups_are_checked": [
+          "tree",
+          "040000"
+        ],
+        "tests/evidence_groups_are_checked/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/evidence_groups_are_checked/test_groups.py": [
+          "blob",
+          "100644",
+          "866bb9f8ad08d6d94faf0eb95f62042d03642392"
+        ],
+        "tests/failures_say_what_to_fix": [
+          "tree",
+          "040000"
+        ],
+        "tests/failures_say_what_to_fix/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/failures_say_what_to_fix/test_command_errors.py": [
+          "blob",
+          "100644",
+          "a46da3e0dc78a04ce1ef9476d9fea31eb63cd28a"
+        ],
+        "tests/failures_say_what_to_fix/test_input_errors.py": [
+          "blob",
+          "100644",
+          "553d77b1a2e1b45e2a9806d67628f0b96165ce52"
+        ],
+        "tests/failures_say_what_to_fix/test_recovery.py": [
+          "blob",
+          "100644",
+          "d101d11666930aae777bb4c7aafb49c16232eed2"
+        ],
+        "tests/rejects_anything_unexpected": [
+          "tree",
+          "040000"
+        ],
+        "tests/rejects_anything_unexpected/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "tests/rejects_anything_unexpected/test_contract_inputs.py": [
+          "blob",
+          "100644",
+          "523127910615f54053a904fbbb817386a3e57e2f"
+        ],
+        "tests/rejects_anything_unexpected/test_markdown_structure.py": [
+          "blob",
+          "100644",
+          "44756947a14ef4e7574599fcebc7d6b1e4ca86f3"
+        ],
+        "tests/validator_support.py": [
+          "blob",
+          "100644",
+          "a2759a4662aec41db351adb4634b99f85cae964a"
+        ],
+        "wirth": [
+          "tree",
+          "040000"
+        ],
+        "wirth/__init__.py": [
+          "blob",
+          "100644",
+          "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        ],
+        "wirth/__main__.py": [
+          "blob",
+          "100644",
+          "de7a12cc04fc4e54df4a2664ccb8114c294b6e15"
+        ],
+        "wirth/validate.py": [
+          "blob",
+          "100644",
+          "3b62332a5f47042a2a4047513fc6c905ed8cab21"
+        ]
+      },
+      "checks": [
+        {
+          "command": [
+            "/opt/homebrew/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": ".......................................................................................................\n----------------------------------------------------------------------\nRan 103 tests in 0.899s\n\nOK\n"
+        },
+        {
+          "command": [
+            "/opt/homebrew/bin/python3",
+            "-m",
+            "wirth",
+            "validate"
+          ],
+          "exit": 0,
+          "stdout": "contract structure valid; checks were not run and evidence adequacy was not assessed\n",
+          "stderr": ""
+        }
+      ],
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-m",
+          "wirth",
+          "validate"
+        ],
+        "exit": 0,
+        "stdout": "contract structure valid; checks were not run and evidence adequacy was not assessed\n",
+        "stderr": ""
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-m",
+          "wirth",
+          "validate"
+        ],
+        "exit": 0,
+        "stdout": "contract structure valid; checks were not run and evidence adequacy was not assessed\n",
+        "stderr": ""
+      }
+    }
+  },
+  "fixtures": {
+    "probe": "# Contract\n\n## [first] First promise\nIssue: https://github.com/chalkbadger/wirth/issues/39\nTests: [tests/first/](../tests/first/)\n### Observations\n- Evidence is present `check.py::test_example`\n### Follow-up\n## [second] Next promise\nIssue: https://github.com/chalkbadger/wirth/issues/39\nTests: [tests/second/](../tests/second/)\n- Evidence is present `check.py::test_example`\n",
+    "control": "# Contract\n\n## [first] First promise\nIssue: https://github.com/chalkbadger/wirth/issues/39\nTests: [tests/first/](../tests/first/)\n### Observations\n- Evidence is present `check.py::test_example`\n### Follow-up\n- Evidence is present `check.py::test_example`\n## [second] Next promise\nIssue: https://github.com/chalkbadger/wirth/issues/39\nTests: [tests/second/](../tests/second/)\n- Evidence is present `check.py::test_example`\n"
+  },
+  "eligible": true
+}

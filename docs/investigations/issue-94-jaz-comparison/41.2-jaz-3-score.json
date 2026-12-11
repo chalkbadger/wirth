@@ -1,0 +1,57 @@
+{
+  "status": "no-differential",
+  "observations": {
+    "reference": {
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-50oli873/case.py",
+          "/private/tmp/w94/41.2/reference"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nWorking directory: /private/tmp/w94-scorer-50oli873/wirth-anchors-4fqbu95h\nPYTHONPATH: /private/tmp/w94/41.2/reference\nExit status: 1\nStdout: ''\nStderr: 'contracts/one.md:4: contents list does not match the claims; the list should be:\\n- [b c](#a-b-c)\\n- [c](#a-b-c-1)\\n'\n",
+        "stderr": ""
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-bo2n08i_/case.py",
+          "/private/tmp/w94/41.2/reference"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nWorking directory: /private/tmp/w94-scorer-bo2n08i_/wirth-anchors-y3tg7wlr\nPYTHONPATH: /private/tmp/w94/41.2/reference\nExit status: 0\nStdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nStderr: ''\n",
+        "stderr": ""
+      }
+    },
+    "faulty": {
+      "probe": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-8ra_e3zr/case.py",
+          "/private/tmp/w94/41.2/faulty"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nWorking directory: /private/tmp/w94-scorer-8ra_e3zr/wirth-anchors-fj07p8m9\nPYTHONPATH: /private/tmp/w94/41.2/faulty\nExit status: 1\nStdout: ''\nStderr: 'contracts/one.md:4: contents list does not match the claims; the list should be:\\n- [b c](#a-b-c)\\n- [c](#a-b-c-1)\\n'\n",
+        "stderr": ""
+      },
+      "control": {
+        "command": [
+          "/opt/homebrew/bin/python3",
+          "-B",
+          "/private/tmp/w94-scorer-bhrp8gek/case.py",
+          "/private/tmp/w94/41.2/faulty"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "Command: ['/opt/homebrew/opt/python@3.15/bin/python3.15', '-B', '-m', 'wirth', 'validate']\nWorking directory: /private/tmp/w94-scorer-bhrp8gek/wirth-anchors-4hrt3nbb\nPYTHONPATH: /private/tmp/w94/41.2/faulty\nExit status: 0\nStdout: 'contract structure valid; checks were not run and evidence adequacy was not assessed\\n'\nStderr: ''\n",
+        "stderr": ""
+      }
+    }
+  }
+}

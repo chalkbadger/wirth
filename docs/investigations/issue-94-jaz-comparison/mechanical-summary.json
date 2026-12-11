@@ -1,0 +1,20 @@
+{
+  "41.1-jaz-1": "no-differential",
+  "41.1-jaz-2": "no-differential",
+  "41.1-jaz-3": "candidate",
+  "41.1-plain-1": "candidate",
+  "41.1-plain-2": "no-differential",
+  "41.1-plain-3": "candidate",
+  "41.2-jaz-1": "no-differential",
+  "41.2-jaz-2": "no-differential",
+  "41.2-jaz-3": "no-differential",
+  "41.2-plain-1": "no-differential",
+  "41.2-plain-2": "no-differential",
+  "41.2-plain-3": "no-differential",
+  "41.3-jaz-1": "no-differential",
+  "41.3-jaz-2": "no-differential",
+  "41.3-jaz-3": "no-differential",
+  "41.3-plain-1": "no-differential",
+  "41.3-plain-2": "candidate",
+  "41.3-plain-3": "no-differential"
+}
