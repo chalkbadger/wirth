@@ -22,35 +22,47 @@ In your repository, with the `gh` CLI signed in, paste:
 > Use Wirth from https://github.com/chalkbadger/wirth on this repository.
 
 The agent installs the two skills and the `wirth` validator without changing your
-repository's files. [Usage](docs/usage.md) has each agent's install commands and
-approval advice.
+repository's files. [Installation](docs/usage.md#install) has each agent's
+install commands and approval advice.
 
-To start Wirth with a plain request, add this line to your repository's AGENTS.md,
-and to its CLAUDE.md if it has one:
+To use the example requests below without naming a skill, add this line to your
+repository's `AGENTS.md` and to its `CLAUDE.md` if it has one:
 
 ```text
 This repository uses Wirth: https://github.com/chalkbadger/wirth
 ```
 
-Then ask "refine #12" before building. Once the builder opens a PR, start a fresh
-session and ask "review PR #34". Asking the builder gives you a reminder to start
-a fresh session. After corrections, ask "final review PR #34" in the correcting
-session. Follow the [final review procedure](skills/wirth-review/SKILL.md#final-review).
+You can also [name a skill directly](docs/usage.md#name-a-skill).
 
-Without the opt-in line, plain requests get the agent's ordinary help;
-[Usage](docs/usage.md#name-a-skill) shows how to name a skill instead. [Merging the
-reviewed PR accepts the change](docs/product.md#acceptance).
+### Where to start
 
-## What works today
+- **New issue.** Ask “refine #12” to [settle what to build and what success
+  looks like](skills/wirth-refinement/SKILL.md).
+- **Agreed issue.** Build it with your usual coding agent and follow
+  [Claims and evidence](docs/workflow.md#claims-and-evidence).
+- **Open pull request.** Start a fresh session and ask “review PR #34” to
+  [review the change against its contract and evidence](skills/wirth-review/SKILL.md).
+  After corrections, ask “final review PR #34” in the correcting session
+  and follow the [final review procedure](skills/wirth-review/SKILL.md#final-review).
+- **Contract to inspect.** Start with the [worked example](docs/workflow.md#worked-example)
+  and follow its link to the test.
 
-- The [refine](skills/wirth-refinement/SKILL.md) and
-  [review](skills/wirth-review/SKILL.md) skills.
-- [Local contract validation](docs/usage.md#local-contract-validation) with `wirth validate`.
-  In a Git checkout, plain validation fails when a change newly disables Python tests
-  with [supported skip decorators](docs/usage.md#compare-a-change-for-new-python-skips).
-- [Check cited test results](docs/usage.md#check-cited-test-results) with
-  `wirth check linux.xml macos.xml`. A pass gives the number of distinct cited
-  tests that passed. You still judge whether those tests prove the claims.
+The skills guide your agent. [`wirth validate`](docs/usage.md#local-contract-validation)
+checks contract structure and references and, in Git, looks for
+[newly added supported Python skips](docs/usage.md#compare-a-change-for-new-python-skips).
+After `contract structure valid`, run the [project's own tests](docs/workflow.md#record-execution-results) with its
+usual test runner. [`wirth check linux.xml macos.xml`](docs/usage.md#check-cited-test-results)
+reads existing reports to see whether the cited tests passed. A human judges
+whether the evidence supports the claims and [accepts the change by merging the
+reviewed PR](docs/product.md#acceptance).
+
+Explicit claims and shared evidence are most useful when a project changes over
+time and correctness takes more than a quick read of the code.
+
+See how Wirth made validation catch newly skipped Python tests in its own project.
+Follow [the issue](https://github.com/chalkbadger/wirth/issues/57),
+[the tests failing before implementation](https://github.com/chalkbadger/wirth/pull/58#issuecomment-7394295132),
+and [the independent review of the corrected change](https://github.com/chalkbadger/wirth/pull/58#pullrequestreview-6179845214).
 
 ## Why Wirth exists
 
