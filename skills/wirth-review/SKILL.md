@@ -134,3 +134,12 @@ report **final review did not run** and give no verdict.
    results under the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process).
    Leave unavailable checks open. Report a lost or incomplete handoff without a
    successful verdict. Discard contaminated runs and start fresh.
+
+In the two-stage review comment, lead with the verdict, finding dispositions
+and verification limits. Keep open findings visible above the handoffs. At the
+end of the same comment, put the exact handoffs, in order, in two
+[collapsed sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections).
+Label them Handoff 1 and Handoff 2. In each section, use an unindented code
+fence with at least three backticks and more than any run of backticks in the
+handoff. Add a newline after the opening fence and before the closing fence,
+leaving the handoff text between them verbatim.
