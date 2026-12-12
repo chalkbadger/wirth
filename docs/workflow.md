@@ -255,6 +255,17 @@ record each result in its finding or replies:
 When the head changes, follow the [final review procedure](../skills/wirth-review/SKILL.md#final-review)
 to determine which fixes to recheck.
 
+#### New Low items in final review
+
+Record a new Low item as an observation when it concerns cleanup outside the
+issue's requirements, settled decisions, and applicable claims and evidence
+obligations. Record its Command and setup, Expected, Actual, and Control once.
+Continue the review without an owner decision on the observation. The owner can
+promote it to a finding.
+
+Keep a Low item as a finding when it conflicts with an acceptance requirement or
+leaves doubt about whether that requirement is met.
+
 ## Record execution results
 
 For observed runs that compare files, publish the raw before-and-after inventories

@@ -127,7 +127,9 @@ report **final review did not run** and give no verdict.
    and links to restricted material even when embedded in a field. Identify
    missing setup without guessing. If there are no findings, send an empty list.
 4. Re-read the PR and issue. If the review still applies, account for any
-   additional findings using the same four fields. Confirm the review inputs
+   additional items using the same four fields and the
+   [rule for new Low items](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#new-low-items-in-final-review).
+   Confirm the review inputs
    again as described above before publishing the type and fresh spawn, both
    exact handoffs, the independent results, and each finding's observed retry
    and control or reason it stays open. Link the checked revision and record
