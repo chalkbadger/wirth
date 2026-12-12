@@ -128,7 +128,7 @@ class ReportTests(ValidatorTestCase):
         for marker, reason in [('failure', 'failed'), ('error', 'errored')]:
             report('red.xml', case('test_observation[1]') +
                    case('test_observation[config[value]]', f'<{marker}/>'))
-            for paths in [('plain.xml', 'red.xml'), ('red.xml', 'plain.xml')]:
+            for paths in [('red.xml',), ('plain.xml', 'red.xml'), ('red.xml', 'plain.xml')]:
                 with self.subTest(marker=marker, paths=paths):
                     self.assert_cli_errors(self.cli('check', *paths), [
                         f'contracts/one.md:6: {FILE}::test_observation: test_observation[config[value]] {reason}'])
@@ -136,7 +136,9 @@ class ReportTests(ValidatorTestCase):
     def test_unrelated_parameterized_failures_do_not_affect_a_citation(self):
         report('green.xml', case('test_observation[1]') +
                case('test_observation_other[1]', '<failure/>') +
-               case('test_observation[1]', '<failure/>', file='tests/another_claim/check.py'))
+               case('test_observation[1]', '<failure/>', file='tests/another_claim/check.py') +
+               case('test_observation_other[1]', '<failure/>', file='') +
+               case('test_observation_other[2]', '<error/>', file=''))
         result = self.cli('check', 'green.xml')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), '1 distinct cited test passed; evidence adequacy was not assessed')
