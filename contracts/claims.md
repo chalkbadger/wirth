@@ -228,7 +228,8 @@ Tests: [tests/cited_tests_passed/](../tests/cited_tests_passed/)
 - When a report says my Python test passed but the file only quotes its definition, I see the missing test. `test_reports.py::test_report_pass_requires_one_real_definition`
 - My report marks the cited test as disabled, and the check names it as skipped. `test_reports.py::test_explicit_nonexecution_does_not_supply_a_pass`
 - I supply a pass and a failure or error for the same test, and the check fails with that test and its outcome. `test_reports.py::test_failure_or_error_anywhere_overrides_a_pass`
-- When the reported cases for my cited Python test pass, it counts once, and skipped cases alone supply no pass. `test_reports.py::test_parameterized_pass_counts_once_and_skip_only_cannot_pass`
+- When the reported parameter cases for my cited Python test pass, I see one cited test passed. `test_reports.py::test_parameterized_pass_counts_once_and_skip_only_cannot_pass`
+- When the report contains only skipped parameter cases for my cited test, I see the citation marked skipped. `test_reports.py::test_parameterized_pass_counts_once_and_skip_only_cannot_pass`
 - When another report has a pass for my cited Python test, I still see the full name and outcome of its failed or errored parameter case at the citation. `test_reports.py::test_parameterized_failure_or_error_blocks_a_plain_pass`
 - If a failed parameter case is for another test name or file, I still see my passing test counted. `test_reports.py::test_unrelated_parameterized_failures_do_not_affect_a_citation`
 - When a failed or errored parameter case has my test name but no file path, the check names the report and case and withholds a pass. `test_reports.py::test_parameterized_failure_without_a_file_path_blocks_a_plain_pass`
