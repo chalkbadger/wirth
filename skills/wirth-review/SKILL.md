@@ -115,12 +115,19 @@ report **final review did not run** and give no verdict.
    not resume or reuse a reviewer. Record the host control that prevented
    inherited context and the actual reviewer type, or say no named type was
    used. Use the first message below as the starting prompt.
-2. Send only the originating issue with its settled decisions and the full
-   corrected head SHA. Supply the issue text and decisions directly when its
-   discussion would reveal earlier findings. Keep PR text, prior conversations,
-   recommendations and verdicts out of both messages and the reviewer's working
-   directory. Wait for the reviewer's recorded expectations, chosen inputs and
-   observations. Retain that response before preparing the second message.
+2. Send only the originating issue with its settled decisions, the full
+   corrected head SHA, and any neutral setup the reviewer needs to start its
+   own checks. Supply the issue text and decisions directly when its discussion
+   would reveal earlier findings. Give the repository's documented development
+   dependency setup when needed. For a check that needs a clean home, give one
+   verified launch command that sets `HOME` to a temporary empty directory.
+   If setup is unavailable, identify the check it limits. Keep earlier cases
+   and test results out of the setup.
+
+   Keep PR text, prior conversations, recommendations and verdicts out of both
+   messages and the reviewer's working directory. Wait for the reviewer's
+   recorded expectations, chosen inputs and observations. Retain that response
+   before preparing the second message.
 3. Send the **same new instance** only the **Command and setup**, **Expected**,
    **Actual** and **Control** fields of every known finding, in the mapped order.
    Provide runnable details directly. Omit finding titles, fix advice, verdicts
