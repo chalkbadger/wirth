@@ -111,6 +111,48 @@ class ReportTests(ValidatorTestCase):
                     self.assert_cli_errors(self.cli('check', *paths), [
                         f'contracts/one.md:6: {FILE}::test_observation: {reason}'])
 
+    def test_parameterized_pass_counts_once_and_skip_only_cannot_pass(self):
+        green = case('test_observation[1]') + case('test_observation[2]')
+        report('green.xml', green)
+        result = self.cli('check', 'green.xml')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), '1 distinct cited test passed; evidence adequacy was not assessed')
+        self.assertEqual(result.stderr, '')
+
+        report('skipped.xml', case('test_observation[1]', '<skipped/>'))
+        self.assert_cli_errors(self.cli('check', 'skipped.xml'), [
+            f'contracts/one.md:6: {FILE}::test_observation: skipped'])
+
+    def test_parameterized_failure_or_error_blocks_a_plain_pass(self):
+        report('plain.xml', case())
+        for marker, reason in [('failure', 'failed'), ('error', 'errored')]:
+            report('red.xml', case('test_observation[1]') +
+                   case('test_observation[config[value]]', f'<{marker}/>'))
+            for paths in [('red.xml',), ('plain.xml', 'red.xml'), ('red.xml', 'plain.xml')]:
+                with self.subTest(marker=marker, paths=paths):
+                    self.assert_cli_errors(self.cli('check', *paths), [
+                        f'contracts/one.md:6: {FILE}::test_observation: test_observation[config[value]] {reason}'])
+
+    def test_unrelated_parameterized_failures_do_not_affect_a_citation(self):
+        report('green.xml', case('test_observation[1]') +
+               case('test_observation_other[1]', '<failure/>') +
+               case('test_observation[1]', '<failure/>', file='tests/another_claim/check.py') +
+               case('test_observation_other[1]', '<failure/>', file='') +
+               case('test_observation_other[2]', '<error/>', file=''))
+        result = self.cli('check', 'green.xml')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), '1 distinct cited test passed; evidence adequacy was not assessed')
+        self.assertEqual(result.stderr, '')
+
+    def test_parameterized_failure_without_a_file_path_blocks_a_plain_pass(self):
+        report('plain.xml', case())
+        for marker, reason in [('failure', 'failed'), ('error', 'errored')]:
+            with self.subTest(marker=marker):
+                report('mixed.xml', case('unrelated') + case('test_observation[0]', f'<{marker}/>', file=''))
+                self.assert_cli_errors(self.cli('check', 'plain.xml', 'mixed.xml'), [
+                    f'contracts/one.md:6: {FILE}::test_observation: '
+                    f'mixed.xml: test_observation[0] {reason} result without a file path'])
+
     def test_bad_report_named_even_with_a_complete_passing_report(self):
         report('pass.xml', case())
         report('unreadable.xml', case())

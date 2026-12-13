@@ -144,6 +144,9 @@ Use a runner that writes the project-relative file path and test name on each
 `pytest -o junit_family=xunit1 --junitxml=linux.xml`. A `classname` alone
 does not identify the file. Wirth reads the supplied reports locally.
 
+For a parametrized pytest test with a case such as `test_name[0]`, cite the
+function once as `file::test_name`.
+
 For a contract that cites two distinct tests, a successful check prints:
 
 ```text
