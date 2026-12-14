@@ -62,6 +62,12 @@ and [the independent review of the corrected change](https://github.com/chalkbad
 Wirth is the review tool in [chalkbadger](https://github.com/chalkbadger), whose
 mission is to promote AI safety using adversarial peer review.
 
+A [Wirth review](docs/workflow.md#2-evidence) can plant a plausible bug and run
+the cited test to see whether it catches the mistake. Review checks expected
+results against sources independent of the implementation. When a test protects
+no claim, review asks whether the contract is missing a promise or the suite
+can drop the test.
+
 See [Wirth's own contract](contracts/claims.md).
 
 Loosely inspired by [Niklaus Wirth](https://en.wikipedia.org/wiki/Niklaus_Wirth) and
