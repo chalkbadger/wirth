@@ -91,9 +91,9 @@ conversation and that the host cannot reveal earlier case details at startup
 or through the reviewer's read paths. Account for instructions, memories, hook
 output, tool descriptions and workspace summaries. Keep ordinary host policy
 and tool instructions in force. Use a clean review environment or inspect
-those sources and restrict reads to the supplied revisions, without commit
-messages. Record what establishes isolation. Keep private settings and host
-prompt logs out of the PR.
+those sources and enforce the [final reviewer's read restrictions](agents/final-reviewer.md).
+Record what establishes isolation. Keep private settings and host prompt logs
+out of the PR.
 
 - The installed Wirth role is one way to configure the reviewer. In Claude Code,
   select `wirth:final-reviewer` through the Agent tool on a version that honors
@@ -102,9 +102,7 @@ prompt logs out of the PR.
   the host exposes those controls.
 - Without relying on an installed role, use a fresh reviewer the host can
   start without inherited conversation. Give it the [final reviewer's input restrictions](agents/final-reviewer.md)
-  explicitly: read only the supplied revisions, do not read the PR, commit
-  messages or previous review records, and stop if earlier case details reach
-  it. Keep the two handoffs separate.
+  explicitly. Keep the two handoffs separate.
 
 For either route, a type name, a clean working directory, a new session ID,
 or an instruction to forget prior work does not establish isolation. If the
@@ -115,12 +113,13 @@ report **final review did not run** and give no verdict.
    not resume or reuse a reviewer. Record the host control that prevented
    inherited context and the actual reviewer type, or say no named type was
    used. Use the first message below as the starting prompt.
-2. Send only the originating issue with its settled decisions, the full
-   corrected head SHA, and any neutral setup the reviewer needs to start its
-   own checks. Supply the issue text and decisions directly when its discussion
-   would reveal earlier findings. Give the repository's documented development
-   dependency setup when needed. For a check that needs a clean home, give one
-   verified launch command that sets `HOME` to a temporary empty directory.
+2. Send only the originating issue with its settled decisions, the repository,
+   the full SHAs of the recorded target tip and corrected head, and any neutral
+   setup the reviewer needs to start its own checks. Supply the issue text and
+   decisions directly when its discussion would reveal earlier findings. Give
+   the repository's documented development dependency setup when needed. For a
+   check that needs a clean home, give one verified launch command that sets
+   `HOME` to a temporary empty directory.
    If setup is unavailable, identify the check it limits. Keep earlier cases
    and test results out of the setup.
 

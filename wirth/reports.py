@@ -35,6 +35,13 @@ def _outcomes(case):
     return outcomes or {"passed"}
 
 
+def _citation_name(path, reported_name):
+    # pytest xunit1 appends the parameter ID in brackets to the Python function name.
+    if path.endswith(".py") and reported_name.endswith("]"):
+        return reported_name.partition("[")[0]
+    return reported_name
+
+
 def _ambiguous_definition(path, name, source):
     if not path.endswith(".py") or source.count(name.encode()) < 2:
         return False
@@ -87,17 +94,22 @@ def check(reports):
                 name = case.get("name", "")
                 if not name.strip():
                     raise ValueError("JUnit testcase has no name")
-                key = (path, name)
+                citation_name = _citation_name(path, name)
+                key = (path, citation_name)
                 if key in results:
-                    results[key].update(_outcomes(case))
+                    for outcome in _outcomes(case):
+                        if citation_name != name and outcome not in {"passed", "skipped"}:
+                            outcome = f"{name} {outcome}"
+                        results[key].add(outcome)
                     classname = case.get("classname")
                     if classname and classes.setdefault(key, classname) != classname:
                         ambiguous.add(key)
                 elif not path.strip():
                     problems = _outcomes(case) - {"passed", "skipped"}
                     for key in results:
-                        if key[1] == name and problems:
-                            reason = ", ".join(sorted(problems))
+                        if problems and _citation_name(key[0], name) == key[1]:
+                            prefix = f"{name} " if key[1] != name else ""
+                            reason = ", ".join(prefix + outcome for outcome in sorted(problems))
                             results[key].add(f"{report}: {reason} result without a file path")
             if not has_path:
                 raise ValueError("no JUnit test cases with a file path")
