@@ -33,12 +33,13 @@ You can also [name a skill directly](docs/usage.md#name-a-skill).
 
 - **New issue.** Ask “refine #12” to agree on what to build with the
   [refinement skill](skills/wirth-refinement/SKILL.md).
-- **Agreed issue.** Ask your coding agent to build it using
-  [Claims and evidence](docs/workflow.md#claims-and-evidence).
+- **Agreed issue.** Ask your coding agent to build it using the
+  [build instructions](docs/workflow.md#claims-and-evidence).
 - **Open pull request.** Start a fresh session and ask “review PR #34” to use
-  the [review skill](skills/wirth-review/SKILL.md). After fixes, ask
-  “final review PR #34” in the session that made them. That agent coordinates
-  the [final review](skills/wirth-review/SKILL.md#final-review).
+  the [review skill](skills/wirth-review/SKILL.md). Look for findings on the PR.
+  After fixes, ask “final review PR #34” in the session that made them. That
+  agent coordinates [final review](skills/wirth-review/SKILL.md#final-review),
+  with a separate reviewer when required and supported.
 - **Example contract.** Follow the [worked example](docs/workflow.md#worked-example)
   to its test.
 
