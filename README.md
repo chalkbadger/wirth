@@ -2,9 +2,11 @@
 
 **Build Lean Software with Verifiable Contracts**
 
-Use Wirth's two skills in Claude Code or Codex to refine issues and review
-changes. A Markdown contract in `contracts/` links claims about your software
-to named tests. Review asks what your green test suite could still miss.
+How do you know if your tests are complete and meaningful? Use Wirth's two
+skills in Claude Code or Codex to refine issues and review changes against a
+Markdown contract in `contracts/`. State what you promise users as claims, cite
+the tests that check them, and ask whether those tests would catch a broken
+promise.
 
 > **Claim:** When a check of my setup is incomplete, I see a gap in the
 > `stay-safe` report.
@@ -65,9 +67,6 @@ and [the independent review of the corrected change](https://github.com/chalkbad
 
 ## Why Wirth exists
 
-Wirth is the review tool in [chalkbadger](https://github.com/chalkbadger), whose
-mission is to promote AI safety using adversarial peer review.
-
 In [review](docs/workflow.md#2-evidence), your agent can plant a plausible bug
 and run the cited test to see whether it catches the error. Check expected
 results against sources independent of the implementation. Keep a test only if
@@ -75,8 +74,9 @@ it checks a claim and can fail when the code breaks that claim.
 
 See [Wirth's own contract](contracts/claims.md).
 
-Loosely inspired by [Niklaus Wirth](https://en.wikipedia.org/wiki/Niklaus_Wirth) and
-his "A Plea for Lean Software".
+Loosely inspired by [Niklaus Wirth](https://en.wikipedia.org/wiki/Niklaus_Wirth)
+and his *A Plea for Lean Software*, Wirth aims to accelerate
+[chalkbadger](https://github.com/chalkbadger)'s work on AI safety.
 
 ## Contribute
 
