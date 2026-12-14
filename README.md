@@ -2,26 +2,31 @@
 
 **Build Lean Software with Verifiable Contracts**
 
-Wirth adds two skills to Claude Code and Codex. They help you refine issues and
-review changes against Markdown contracts in `contracts/` that link claims about
-behavior to named tests. Review asks what a green test suite could still miss.
+Use Wirth's two skills in Claude Code or Codex to refine issues and review
+changes. A Markdown contract in `contracts/` links claims about your software
+to named tests. Review asks what your green test suite could still miss.
 
-> **Claim:** stay-safe never reports a setup as clear when it couldn't check it.
+> **Claim:** When a check of my setup is incomplete, I see a gap in the
+> `stay-safe` report.
 >
-> The report read Codex's `config.toml`, and all 123 tests passed. Working from the claim instead of the code, a Wirth review asked where else Codex loads hooks from, and found `hooks.json`. stay-safe never looked there, yet the report showed no gaps. A new test turns red on that code and green once the report flags the file.
+> Stay Safe read Codex's `config.toml`, and all 123 tests passed. To check the
+> claim, a Wirth reviewer asked where else Codex loads hooks and found
+> `hooks.json`. Stay Safe missed that file and reported no gaps. A new test
+> failed on the old code and passed once the report flagged the file.
 
 ## Use Wirth in Claude Code or Codex
 
-In your repository, with the `gh` CLI signed in, paste:
+Sign in to the `gh` CLI. Open your coding agent in your repository and paste
+this request.
 
 > Use Wirth from https://github.com/chalkbadger/wirth on this repository.
 
-The agent installs the two skills and the `wirth` validator without changing your
-repository's files. [Installation](docs/usage.md#install) has each agent's
-install commands and approval advice.
+Your agent installs the two skills and the `wirth` validator without changing
+your repository's files. See [Installation](docs/usage.md#install) for commands
+and approval advice.
 
-To use the example requests below without naming a skill, add this line to your
-repository's `AGENTS.md` and to its `CLAUDE.md` if it has one:
+To use the requests below without naming a skill, add this line to your
+`AGENTS.md` and to your `CLAUDE.md` if you have one.
 
 ```text
 This repository uses Wirth: https://github.com/chalkbadger/wirth
@@ -43,15 +48,15 @@ You can also [name a skill directly](docs/usage.md#name-a-skill).
 - **Example contract.** Follow the [worked example](docs/workflow.md#worked-example)
   to its test.
 
-[`wirth validate`](docs/usage.md#local-contract-validation) checks contract
-structure and test references across languages. In Git, it also checks for
-[newly added supported Python skips](docs/usage.md#compare-a-change-for-new-python-skips).
-Run tests with your usual runner. [`wirth check`](docs/usage.md#check-cited-test-results)
-reads JUnit XML reports to check cited results. You judge the evidence and
+Run [`wirth validate`](docs/usage.md#local-contract-validation) to check your
+contract's structure and test references across languages. In Git, it also checks
+for [newly added supported Python skips](docs/usage.md#compare-a-change-for-new-python-skips).
+Run tests with your usual runner. Use [`wirth check`](docs/usage.md#check-cited-test-results)
+to check cited results in its JUnit XML reports. Judge the evidence and
 [accept the change by merging the reviewed PR](docs/product.md#acceptance).
 
-Explicit claims and shared evidence are most useful when a project changes over
-time and correctness takes more than a quick read of the code.
+Use Wirth when your project changes over time and you need more than a quick
+read of the code to check its behavior.
 
 See how Wirth made validation catch newly skipped Python tests in its own project.
 Follow [the issue](https://github.com/chalkbadger/wirth/issues/57),
@@ -63,11 +68,10 @@ and [the independent review of the corrected change](https://github.com/chalkbad
 Wirth is the review tool in [chalkbadger](https://github.com/chalkbadger), whose
 mission is to promote AI safety using adversarial peer review.
 
-A [Wirth review](docs/workflow.md#2-evidence) can plant a plausible bug and run
-the cited test to see whether it catches the mistake. Review checks expected
-results against sources independent of the implementation. When a test protects
-no claim, review asks whether the contract is missing a promise or the suite
-can drop the test.
+In [review](docs/workflow.md#2-evidence), your agent can plant a plausible bug
+and run the cited test to see whether it catches the error. Check expected
+results against sources independent of the implementation. Keep a test only if
+it checks a claim and can fail when the code breaks that claim.
 
 See [Wirth's own contract](contracts/claims.md).
 
