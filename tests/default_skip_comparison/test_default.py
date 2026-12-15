@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 import sys
 
@@ -24,11 +23,11 @@ class DefaultComparisonTests(ValidatorTestCase):
     def skip(self, name):
         Path(name + '.py').write_text('@pytest.mark.skip\ndef test_' + name + '(): pass\n')
 
-    def pr(self, base, head, *options):
-        path = self.root / 'event.json'
-        path.write_text(json.dumps({'pull_request': {'base': {'sha': base}, 'head': {'sha': head}}}))
+    def pr(self, *options):
+        # GITHUB_BASE_REF names the PR's target branch:
+        # https://github.com/github/docs/blob/b54b5447c0b107279a7338bcd209c4dba05d7598/content/actions/reference/workflows-and-actions/variables.md?plain=1#L44
         return self.run_command([sys.executable, '-m', 'wirth', 'validate', *options],
-                                GITHUB_EVENT_NAME='pull_request', GITHUB_EVENT_PATH=str(path))
+                                GITHUB_EVENT_NAME='pull_request', GITHUB_BASE_REF='target')
 
     def skips(self, result, *names):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -71,45 +70,65 @@ class DefaultComparisonTests(ValidatorTestCase):
                 self.git('update-ref', '-d', 'refs/heads/' + ref)
         self.skips(self.cli('validate', '--base', base), 'committed', 'pending')
 
-    # https://github.com/github/docs/blob/b54b5447c0b107279a7338bcd209c4dba05d7598/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md#L520-L540
+    # The PR checkout is the head or GitHub's merge onto the target branch:
+    # https://github.com/github/docs/blob/b54b5447c0b107279a7338bcd209c4dba05d7598/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md?plain=1#L533-L540
+    # The merge's first parent is the target's tip when the run starts, which can be later than the event's
+    # base.sha: https://github.com/chalkbadger/wirth/issues/69
     def test_pr_head_and_test_merge_compare_only_the_candidate_changes(self):
         self.skip('historical')
         fork = self.init()
         self.git('checkout', '-qb', 'target')
         Path('historical.py').unlink()
-        self.skip('target_only')
+        self.skip('target_early')
         self.commit()
-        target = self.git('rev-parse', 'HEAD')
+        self.skip('target_late')
+        self.commit()
+        tip = self.git('rev-parse', 'HEAD')
+        self.git('update-ref', 'refs/remotes/origin/target', tip)
         self.git('checkout', '-q', 'topic')
         self.skip('candidate')
         self.commit()
         head = self.git('rev-parse', 'HEAD')
-        result = self.pr(target, head)
+        result = self.pr()
         self.skips(result, 'candidate')
+        self.assertIn('origin/target', result.stderr)
         self.assertIn(fork, result.stderr)
-        self.git('checkout', '-q', '--detach', target)
+        self.git('checkout', '-q', '--detach', tip)
         self.git('merge', '--no-ff', '-qm', 'PR test merge', head)
-        result = self.pr(target, head)
+        result = self.pr()
         self.skips(result, 'candidate')
-        self.assertIn(target, result.stderr)
+        self.assertIn('origin/target', result.stderr)
+        self.assertIn(tip, result.stderr)
 
-    def test_pr_missing_metadata_objects_or_candidate_prevent_success(self):
+    def test_pr_without_the_fetched_target_branch_fails(self):
         base = self.init()
         self.skip('committed')
         self.commit()
-        head = self.git('rev-parse', 'HEAD')
-        missing = self.run_command([sys.executable, '-m', 'wirth', 'validate'], GITHUB_EVENT_NAME='pull_request')
-        self.assertEqual(missing.returncode, 1, missing.stdout)
-        self.assertIn('GITHUB_EVENT_PATH', missing.stderr)
-        for target, candidate, message in [(base, None, 'head'), ('a' * 40, head, 'base')]:
-            result = self.pr(target, candidate)
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn(message, result.stderr)
-        self.git('checkout', '-q', '--detach', base)
-        result = self.pr(base, head)
+        self.git('branch', 'target', base)
+        result = self.pr()
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn('candidate', result.stderr)
-        self.assertEqual(self.pr(base, head, '--base', base).returncode, 0)
+        self.assertEqual(result.stdout, '')
+        self.assertIn('origin/target', result.stderr)
+        self.assertIn('Fetch the target branch', result.stderr)
+        self.skips(self.pr('--base', base), 'committed')
+
+    def test_pr_review_without_target_branch_name_fails(self):
+        target = self.init()
+        self.git('update-ref', 'refs/remotes/origin/target', target)
+        self.skip('candidate')
+        self.commit()
+        head = self.git('rev-parse', 'HEAD')
+        self.git('checkout', '-q', '--detach', target)
+        self.git('merge', '--no-ff', '-qm', 'PR test merge', head)
+        command = [sys.executable, '-m', 'wirth', 'validate']
+        # A pull_request_review workflow gets a PR merge ref but no GITHUB_BASE_REF.
+        # https://github.com/github/docs/blob/b54b5447c0b107279a7338bcd209c4dba05d7598/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md?plain=1#L664
+        review = dict(GITHUB_EVENT_NAME='pull_request_review', GITHUB_REF='refs/pull/1/merge')
+        result = self.run_command(command, **review)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, '')
+        self.assertIn('GITHUB_BASE_REF is unset', result.stderr)
+        self.skips(self.run_command(command, GITHUB_BASE_REF='target', **review), 'candidate')
 
     def test_opt_out_keeps_contract_errors_and_conflicts_with_an_explicit_base(self):
         self.init()
@@ -147,27 +166,23 @@ class DefaultComparisonTests(ValidatorTestCase):
             'skip comparison not run: outside a Git working tree',
             'contracts/one.md:3: claim must be nonblank'])
 
-    def test_shallow_pr_with_both_commits_requires_their_common_history(self):
+    def test_shallow_pr_with_fetched_target_requires_common_history(self):
         import tempfile
         repo = self.root.as_uri()
         base = self.init()
         self.git('branch', 'target', base)
-        names = ['one', 'two', 'three', 'four', 'five', 'six']
-        for name in names:
-            self.skip(name)
+        self.skip('candidate')
         self.commit()
-        head = self.git('rev-parse', 'HEAD')
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         checkout = Path(temp.name) / 'checkout'
         self.git('clone', '-q', '--depth=1', '--branch', 'topic', repo, str(checkout))
         self.root = checkout
-        self.git('fetch', '-q', '--depth=1', 'origin', 'target')
-        for sha in (base, head):
-            self.git('cat-file', '-e', sha + '^{commit}')
-        result = self.pr(base, head)
-        self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn('common history', result.stderr)
+        self.git('fetch', '-q', '--depth=1', 'origin', 'target:refs/remotes/origin/target')
+        self.assertEqual(self.git('rev-parse', '--verify', 'refs/remotes/origin/target'), base)
+        result = self.pr()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertEqual(result.stdout, '')
+        self.assertIn('cannot determine comparison base with origin/target; fetch the common history', result.stderr)
         self.git('fetch', '-q', '--unshallow', 'origin')
-        self.skips(self.pr(base, head), *names)
+        self.skips(self.pr(), 'candidate')
