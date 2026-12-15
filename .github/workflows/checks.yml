@@ -1,6 +1,9 @@
 name: Checks
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -10,8 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ['3.11', '3.x']
+        os: ${{ fromJSON(github.event_name == 'push' && '["macos-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
+        python: ${{ fromJSON(github.event_name == 'push' && '["3.11"]' || '["3.11","3.x"]') }}
+        exclude: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"macos-latest","python":"3.11"}]' || '[]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,6 +28,7 @@ jobs:
       - run: python -m wirth validate
 
   apple-python-39:
+    if: github.event_name == 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
