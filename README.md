@@ -38,8 +38,8 @@ You can also [name a skill directly](docs/usage.md#name-a-skill).
 
 ### Where to start
 
-- **New issue.** Ask “refine #12” to agree on what to build with the
-  [refinement skill](skills/wirth-refinement/SKILL.md).
+- **New issue.** Ask “refine #12” to decide what, if anything, needs to change
+  with the [refinement skill](skills/wirth-refinement/SKILL.md).
 - **Agreed issue.** Ask your coding agent to build it using the
   [build instructions](docs/workflow.md#claims-and-evidence).
 - **Open pull request.** Start a fresh session and ask “review PR #34” to use
