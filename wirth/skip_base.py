@@ -1,8 +1,6 @@
 """Select the Git comparison point for ordinary validation, without fetching."""
-import json
 import os
 from pathlib import Path
-import re
 import subprocess
 
 
@@ -11,25 +9,6 @@ def git(*args, env=None, data=None):
     if result.returncode:
         raise ValueError(os.fsdecode(result.stderr).strip() or 'Git command failed')
     return result.stdout
-
-
-def _pr_commits():
-    try:
-        path = os.environ['GITHUB_EVENT_PATH']
-        event = json.loads(Path(path).read_bytes())['pull_request']
-    except (OSError, KeyError, TypeError, ValueError) as exc:
-        raise ValueError(f'cannot read GitHub PR data from GITHUB_EVENT_PATH: {exc}') from exc
-    commits = []
-    for side in ('base', 'head'):
-        try:
-            sha = event[side]['sha']
-            if not isinstance(sha, str) or not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', sha):
-                raise ValueError('expected a commit SHA')
-            git('cat-file', '-e', sha + '^{commit}')
-        except (OSError, KeyError, TypeError, ValueError) as exc:
-            raise ValueError(f'cannot resolve GitHub PR {side} commit; fetch the PR history: {exc}') from exc
-        commits.append(sha)
-    return commits
 
 
 def _git_marker():
@@ -46,8 +25,10 @@ def _git_marker():
 
 
 def default_comparison():
-    pr = (os.environ.get('GITHUB_EVENT_NAME', '').startswith('pull_request')
-          or os.environ.get('GITHUB_BASE_REF') or os.environ.get('GITHUB_REF', '').startswith('refs/pull/'))
+    # GitHub sets GITHUB_BASE_REF to the target branch's name for pull_request and pull_request_target events.
+    pr = os.environ.get('GITHUB_BASE_REF')
+    if not pr and os.environ.get('GITHUB_REF', '').startswith('refs/pull/'):
+        raise ValueError('GITHUB_BASE_REF is unset for this PR ref. Pass --base to choose a comparison.')
     try:
         working = git('rev-parse', '--is-inside-work-tree').strip()
     except (OSError, ValueError) as exc:
@@ -63,11 +44,11 @@ def default_comparison():
         raise ValueError('cannot resolve Git HEAD; make a first commit or use --no-skip-check') from exc
 
     if pr:
-        target, candidate = _pr_commits()
-        if head != candidate and git('show', '-s', '--format=%P', head).decode().split() != [target, candidate]:
-            raise ValueError('cannot identify the checked-out GitHub PR candidate; '
-                             'check out the event head or test merge and fetch its history')
-        label = 'GitHub PR target ' + target
+        label = 'origin/' + pr
+        try:
+            target = git('show-ref', '--verify', '--hash', 'refs/remotes/' + label).decode().strip()
+        except (OSError, ValueError) as exc:
+            raise ValueError(f'cannot resolve PR target {label}. Fetch the target branch: {exc}') from exc
     else:
         choices = ('refs/remotes/origin/HEAD', 'refs/heads/main', 'refs/heads/master')
         available = git('for-each-ref', '--format=%(refname)', *choices).decode().splitlines()

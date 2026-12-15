@@ -2,77 +2,81 @@
 
 **Build Lean Software with Verifiable Contracts**
 
-Wirth adds two skills to Claude Code and Codex:
-[refine](skills/wirth-refinement/SKILL.md) and [review](skills/wirth-review/SKILL.md).
-Refine helps produce lean, coherent issues with well-defined claims. Review
-helps produce [claims, tests](docs/product.md#contracts) and code that you
-understand. Here's what a Wirth review of an agent's pull request turned up:
+How do you know if your tests are complete and meaningful? Use Wirth's two
+skills in Claude Code or Codex to refine issues and review changes against a
+Markdown contract in `contracts/`. State what you promise users as claims, cite
+the tests that check them, and ask whether those tests would catch a broken
+promise.
 
-> **Claim:** stay-safe never reports a setup as clear when it couldn't check it.
+> **Claim:** When a check of my setup is incomplete, I see a gap in the
+> `stay-safe` report.
 >
-> The report read Codex's `config.toml`, and all 123 tests passed. Working from the claim instead of the code, a Wirth review asked where else Codex loads hooks from, and found `hooks.json`. stay-safe never looked there, yet the report showed no gaps. A new test turns red on that code and green once the report flags the file.
-
-Because the claim is written down, review can check it against the real system, not
-just the code.
+> Stay Safe read Codex's `config.toml`, and all 123 tests passed. To check the
+> claim, a Wirth reviewer asked where else Codex loads hooks and found
+> `hooks.json`. Stay Safe missed that file and reported no gaps. A new test
+> failed on the old code and passed once the report flagged the file.
 
 ## Use Wirth in Claude Code or Codex
 
-In your repository, with the `gh` CLI signed in, paste:
+Sign in to the `gh` CLI. Open your coding agent in your repository and paste
+this request.
 
 > Use Wirth from https://github.com/chalkbadger/wirth on this repository.
 
-The agent installs the two skills and the `wirth` validator without changing your
-repository's files. [Usage](docs/usage.md) has each agent's install commands and
-approval advice.
+Your agent installs the two skills and the `wirth` validator without changing
+your repository's files. See [Installation](docs/usage.md#install) for commands
+and approval advice.
 
-To start Wirth with a plain request, add this line to your repository's AGENTS.md,
-and to its CLAUDE.md if it has one:
+To use the requests below without naming a skill, add this line to your
+`AGENTS.md` and to your `CLAUDE.md` if you have one.
 
 ```text
 This repository uses Wirth: https://github.com/chalkbadger/wirth
 ```
 
-Then ask "refine #12" before building. Once the builder opens a PR, start a fresh
-session and ask "review PR #34". Asking the builder gives you a reminder to start
-a fresh session. After corrections, ask "final review PR #34" in the correcting
-session. It [starts the final reviewer](skills/wirth-review/SKILL.md#final-review).
+You can also [name a skill directly](docs/usage.md#name-a-skill).
 
-Without the opt-in line, plain requests get the agent's ordinary help;
-[Usage](docs/usage.md#name-a-skill) shows how to name a skill instead. [Merging the
-reviewed PR accepts the change](docs/product.md#acceptance).
+### Where to start
 
-## What works today
+- **New issue.** Ask “refine #12” to decide what, if anything, needs to change
+  with the [refinement skill](skills/wirth-refinement/SKILL.md).
+- **Agreed issue.** Ask your coding agent to build it using the
+  [build instructions](docs/workflow.md#claims-and-evidence).
+- **Open pull request.** Start a fresh session and ask “review PR #34” to use
+  the [review skill](skills/wirth-review/SKILL.md). Look for findings on the PR.
+  After fixes, ask “final review PR #34” in the session that made them. That
+  agent coordinates [final review](skills/wirth-review/SKILL.md#final-review),
+  with a separate reviewer when required and supported.
+- **Example contract.** Follow the [worked example](docs/workflow.md#worked-example)
+  to its test.
 
-- The [refine](skills/wirth-refinement/SKILL.md) and
-  [review](skills/wirth-review/SKILL.md) skills.
-- [Local contract validation](docs/usage.md#local-contract-validation) with `wirth validate`.
-  In a Git checkout, plain validation fails when a change newly disables Python tests
-  with [supported skip decorators](docs/usage.md#compare-a-change-for-new-python-skips).
-- [Check cited test results](docs/usage.md#check-cited-test-results) with
-  `wirth check linux.xml macos.xml`. A pass gives the number of distinct cited
-  tests that passed. You still judge whether those tests prove the claims.
+Run [`wirth validate`](docs/usage.md#local-contract-validation) to check your
+contract's structure and test references across languages. In Git, it also checks
+for [newly added supported Python skips](docs/usage.md#compare-a-change-for-new-python-skips).
+Run tests with your usual runner. Use [`wirth check`](docs/usage.md#check-cited-test-results)
+to check cited results in its JUnit XML reports. Judge the evidence and
+[accept the change by merging the reviewed PR](docs/product.md#acceptance).
+
+Use Wirth when your project changes over time and you need more than a quick
+read of the code to check its behavior.
+
+See how Wirth made validation catch newly skipped Python tests in its own project.
+Follow [the issue](https://github.com/chalkbadger/wirth/issues/57),
+[the tests failing before implementation](https://github.com/chalkbadger/wirth/pull/58#issuecomment-7394295132),
+and [the independent review of the corrected change](https://github.com/chalkbadger/wirth/pull/58#pullrequestreview-6179845214).
 
 ## Why Wirth exists
 
-Wirth is the review tool in [chalkbadger](https://github.com/chalkbadger), whose
-mission is to promote AI safety using adversarial peer review.
+In [review](docs/workflow.md#2-evidence), your agent can plant a plausible bug
+and run the cited test to see whether it catches the error. Check expected
+results against sources independent of the implementation. Keep a test only if
+it checks a claim and can fail when the code breaks that claim.
 
-In Wirth, owners use [refine](skills/wirth-refinement/SKILL.md) to
-[decide what, if anything, needs to change](docs/product.md#refine-the-issue)
-before coding begins. After coding produces a candidate,
-[review](skills/wirth-review/SKILL.md) makes sure [each claim names a test that could
-fail](docs/product.md#contracts), and also [plants bugs to see whether the tests catch
-them](docs/workflow.md#2-evidence). Tests that prove nothing don't count, so [tests
-without a claim are cut](docs/workflow.md#claims-and-evidence), and [expected results
-copied from the code's own output aren't evidence](docs/workflow.md#adequate-tests).
-Review also [recommends accepting new behavior only if it is required for a claim to
-be true](docs/workflow.md#4-simplicity). When owners are satisfied
-that the contract expresses their intent and the tests properly define that behavior,
-[they merge code, tests and contract together](docs/product.md#acceptance). Wirth is
-built with Wirth; its own claims are in [`contracts/claims.md`](contracts/claims.md).
+See [Wirth's own contract](contracts/claims.md).
 
-Loosely inspired by [Niklaus Wirth](https://en.wikipedia.org/wiki/Niklaus_Wirth) and
-his "A Plea for Lean Software".
+Loosely inspired by [Niklaus Wirth](https://en.wikipedia.org/wiki/Niklaus_Wirth)
+and his *A Plea for Lean Software*, Wirth aims to accelerate
+[chalkbadger](https://github.com/chalkbadger)'s work on AI safety.
 
 ## Contribute
 

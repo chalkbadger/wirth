@@ -211,12 +211,13 @@ Tests: [tests/default_skip_comparison/](../tests/default_skip_comparison/)
 
 - When my edits skip six uncited tests and break a contract, ordinary validation lists all six decorator locations and the contract error. `test_default.py::test_default_reports_all_six_uncited_skips_and_contract_errors`
 - When I validate locally, the output identifies the available target branch and commit or says it checked only pending edits. `test_default.py::test_default_target_order_and_pending_only_fallback`
-- When I validate a PR head or its test merge, I see only skips introduced by the candidate since it diverged from the target. `test_default.py::test_pr_head_and_test_merge_compare_only_the_candidate_changes`
-- When my PR checkout or event data cannot identify the comparison, validation exits unsuccessfully and tells me what it could not use. `test_default.py::test_pr_missing_metadata_objects_or_candidate_prevent_success`
+- When I validate a PR head, or its test merge after the target branch has moved on, I see only the skips my PR introduces. `test_default.py::test_pr_head_and_test_merge_compare_only_the_candidate_changes`
+- When my PR checkout lacks the target branch as `origin/<target>`, validation exits unsuccessfully and tells me to fetch it. `test_default.py::test_pr_without_the_fetched_target_branch_fails`
+- When I validate a GitHub Actions PR ref without `GITHUB_BASE_REF`, validation fails and names the missing variable. `test_default.py::test_pr_review_without_target_branch_name_fails`
 - When I explicitly omit the skip check, the command says so and still reports contract errors. `test_default.py::test_opt_out_keeps_contract_errors_and_conflicts_with_an_explicit_base`
 - When my Git checkout is empty or broken, ordinary validation tells me why it cannot compare my changes. `test_default.py::test_unborn_or_broken_repository_does_not_silently_omit_the_check`
 - When my standalone contract is invalid, I see the omitted skip comparison before its ordinary errors. `test_default.py::test_invalid_standalone_contract_names_the_omitted_comparison_first`
-- When my shallow PR checkout has both commit objects but lacks their common history, validation fails and tells me to fetch it. `test_default.py::test_shallow_pr_with_both_commits_requires_their_common_history`
+- When my shallow PR checkout has `origin/<target>` but lacks common history with it, validation fails and tells me to fetch that history. `test_default.py::test_shallow_pr_with_fetched_target_requires_common_history`
 
 ## [cited_tests_passed] When I check my test reports, I see whether every cited test ran and passed.
 Issue: https://github.com/chalkbadger/wirth/issues/17
@@ -228,6 +229,11 @@ Tests: [tests/cited_tests_passed/](../tests/cited_tests_passed/)
 - When a report says my Python test passed but the file only quotes its definition, I see the missing test. `test_reports.py::test_report_pass_requires_one_real_definition`
 - My report marks the cited test as disabled, and the check names it as skipped. `test_reports.py::test_explicit_nonexecution_does_not_supply_a_pass`
 - I supply a pass and a failure or error for the same test, and the check fails with that test and its outcome. `test_reports.py::test_failure_or_error_anywhere_overrides_a_pass`
+- When the reported parameter cases for my cited Python test pass, I see one cited test passed. `test_reports.py::test_parameterized_pass_counts_once_and_skip_only_cannot_pass`
+- When the report contains only skipped parameter cases for my cited test, I see the citation marked skipped. `test_reports.py::test_parameterized_pass_counts_once_and_skip_only_cannot_pass`
+- When another report has a pass for my cited Python test, I still see the full name and outcome of its failed or errored parameter case at the citation. `test_reports.py::test_parameterized_failure_or_error_blocks_a_plain_pass`
+- If a failed parameter case is for another test name or file, I still see my passing test counted. `test_reports.py::test_unrelated_parameterized_failures_do_not_affect_a_citation`
+- When a failed or errored parameter case has my test name but no file path, the check names the report and case and withholds a pass. `test_reports.py::test_parameterized_failure_without_a_file_path_blocks_a_plain_pass`
 - I add a report Wirth cannot read as JUnit XML with test file paths, and the check fails naming that report. `test_reports.py::test_bad_report_named_even_with_a_complete_passing_report`
 - Another report records a failure under the cited name without its file path, and I see which result prevents a pass. `test_reports.py::test_unattributable_failure_cannot_be_hidden_by_a_cited_pass`
 - I check a broken contract with a missing report, and I see only the same contract and citation errors as in validation. `test_reports.py::test_contract_errors_precede_report_assessment`

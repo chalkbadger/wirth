@@ -11,7 +11,8 @@ for the repository named in the request.
 1. Resolve the PR identified by the owner or the current conversation. Ask for
    its number or URL if it is missing or ambiguous. For an initial review, if this
    session built the change (including inherited builder history), stop here. Tell
-   the owner to start a fresh session and ask it to review this PR. Run no passes.
+   the owner to start a fresh session and ask it to review this PR. Run no review
+   checks.
    For a correction request use step 5. For a review after corrections use
    [Final review](#final-review).
 2. Read the current [README](https://github.com/chalkbadger/wirth/blob/main/README.md),
@@ -22,9 +23,9 @@ for the repository named in the request.
    Read the PR's current description, complete discussion, changes and proposed
    contracts, plus its originating issue and all comments. Identify the reviewed
    head commit and recover prior decisions and unresolved findings.
-3. Use one reviewer to carry out the
-   [review passes](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#review-passes)
-   in order, one at a time. Draft or revise the contract in the implementation PR
+3. Follow the
+   [review workflow](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#review-passes).
+   Draft or revise the contract in the implementation PR
    under [Build and review](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#build-and-review).
    Keep each finding identifiable so corrections can refer back to it.
 4. Prepare the findings and contract changes for publication under
@@ -49,52 +50,104 @@ for the repository named in the request.
 Act as the caller. Read the PR, complete discussion, originating issue and its
 decisions. Verify the corrected head under the
 [CONTRIBUTING procedure](https://github.com/chalkbadger/wirth/blob/main/CONTRIBUTING.md#development-and-review).
+
+Record the PR head SHA, target branch and its current SHA, and settled
+decisions. Before publishing either result, re-read the PR and issue and
+resolve the target branch again. If any of those inputs changed, restart at
+the focused wording comparison. Do not treat the interrupted run as a
+completed review of either revision.
+
+### Focused wording check
+
+Start from the last head with a recorded, completed independent review that met
+the review required for that change. Do not use an incomplete review or a
+focused check as the starting point. Compare that head's full tree with the
+current head's, not just the last commit. Confirm the earlier review still
+covers the current decision and comparison with the PR's target base.
+
+Use a focused check only if the whole outstanding change is editorial and
+cannot change behavior, a promise's meaning, a citation's target, or its
+evidence. A wording commit does not clear an earlier material change awaiting
+independent review. If you cannot establish that the whole change qualifies
+and that the earlier review still applies, use the two-stage review below.
+
+On the current head, inspect the rendered correction and check affected links
+and examples. For reworded promises, read the cited tests' inputs and assertions
+under [Adequate tests](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#adequate-tests).
+Recheck any finding whose fix or evidence the change can affect and any
+reproduction still required. Apply the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process)
+for fixes verified on this head. Record both SHAs and the new observations.
+Link unaffected results to their original head and explain why they still
+apply. Do not report carried results as rerun. Keep outstanding findings and
+unavailable checks open. This check does not replace applicable checks or
+human acceptance.
+
+### Two-stage review
+
 Keep a private list mapping each known finding to its position in the handoff.
 
-Before spawning, check what this host will add to the child’s prompt at startup
-and while it reads the corrected tree. Account for instructions, memories, hook
-output, tool descriptions and workspace summaries that could contain details
-of the case. Keep ordinary host policy and tool instructions in force. Use a
-clean review environment or inspect those sources so only the staged handoffs
-supply case details. Record the case handoffs, keeping private settings and host
-prompt logs out of the PR.
+Before starting a reviewer, establish that it will have no inherited
+conversation and that the host cannot reveal earlier case details at startup
+or through the reviewer's read paths. Account for instructions, memories, hook
+output, tool descriptions and workspace summaries. Keep ordinary host policy
+and tool instructions in force. Use a clean review environment or inspect
+those sources and enforce the [final reviewer's read restrictions](agents/final-reviewer.md).
+Record what establishes isolation. Keep private settings and host prompt logs
+out of the PR.
 
-- Use a Claude Code version that honors the role’s `omitClaudeMd` setting for
-  user and project instructions at startup. Check managed instructions and rules
-  loaded when reading nested paths. Launch
-  the named subagent through the Agent tool. The top-level `claude --agent`
-  option loads different context and does not exercise that handoff.
-- In Codex, check effective home and project instructions (including overrides
-  and configured fallback files), memory and any other injected context. Select
-  `agent_type="wirth-final-reviewer"` and `fork_turns="none"` when the host
-  exposes those controls.
+- The installed Wirth role is one way to configure the reviewer. In Claude Code,
+  select `wirth:final-reviewer` through the Agent tool on a version that honors
+  `omitClaudeMd`. The top-level `claude --agent` option does not exercise that
+  handoff. In Codex, select `wirth-final-reviewer` with `fork_turns="none"` when
+  the host exposes those controls.
+- Without relying on an installed role, use a fresh reviewer the host can
+  start without inherited conversation. Give it the [final reviewer's input restrictions](agents/final-reviewer.md)
+  explicitly. Keep the two handoffs separate.
 
-If a source contains excluded material or you cannot establish what reaches the
-reviewer, report **final review did not run** and give no verdict. A clean working
-directory or new session ID alone cannot establish isolation.
+For either route, a type name, a clean working directory, a new session ID,
+or an instruction to forget prior work does not establish isolation. If the
+host cannot establish isolation or send both handoffs to the same instance,
+report **final review did not run** and give no verdict.
 
-1. Spawn a **new instance** of the installed reviewer type (Claude Code
-   `wirth:final-reviewer`, Codex `wirth-final-reviewer`) with **no inherited
-   conversation**. Select the actual agent type. A task name, fork, previously used
-   agent or instruction to forget history cannot establish independence. If the
-   host cannot perform or confirm this spawn, report **final review did not run**
-   and give no final verdict. Use the first message below as the spawn prompt.
-2. Send only the originating issue with its settled decisions and the full
-   corrected head SHA. Supply the issue text and decisions directly when its
-   discussion would reveal earlier findings. Keep PR text, prior conversations,
-   recommendations and verdicts out of both messages and the reviewer's working
-   directory. Wait for the reviewer's recorded expectations, chosen inputs and
-   observations. Retain that response before preparing the second message.
+1. Start a **new reviewer instance** through the route established above. Do
+   not resume or reuse a reviewer. Record the host control that prevented
+   inherited context and the actual reviewer type, or say no named type was
+   used. Use the first message below as the starting prompt.
+2. Send only the originating issue with its settled decisions, the repository,
+   the full SHAs of the recorded target tip and corrected head, and any neutral
+   setup the reviewer needs to start its own checks. Supply the issue text and
+   decisions directly when its discussion would reveal earlier findings. Give
+   the repository's documented development dependency setup when needed. For a
+   check that needs a clean home, give one verified launch command that sets
+   `HOME` to a temporary empty directory.
+   If setup is unavailable, identify the check it limits. Keep earlier cases
+   and test results out of the setup.
+
+   Keep PR text, prior conversations, recommendations and verdicts out of both
+   messages and the reviewer's working directory. Wait for the reviewer's
+   recorded expectations, chosen inputs and observations. Retain that response
+   before preparing the second message.
 3. Send the **same new instance** only the **Command and setup**, **Expected**,
    **Actual** and **Control** fields of every known finding, in the mapped order.
    Provide runnable details directly. Omit finding titles, fix advice, verdicts
    and links to restricted material even when embedded in a field. Identify
    missing setup without guessing. If there are no findings, send an empty list.
-4. Re-read the PR head and discussion. If the head changed, start over on the new
-   SHA with a fresh instance. Account for any additional findings on the same
-   head using the same four fields. Publish the type and fresh spawn, both exact
-   handoffs, the independent results, and each finding's observed retry and
-   control or reason it stays open. Link the checked revision and record results
-   under the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process).
+4. Re-read the PR and issue. If the review still applies, account for any
+   additional items using the same four fields and the
+   [rule for new Low items](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#new-low-items-in-final-review).
+   Confirm the review inputs
+   again as described above before publishing the type and fresh spawn, both
+   exact handoffs, the independent results, and each finding's observed retry
+   and control or reason it stays open. Link the checked revision and record
+   results under the [publication rules](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#5-process).
    Leave unavailable checks open. Report a lost or incomplete handoff without a
    successful verdict. Discard contaminated runs and start fresh.
+
+In the two-stage review comment, lead with the verdict, finding dispositions
+and verification limits. Keep open findings visible above the handoffs. At the
+end of the same comment, put the exact handoffs, in order, in two
+[collapsed sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections).
+Label them Handoff 1 and Handoff 2. In each section, use an unindented code
+fence with at least three backticks and more than any run of backticks in the
+handoff. Add a newline after the opening fence and before the closing fence,
+leaving the handoff text between them verbatim.

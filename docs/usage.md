@@ -10,7 +10,8 @@ Claude Code's auto mode, the installs may run without asking.
 - **Claude Code:** the agent runs `claude plugin install wirth --marketplace chalkbadger/wirth`;
   then you type `/reload-plugins` to load the skills.
 - **Codex:** use the built-in `$skill-installer` to install `skills/wirth-refinement`
-  and `skills/wirth-review` from `chalkbadger/wirth`. For final review, also copy
+  and `skills/wirth-review` from `chalkbadger/wirth`. If you choose the installed
+  reviewer in [Final review](../skills/wirth-review/SKILL.md#final-review), copy
   [wirth-final-reviewer.toml](../skills/wirth-review/agents/wirth-final-reviewer.toml)
   from the installed review skill's `agents/` directory into `~/.codex/agents/`
   (create the directory if needed). Start a new session to load the reviewer.
@@ -44,6 +45,12 @@ Then, from your project's root, run:
 
 ```sh
 wirth validate
+```
+
+A successful validation ends with this line.
+
+```text
+contract structure valid; checks were not run and evidence adequacy was not assessed
 ```
 
 A [standalone project](../contracts/claims.md#a_pass_means_well_formed_only-when-wirth-validate-says-my-contract-has-the-required-structure-i-still-need-to-run-the-tests-and-judge-whether-they-support-my-claims) can validate its contracts without Git or a test runner. The output identifies the omitted skip comparison, including when the contract has errors.
@@ -111,11 +118,13 @@ available target among `origin/HEAD`, local `main`, and local `master`.
 Without a local target, the comparison covers pending edits against `HEAD`.
 The output names the scope and commit. Wirth never fetches history.
 
-In a GitHub Actions PR, check out the PR head or its test merge and make the
-target and head history available. For example, give `actions/checkout`
-`fetch-depth: 0`, then run `wirth validate`. Wirth compares that checkout
-with its common ancestor with the PR event’s target commit. A wrong checkout
-or missing comparison data fails validation.
+In a GitHub Actions PR, give `actions/checkout` `fetch-depth: 0`, then run
+`wirth validate`. Wirth compares the checkout with its common ancestor with
+`origin/<target>`, the target branch named by `GITHUB_BASE_REF`. For the
+default test merge, that is the target commit GitHub merged onto; for the PR
+head, it is where the branch left the target. A missing target branch or
+common history fails validation. Automatic comparison also fails on a PR ref
+when `GITHUB_BASE_REF` is missing.
 
 Use `wirth validate --base <revision>` to compare directly against a different
 commit, or `wirth validate --no-skip-check` to check contracts alone. Choose
@@ -142,6 +151,9 @@ Use a runner that writes the project-relative file path and test name on each
 `testcase`. For example, pytest can write these with
 `pytest -o junit_family=xunit1 --junitxml=linux.xml`. A `classname` alone
 does not identify the file. Wirth reads the supplied reports locally.
+
+For a parametrized pytest test with a case such as `test_name[0]`, cite the
+function once as `file::test_name`.
 
 For a contract that cites two distinct tests, a successful check prints:
 

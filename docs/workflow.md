@@ -114,9 +114,9 @@ If a required document or the current proposal's records cannot be read, report
 the affected review as not performed and stop short of judging scope.
 After corrections, follow the review skill's [final review](../skills/wirth-review/SKILL.md#final-review).
 
-Brief each reviewer on one pass only. If one reviewer runs all passes, run them one
-at a time, re-reading only that pass's section. Start with claim level.
-Report inapplicable checks with their reason.
+One reviewer applies the checks that bear on the change. Use the sections below
+as a reference, not as a sequence or report outline. Do not report checks that
+do not apply.
 
 Title each finding with its location and affected claim or principle. Give it
 six fields so a teammate can check it without consulting another finding:
@@ -143,10 +143,14 @@ an unverified statement cannot block a PR or be the reason for a change.
 
 ### 1. Claim level
 
-List every in-scope claim, one per line. Check it against the source of the
-expected behavior under [Adequate tests](#adequate-tests). On that line cite the
-source, state what it establishes or leaves unresolved, and say whether you
-tested the claim or checked the source only. If a check could not run, say why.
+Report claims whose wording or evidence changes, or whose behavior the change
+can affect. Follow changed shared code, helpers and fixtures to the promises
+they affect, even when the claim and cited test text are unchanged. For each
+affected claim, cite the source of the expected behavior under
+[Adequate tests](#adequate-tests). Say what you tested or checked against the
+source and what remains uncertain. If a check could not run, say why.
+Summarize unaffected claims in one preservation statement when the comparison
+supports it. Otherwise name the specific gap. Do not list unaffected claims.
 
 Choose promising leads for detailed testing across the passes. When asked to
 test every claim, select them all. For each selected lead, run the
@@ -196,15 +200,18 @@ deliberate sabotage is outside this pass's scope.
 If run, publish the bugs, revision, reproduction steps, timeouts
 and outcomes with the findings; explain acceptable survivors. Distinguish a
 hypothetical missed failure from an executed check.
-The reviewer chooses independent bugs before reading the author's bug list, then
-checks both sets. Consider each condition the selected claim depends on and each
-condition the diff changes that could affect its result. For each, plant one bug
-that makes it hold when it should not and one that makes it fail when it should hold.
+Choose plausible wrong results that the diff can introduce or leave less protected.
+Follow changes through shared code and fixtures, and account for weakened or removed
+tests. Try nearby valid and invalid inputs when both results could go wrong. Include
+reachable [false success](#3-fail-loudly) and leave unrelated inherited conditions
+out. Choose independent bugs before reading the author's bug list, then check both
+sets for the affected behavior.
 
 ### 3. Fail loudly
 
 Apply the [product principle](product.md#fail-loudly).
 Look for success on ambiguous, missing, unexpected, external or skipped input.
+Reuse cases already checked under [Evidence](#2-evidence) and report each result once.
 Report only inputs an honest author could plausibly write. Deliberate obfuscation
 is outside this pass's scope.
 Prefer allow-lists that define accepted input over lists of forbidden cases.
@@ -222,10 +229,12 @@ Recommend accepting new behavior only if it is required for a claim to be true.
 
 ### 5. Process
 
-Lead the owner's review summary with any gaps in the evidence. Say what the
-automated tests protect, what worked only in a direct check, and what remains
-unverified. Group promises with adequate evidence and link to the detailed
-findings. Say whether the owner needs to decide what the product should do.
+Lead the owner's review with blockers, relevant unverified work, and any
+decisions for the owner. Name the checked head and what the change does. Say
+what the automated tests protect and what worked only in a direct check. Group
+promises with adequate evidence. Record each distinct finding once and link to
+its record rather than repeating it. Keep minor observations separate from
+blockers.
 
 Check the [shared-decision requirements](product.md#shared-decisions) and published
 results against the procedure below.
@@ -243,7 +252,19 @@ record each result in its finding or replies:
   issue or fix and state its status.
 - **Open** — State remaining work, including unavailable checks.
 
-Recheck fixes after head changes.
+When the head changes, follow the [final review procedure](../skills/wirth-review/SKILL.md#final-review)
+to determine which fixes to recheck.
+
+#### New Low items in final review
+
+Record a new Low item as an observation when it concerns cleanup outside the
+issue's requirements, settled decisions, and applicable claims and evidence
+obligations. Record its Command and setup, Expected, Actual, and Control once.
+Continue the review without an owner decision on the observation. The owner can
+promote it to a finding.
+
+Keep a Low item as a finding when it conflicts with an acceptance requirement or
+leaves doubt about whether that requirement is met.
 
 ## Record execution results
 
