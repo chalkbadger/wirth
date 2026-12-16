@@ -1,0 +1,139 @@
+from pathlib import Path
+
+from validator_support import ISSUE, TESTS, ValidatorTestCase
+from wirth.validate import validate
+
+
+FOLDER = '../tests/complete_contracts/'
+EXAMPLES = f'[examples.py]({FOLDER}examples.py)'
+DEEP = f'[sub/deep.py]({FOLDER}sub/deep.py)'
+HIDDEN = (
+    '- I check the first example. <!-- examples.py::test_first -->\n'
+    '- I check `another` example. <!-- sub/deep.py::test_deep -->\n'
+    '- I check the second example. <!-- examples.py::test_second -->\n'
+)
+VISIBLE = '- An observation `check.py::test_observation`\n'
+HIDDEN_SHAPE = "expected '- <result> <!-- file::test_name -->', because this group has a Tests line"
+VISIBLE_REFERENCE = ('this group has a Tests line, so write the test as <!-- file::test_name --> '
+                     'in place of the visible reference')
+NEEDS_TESTS_LINE = ('write the test as `file::test_name`; a hidden reference needs a group heading '
+                    'with a Tests line under it')
+TESTS_LINE_SHAPE = ("expected 'Tests: [<file>](../<tests folder>/<file>)', with one link per cited file, "
+                    "separated by ', '")
+
+
+def report(path, names):
+    cases = ''.join(f'<testcase file="tests/complete_contracts/{file}" name="{name}" classname="">{outcome}'
+                    '</testcase>' for file, name, outcome in names)
+    Path(path).write_text(f'<testsuite>{cases}</testsuite>', encoding='utf-8')
+
+
+class HiddenReferenceTests(ValidatorTestCase):
+    # Line 7 is the hidden group's Tests line, its results are lines 8 to 10, and the
+    # visible group's result is line 12.
+    def setUp(self):
+        super().setUp()
+        self.examples = self.evidence('examples.py', 'def test_first(): pass\n\ndef test_second(): pass\n')
+        self.evidence('sub/deep.py', 'def test_deep(): pass\n')
+
+    def contract(self, tests=f'Tests: {EXAMPLES}, {DEEP}\n', hidden=HIDDEN, visible=VISIBLE):
+        return ('# Local contract\n\n## [complete_contracts] A promise\n' + ISSUE + TESTS +
+                '### Hidden\n' + tests + hidden + '### Visible\n' + visible)
+
+    def errors(self, **parts):
+        self.write(self.contract(**parts))
+        return validate()
+
+    def test_hidden_and_visible_groups_pass_together(self):
+        self.write(self.contract())
+        result = self.cli('validate')
+        self.assertEqual((result.returncode, result.stderr.splitlines()[1:]), (0, []))
+        self.assertIn('contract structure valid', result.stdout)
+        # The links may come in any order, and a claim may use the form in its only group.
+        self.assertEqual(self.errors(tests=f'Tests: {DEEP}, {EXAMPLES}\n'), [])
+        self.write(self.contract().split('### Visible')[0])
+        self.assertEqual(validate(), [])
+
+    def test_check_counts_the_same_cited_tests_in_either_form(self):
+        visible = HIDDEN.replace('<!-- ', '`').replace(' -->', '`')
+        self.assertEqual(self.run_command(['git', 'init', '-q']).returncode, 0)
+        report('pass.xml', [('examples.py', 'test_first', ''), ('examples.py', 'test_second', ''),
+                            ('sub/deep.py', 'test_deep', ''), ('check.py', 'test_observation', '')])
+        report('fail.xml', [('examples.py', 'test_first', ''), ('examples.py', 'test_second', '<failure/>'),
+                            ('sub/deep.py', 'test_deep', ''), ('check.py', 'test_observation', '')])
+        for form, contract, line in (('hidden', self.contract(), 10),
+                                     ('visible', self.contract(tests='', hidden=visible), 9)):
+            with self.subTest(form=form):
+                self.write(contract)
+                result = self.cli('check', 'pass.xml')
+                self.assertEqual((result.returncode, result.stderr), (0, ''))
+                self.assertEqual(result.stdout.strip(),
+                                 '4 distinct cited tests passed; evidence adequacy was not assessed')
+                self.assert_cli_errors(self.cli('check', 'fail.xml'), [
+                    f'contracts/one.md:{line}: tests/complete_contracts/examples.py::test_second: failed'])
+
+    def test_a_line_in_the_other_form_fails_at_its_line(self):
+        first = HIDDEN.splitlines(keepends=True)[0]
+        cases = [
+            ('no reference', first.replace(' <!-- examples.py::test_first -->', ''), f'8: {HIDDEN_SHAPE}'),
+            ('code span', first.replace('<!-- examples.py::test_first -->', '`examples.py::test_first`'),
+             f'8: {VISIBLE_REFERENCE}'),
+            ('View test link', first.replace(
+                '<!-- examples.py::test_first -->',
+                f'[View test]({FOLDER}examples.py#L1 "examples.py::test_first")'), f'8: {VISIBLE_REFERENCE}'),
+            ('code span and hidden reference', first.replace(
+                '<!--', '`examples.py::test_first` <!--'), f'8: {VISIBLE_REFERENCE}'),
+        ]
+        for case, line, error in cases:
+            with self.subTest(case=case):
+                self.assertEqual(self.errors(hidden=HIDDEN.replace(first, line)), [f'contracts/one.md:{error}'])
+        hidden = VISIBLE.replace('`check.py::test_observation`', '<!-- check.py::test_observation -->')
+        with self.subTest(case='hidden reference in a group without a Tests line'):
+            self.assertEqual(self.errors(visible=hidden), [f'contracts/one.md:12: {NEEDS_TESTS_LINE}'])
+        with self.subTest(case='hidden reference in a claim without groups'):
+            self.write(self.text.replace(VISIBLE, hidden))
+            self.assertEqual(validate(), [f'contracts/one.md:6: {NEEDS_TESTS_LINE}'])
+
+    def test_a_hidden_reference_to_a_missing_test_or_file_fails_at_its_line(self):
+        before = self.examples.read_text()
+        self.examples.write_text(before.replace('test_first', 'test_renamed'))
+        self.assertEqual(self.errors(), [
+            "contracts/one.md:8: test 'test_first' is not defined in tests/complete_contracts/examples.py"])
+        self.examples.write_text(before)
+        cases = [
+            ('missing file', 'missing.py::test_first', '8: evidence reference: path does not exist'),
+            ('no file', 'test_first',
+             "8: test 'test_first' must be written <!-- file::test_name -->, "
+             "with the file relative to the claim's tests folder"),
+            ('class', 'examples.py::Examples::test_first',
+             "8: test 'examples.py::Examples::test_first' includes a class; "
+             "write <!-- file::test_name --> without it"),
+        ]
+        for case, reference, error in cases:
+            with self.subTest(case=case):
+                self.assertEqual(self.errors(hidden=HIDDEN.replace('examples.py::test_first', reference)),
+                                 [f'contracts/one.md:{error}'])
+
+    def test_a_wrong_tests_line_fails_at_that_line(self):
+        cases = [
+            ('misses a cited file', f'Tests: {EXAMPLES}',
+             [f'add {DEEP} to this Tests line, because a result in this group cites it']),
+            ('lists a file nothing cites', f'Tests: {EXAMPLES}, {DEEP}, [check.py]({FOLDER}check.py)',
+             [f'remove [check.py]({FOLDER}check.py) from this Tests line, because no result in this group cites it']),
+            ('lists a file twice', f'Tests: {EXAMPLES}, {DEEP}, {EXAMPLES}',
+             [f'link {EXAMPLES} only once']),
+            ('wrong text', f'Tests: {EXAMPLES}, [deep.py]({FOLDER}sub/deep.py)',
+             ["link text 'deep.py' must be the file path within the tests folder, 'sub/deep.py'"]),
+            ('wrong target', f'Tests: {EXAMPLES}, [sub/deep.py](../sub/deep.py)',
+             [f"link to 'sub/deep.py' must target '{FOLDER}sub/deep.py'"]),
+            ('target outside the tests folder', f'Tests: {EXAMPLES}, [sub/deep.py]({FOLDER}../deep.py)',
+             [f"link to 'sub/deep.py' must target '{FOLDER}sub/deep.py'"]),
+            ('plain file names', 'Tests: examples.py, sub/deep.py', [TESTS_LINE_SHAPE]),
+            ('no space after a comma', f'Tests: {EXAMPLES},{DEEP}', [TESTS_LINE_SHAPE]),
+            ('trailing comma', f'Tests: {EXAMPLES}, {DEEP},', [TESTS_LINE_SHAPE]),
+            ('no links', 'Tests:', [TESTS_LINE_SHAPE]),
+        ]
+        for case, tests, expected in cases:
+            with self.subTest(case=case):
+                self.assertCountEqual(self.errors(tests=tests + '\n'),
+                                      [f'contracts/one.md:7: {error}' for error in expected])
