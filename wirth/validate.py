@@ -26,6 +26,7 @@ NUMBERED_ENTRY = re.compile(r"(\[[0-9]+\]\(#[^() \t]+\))\.(?: (.*))?")
 UNNUMBERED_ENTRY = re.compile(r"- \[(.*)\]\((#[^() \t]+)\)")
 NUMBERED_SHAPE = "[number](#claim-anchor). Short label"
 UNNUMBERED_SHAPE = "- [Short label](#claim-anchor)"
+BULLET = re.compile(r"[ \t]*[-*+][ \t]")
 HEADING = re.compile(r"#{1,6}(?:[ \t]+(.*))?")
 CLAIM_HEADING = re.compile(r"## \[([^\]]*)\](?: (.*))?")
 GROUP_HEADING = re.compile(r"###(?:[ \t]+(.*))?")
@@ -219,8 +220,8 @@ def _grouped_contents_errors(contents, claims):
     links = []
     group_at = None
     group_start = 0
-    # The first entry sets the form. Numbered entries start with their linked
-    # number; any other entry, such as a `*` bullet, is read as unnumbered.
+    # The first entry sets the form. An entry starting with a Markdown bullet is
+    # unnumbered; any other entry, even a malformed one, is numbered.
     unnumbered = None
     mixed = False
     for number, line in contents[1:]:
@@ -235,9 +236,9 @@ def _grouped_contents_errors(contents, claims):
             errors.append(f"{number}: put this entry under a task heading")
         line = line.rstrip(" \t")
         if unnumbered is None:
-            unnumbered = not line.startswith("[")
+            unnumbered = BULLET.match(line) is not None
         link = None
-        if line.startswith("[") == unnumbered:
+        if (BULLET.match(line) is not None) != unnumbered:
             if not mixed:
                 form, shape = ("unnumbered", UNNUMBERED_SHAPE) if unnumbered else ("numbered", NUMBERED_SHAPE)
                 errors.append(f"{number}: this contents list is {form}; write each entry as '{shape}'")

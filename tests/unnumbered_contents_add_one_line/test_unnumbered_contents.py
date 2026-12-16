@@ -104,3 +104,9 @@ class UnnumberedContentsTests(ValidatorTestCase):
         for entries, expected in cases:
             with self.subTest(entries=entries):
                 self.assertEqual(self.errors(*entries), ['contracts/one.md:' + error for error in expected])
+
+    def test_a_numbered_list_with_a_malformed_first_entry_stays_numbered(self):
+        self.assertEqual(self.errors('### Tasks', '1. Understand the promise', '[2](#receipt-saved). Save a receipt',
+                                     '[3](#return-review). Review a return'),
+                         ["contracts/one.md:6: expected '[number](#claim-anchor). Short label'",
+                          'contracts/one.md:6: expected contents link [1](#complete_contracts-a-promise)'])
