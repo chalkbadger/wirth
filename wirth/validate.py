@@ -25,6 +25,8 @@ ITEM_SHAPE = "- <result> `file::test_name`"
 # comment, which GitHub does not show, and the Tests line links each cited file.
 HIDDEN_ITEM = re.compile(r"- (.*) <!-- (.*) -->")
 HIDDEN_SHAPE = "- <result> <!-- file::test_name -->"
+# A code span shaped like a test reference: a file with an extension, then ::name.
+VISIBLE_REFERENCE = re.compile(r"[^`\s]*\.[A-Za-z0-9]+(?:::[A-Za-z_][A-Za-z0-9_]*)+")
 GROUP_TESTS_LINK = r"\[([^\]]*)\]\(([^\s()]*)\)"
 GROUP_TESTS_LINE = re.compile(f"Tests: {GROUP_TESTS_LINK}(?:, {GROUP_TESTS_LINK})*")
 GROUP_TESTS_SHAPE = "Tests: [<file>](../<tests folder>/<file>)"
@@ -468,8 +470,10 @@ def _contract_errors(root, text, label, seen, on_citation):
                 visible = ITEM.fullmatch(line) or LINKED_ITEM.fullmatch(line)
                 if hidden is not None:
                     # A visible reference left before the hidden one, as when converting a line.
+                    # Other inline code may end a result.
                     before = ITEM.fullmatch("- " + hidden[1])
-                    if (before is not None and before[2] == hidden[2]) or LINKED_ITEM.fullmatch("- " + hidden[1]):
+                    if (before is not None and (before[2] == hidden[2] or VISIBLE_REFERENCE.fullmatch(before[2]))
+                            or LINKED_ITEM.fullmatch("- " + hidden[1])):
                         visible = True
                 if visible:
                     errors.append(f"{number}: this group has a Tests line, so write the test as {shape} "
