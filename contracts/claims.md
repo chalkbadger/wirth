@@ -22,7 +22,8 @@
 [2](#grouped_contents_reach_claims-i-can-group-claims-by-task-and-put-my-own-label-beside-each-numbered-link). Group short labels by task\
 [3](#unnumbered_contents_add_one_line-i-can-list-each-tasks-claims-without-numbers-so-adding-a-claim-adds-one-contents-line). Leave numbers out of grouped contents\
 [4](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic\
-[5](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test
+[5](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test\
+[6](#hidden_test_references-when-i-link-a-groups-test-files-once-under-its-heading-i-can-hide-each-results-test-reference-and-wirth-still-checks-it). Hide test references under linked files
 
 ## [installs_with_python_39] I can install Wirth with Python 3.9 and validate my project.
 Issue: https://github.com/chalkbadger/wirth/issues/55
@@ -296,3 +297,13 @@ Tests: [tests/linked_evidence_opens_test/](../tests/linked_evidence_opens_test/)
 - When I rename either of two linked tests, Wirth names the missing test at the example that cites it. `test_links.py::test_renaming_either_linked_test_reports_the_missing_name`
 - When my link points to another file or the wrong line, Wirth tells me which test the link should open. `test_links.py::test_link_to_another_function_or_file_names_the_line_to_fix`
 - When a Python file quotes a test header and also defines the test, a View test link must open a real definition. `test_links.py::test_link_to_a_quoted_header_fails_even_with_real_definitions_in_the_file`
+
+## [hidden_test_references] When I link a group's test files once under its heading, I can hide each result's test reference, and Wirth still checks it.
+Issue: https://github.com/chalkbadger/wirth/issues/112
+Tests: [tests/hidden_test_references/](../tests/hidden_test_references/)
+
+- When one group links its test files in a Tests line and hides each reference in `<!-- file::test_name -->`, and another group in the same claim shows its references, I see `contract structure valid`. `test_hidden_references.py::test_hidden_and_visible_groups_pass_together`
+- When I check the same reports against a contract in either form, I see the same count of distinct cited tests and the same failed test at its line. `test_hidden_references.py::test_check_counts_the_same_cited_tests_in_either_form`
+- When a result in a group with a Tests line has no hidden reference or a visible one, or a hidden reference sits outside such a group, I see that line and the form to write. `test_hidden_references.py::test_a_line_in_the_other_form_fails_at_its_line`
+- When a hidden reference names a missing test or file, or a test without its file, I see that line and what is wrong. `test_hidden_references.py::test_a_hidden_reference_to_a_missing_test_or_file_fails_at_its_line`
+- When a group's Tests line misses a cited file, lists a file nothing cites or a file twice, or has a link with the wrong text or target, I see that line and the link to add, remove or correct. `test_hidden_references.py::test_a_wrong_tests_line_fails_at_that_line`

@@ -21,6 +21,13 @@ LINKED_ITEM = re.compile(r'- (.*) \[View test\]\(([^\s()]+) "([^"]*)"\)')
 ISSUE_SHAPE = "Issue: https://github.com/<owner>/<repo>/issues/<positive integer>"
 TESTS_SHAPE = "Tests: [tests/<claim_id>/](../tests/<claim_id>/)"
 ITEM_SHAPE = "- <result> `file::test_name`"
+# In a group with its own Tests line, each result ends with its test in an HTML
+# comment, which GitHub does not show, and the Tests line links each cited file.
+HIDDEN_ITEM = re.compile(r"- (.*) <!-- (.*) -->")
+HIDDEN_SHAPE = "- <result> <!-- file::test_name -->"
+GROUP_TESTS_LINK = r"\[([^\]]*)\]\(([^\s()]*)\)"
+GROUP_TESTS_LINE = re.compile(f"Tests: {GROUP_TESTS_LINK}(?:, {GROUP_TESTS_LINK})*")
+GROUP_TESTS_SHAPE = "Tests: [<file>](../<tests folder>/<file>)"
 CONTENTS_LINE = re.compile(r"- \[.*\]\(#.*\)")
 NUMBERED_ENTRY = re.compile(r"(\[[0-9]+\]\(#[^() \t]+\))\.(?: (.*))?")
 UNNUMBERED_ENTRY = re.compile(r"- \[(.*)\]\((#[^() \t]+)\)")
@@ -116,6 +123,30 @@ def _reference_error(path, content, name, link):
     if found:
         return f"View test link must open the line defining {name!r} in {path}"
     return f"test {name!r} is not defined in {path}"
+
+
+def _group_tests(line, folder):
+    """Return the problems of a group's Tests line and the file paths it lists."""
+    if GROUP_TESTS_LINE.fullmatch(line) is None:
+        return [f"expected '{GROUP_TESTS_SHAPE}', with one link per cited file, separated by ', '"], None
+    problems, listed = [], []
+    prefix = f"../{folder}/"
+    for label, target in re.findall(GROUP_TESTS_LINK, line):
+        path = label
+        if folder is not None and target != prefix + label:
+            # A link into the tests folder lists the file it opens; any other lists its text.
+            rest = target[len(prefix):] if target.startswith(prefix) else ""
+            try:
+                _validate_path(rest)
+            except ValueError:
+                problems.append(f"link to {label!r} must target '{prefix}{label}'")
+            else:
+                problems.append(f"link text {label!r} must be the file path within the tests folder, {rest!r}")
+                path = rest
+        if path in listed:
+            problems.append(f"link [{label}]({target}) only once")
+        listed.append(path)
+    return problems, listed
 
 
 def _navigation_error(text, plain="must use plain text or inline code, with only the entry number linked"):
@@ -322,10 +353,23 @@ def _contract_errors(root, text, label, seen, on_citation):
     folder = None
     # Optional group headings of the current claim, allowed once its Tests line is read.
     groups = {"allowed": False, "names": set(), "at": None, "items": 0, "loose": []}
+    # The current group's own Tests line: where it is, the files it lists and the files cited.
+    group_tests = {"due": False, "at": None, "listed": None, "cited": []}
 
     def finish_group():
         if groups["at"] is not None and not groups["items"]:
             errors.append(f"{groups['at']}: group must have at least one evidence item")
+        listed, cited, at = group_tests["listed"], group_tests["cited"], group_tests["at"]
+        if listed is not None and folder is not None:
+            for path in cited:
+                if path not in listed:
+                    errors.append(f"{at}: add [{path}](../{folder}/{path}) to this Tests line, "
+                                  "because a result in this group cites it")
+            for path in dict.fromkeys(listed):
+                if path not in cited:
+                    errors.append(f"{at}: remove [{path}](../{folder}/{path}) from this Tests line, "
+                                  "because no result in this group cites it")
+        group_tests.update(due=False, at=None, listed=None, cited=[])
 
     def finish_claim():
         for name in due if due_required else []:
@@ -359,6 +403,13 @@ def _contract_errors(root, text, label, seen, on_citation):
                 continue
             if due_required:
                 errors.append(f"{claim_at}: claim must be followed by {TESTS_SHAPE}")
+        if group_tests["due"]:
+            group_tests["due"] = False
+            if line.startswith("Tests:"):
+                problems, group_tests["listed"] = _group_tests(line, folder)
+                group_tests["at"] = number
+                errors.extend(f"{number}: {problem}" for problem in problems)
+                continue
         if line.startswith("## "):
             finish_claim()
             heading = CLAIM_HEADING.fullmatch(line)
@@ -397,6 +448,7 @@ def _contract_errors(root, text, label, seen, on_citation):
                 errors.append(f"{number}: duplicate group name {name!r} in this claim")
             groups["names"].add(key)
             groups.update(at=number, items=0)
+            group_tests["due"] = True
         elif line.startswith("- "):
             needs_evidence = False
             if groups["at"] is None:
@@ -405,10 +457,33 @@ def _contract_errors(root, text, label, seen, on_citation):
             if claim_at is None:
                 errors.append(f"{number}: evidence must follow a claim heading")
             link = None
-            if item := ITEM.fullmatch(line):
+            hidden = HIDDEN_ITEM.fullmatch(line)
+            if group_tests["at"] is not None:
+                shape = "<!-- file::test_name -->"
+                visible = ITEM.fullmatch(line) or LINKED_ITEM.fullmatch(line)
+                if hidden is not None:
+                    # A visible reference left before the hidden one, as when converting a line.
+                    before = ITEM.fullmatch("- " + hidden[1])
+                    if (before is not None and before[2] == hidden[2]) or LINKED_ITEM.fullmatch("- " + hidden[1]):
+                        visible = True
+                if visible:
+                    errors.append(f"{number}: this group has a Tests line, so write the test as {shape} "
+                                  "in place of the visible reference")
+                    continue
+                if hidden is None:
+                    errors.append(f"{number}: expected '{HIDDEN_SHAPE}', because this group has a Tests line")
+                    continue
+                result, test = hidden.groups()
+            elif hidden is not None:
+                errors.append(f"{number}: write the test as `file::test_name`; a hidden reference needs "
+                              "a group heading with a Tests line under it")
+                continue
+            elif item := ITEM.fullmatch(line):
                 result, test = item.groups()
+                shape = "`file::test_name`"
             elif item := LINKED_ITEM.fullmatch(line):
                 result, link, test = item.groups()
+                shape = "`file::test_name`"
             else:
                 errors.append(f"{number}: expected '{ITEM_SHAPE}', ending with the test in a code span")
                 continue
@@ -416,10 +491,10 @@ def _contract_errors(root, text, label, seen, on_citation):
                 errors.append(f"{number}: evidence result {problem}")
             path, separator, name = test.rpartition("::")
             if "::" in path:
-                errors.append(f"{number}: test {test!r} includes a class; write `file::test_name` without it")
+                errors.append(f"{number}: test {test!r} includes a class; write {shape} without it")
                 continue
             if not separator:
-                errors.append(f"{number}: test {test!r} must be written `file::test_name`, with the file relative to the claim's tests folder")
+                errors.append(f"{number}: test {test!r} must be written {shape}, with the file relative to the claim's tests folder")
                 continue
             if TEST_NAME.fullmatch(name) is None:
                 errors.append(f"{number}: test name {name!r} must match `[A-Za-z_][A-Za-z0-9_]*`")
@@ -431,6 +506,8 @@ def _contract_errors(root, text, label, seen, on_citation):
             except (OSError, ValueError) as exc:
                 errors.append(f"{number}: evidence reference: {_path_error(exc)}")
                 continue
+            if group_tests["at"] is not None and path not in group_tests["cited"]:
+                group_tests["cited"].append(path)
             try:
                 content = found.read_bytes()
             except OSError as exc:
