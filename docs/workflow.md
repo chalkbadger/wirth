@@ -12,7 +12,7 @@ Ask the owner before deferring an input if doing so would hide output users rely
 State observable success at the user's level. When a change suppresses output,
 state in Success what the user still sees and under which input or invocation.
 Each item an [adequate test](#adequate-tests) can show becomes a new claim or
-evidence under a named existing claim, by the [claim rule](product.md#contracts);
+evidence under a [named existing claim](#claims-and-evidence), by the [claim rule](product.md#contracts);
 each other item names the observation its PR will publish, under the
 [contract rule](product.md#contracts). Test details belong in the contract. Update
 the issue using the specification's [issue requirements](product.md#shared-decisions).

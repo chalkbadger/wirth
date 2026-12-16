@@ -89,7 +89,6 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 - I give a test name that does not match `[A-Za-z_][A-Za-z0-9_]*`, and it fails, showing that rule. `test_evidence_items.py::test_test_name_must_be_an_identifier`
 - I paste a test with its class, as pytest prints it, and it tells me to drop the class. `test_evidence_items.py::test_test_name_without_its_class`
 - I cite one test for two results under a claim, and it passes, because one test can check several results. `test_evidence_items.py::test_one_test_may_prove_several_results`
-- When I link the issue that added a result before its test, as `([#123](https://github.com/<owner>/<repo>/issues/123))`, it passes and looks up the test after the link. ([#111](https://github.com/chalkbadger/wirth/issues/111)) `test_evidence_items.py::test_issue_link_before_the_test_reference`
 
 ### Paths to cited test files
 
@@ -122,7 +121,8 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 ### Wording of titles, claims and results
 
 - I write titles, claims and results using ASCII letters, digits, spaces, `. , ; : ' " ( ) ? ! -` and nonempty printable ASCII code spans, and they pass. `test_plain_text.py::test_ascii_words_punctuation_and_code_spans_pass`
-- I use any other character outside a code span, an unpaired backtick, no letter or digit at all, or `www.` outside a code span, and it fails at that line. `test_plain_text.py::test_title_claim_and_result_follow_the_ascii_rule`
+- I use any other character outside a code span, an unpaired backtick, no letter or digit at all, or `www.` outside a code span, and it fails at that line. The one exception is an issue link in a result, below. `test_plain_text.py::test_title_claim_and_result_follow_the_ascii_rule`
+- I put an issue link such as `([#123](https://github.com/<owner>/<repo>/issues/123))` before a result's test, and I see `contract structure valid`; when that test is missing, I see that it is not defined, and any other character outside the link still fails. ([#111](https://github.com/chalkbadger/wirth/issues/111)) `test_plain_text.py::test_issue_link_before_the_test_reference`
 - I write a claim heading with only its ID, and it reports that the claim is blank. `test_plain_text.py::test_bare_claim_heading_reports_blank_text_cleanly`
 
 ## [rejects_anything_unexpected] When I put something validation does not recognize in a contract or in `contracts/`, it fails instead of ignoring it.

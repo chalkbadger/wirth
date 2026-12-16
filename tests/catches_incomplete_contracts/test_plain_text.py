@@ -32,3 +32,21 @@ class PlainTextTests(ValidatorTestCase):
     def test_bare_claim_heading_reports_blank_text_cleanly(self):
         self.write(self.text.replace('## [complete_contracts] A promise', '## [complete_contracts]'))
         self.assertCountEqual(validate(), ['contracts/one.md:3: claim must be nonblank'])
+
+    def test_issue_link_before_the_test_reference(self):
+        link = '([#123](https://github.com/example/store/issues/123))'
+        self.evidence('examples.py', 'def test_first(): pass\n')
+        for item in [f'- I add a case {link}. `check.py::test_observation`\n',
+                     f'- I add a case {link}. [View test](../tests/complete_contracts/examples.py#L1 '
+                     '"examples.py::test_first")\n']:
+            with self.subTest(item=item):
+                self.write(self.text + item)
+                result = self.cli('validate')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('contract structure valid', result.stdout)
+                self.write(self.text + item.replace('test_observation', 'test_missing')
+                           .replace('examples.py::test_first', 'examples.py::test_missing'))
+                self.assertEqual(len(validate()), 1)
+                self.assertIn("test 'test_missing' is not defined", validate()[0])
+                self.write(self.text + item.replace('a case', 'a/case'))
+                self.assertCountEqual(validate(), [f'contracts/one.md:7: evidence result {TEXT_MESSAGE}'])

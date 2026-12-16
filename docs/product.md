@@ -108,6 +108,7 @@ is a new claim beside "When my contract is incomplete, validation fails."
 The claim's `Issue:` line names its origin. An evidence item added by a later issue
 may link that issue in its sentence, before the test reference, as
 `([#123](https://github.com/<owner>/<repo>/issues/123))`.
+
 Use `### <group name>` headings to sort one behavior's evidence by topic. Consider
 grouping evidence when a claim has more than 20 items. Make a group that could be
 accepted or rejected on its own a separate claim.
