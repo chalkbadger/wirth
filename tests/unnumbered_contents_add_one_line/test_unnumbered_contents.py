@@ -43,15 +43,15 @@ class UnnumberedContentsTests(ValidatorTestCase):
 
     def test_a_wrong_entry_fails_at_the_line_to_fix_with_the_link_to_use(self):
         cases = [
-            ('missing middle', [FIRST, THIRD], ['6: expected contents link - [...](#receipt-saved)']),
-            ('duplicate', [FIRST, FIRST, SECOND, THIRD], ['6: expected contents link - [...](#receipt-saved)']),
-            ('out of order', [FIRST, THIRD, SECOND], ['6: expected contents link - [...](#receipt-saved)']),
+            ('missing middle', [FIRST, THIRD], ['7: expected contents link - [...](#receipt-saved)']),
+            ('duplicate', [FIRST, FIRST, SECOND, THIRD], ['7: expected contents link - [...](#receipt-saved)']),
+            ('out of order', [FIRST, THIRD, SECOND], ['7: expected contents link - [...](#receipt-saved)']),
             ('stale link', [FIRST, SECOND.replace('saved', 'gone'), THIRD],
-             ['6: expected contents link - [...](#receipt-saved)']),
+             ['7: expected contents link - [...](#receipt-saved)']),
             ('extra', [FIRST, SECOND, THIRD, '- [Extra](#fourth)'],
-             ['8: extra contents entry; remove it or add its claim']),
+             ['9: extra contents entry; remove it or add its claim']),
             ('missing last', [FIRST, SECOND],
-             ['7: add the missing contents entry - [...](#return-review) here, with its label']),
+             ['8: add the missing contents entry - [...](#return-review) here, with its label']),
         ]
         for name, entries, expected in cases:
             with self.subTest(name=name):
@@ -59,10 +59,10 @@ class UnnumberedContentsTests(ValidatorTestCase):
                                  [f'contracts/one.md:{line}' for line in expected])
         self.claims = self.claims.replace('## [receipt] Saved', '## [receipt] Sent')
         self.assertEqual(self.errors('### Tasks', FIRST, SECOND, THIRD),
-                         ['contracts/one.md:6: expected contents link - [...](#receipt-sent)'])
+                         ['contracts/one.md:7: expected contents link - [...](#receipt-sent)'])
         result = self.cli('validate')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('contracts/one.md:6: expected contents link - [...](#receipt-sent)', result.stderr)
+        self.assertIn('contracts/one.md:7: expected contents link - [...](#receipt-sent)', result.stderr)
         self.assertNotIn('contract structure valid', result.stdout)
 
     def test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group(self):
@@ -86,14 +86,13 @@ class UnnumberedContentsTests(ValidatorTestCase):
 
     def test_a_list_in_both_forms_fails_at_the_first_entry_in_the_other_form(self):
         cases = [
-            (['### Tasks', FIRST, NUMBERED.replace('[1](#complete_contracts-a-promise)', '[2](#receipt-saved)'),
-              '[3](#return-review). Review a return'],
-             "6: this contents list is unnumbered; write each entry as '- [Short label](#claim-anchor)'"),
+            (['### Tasks', FIRST, '[2](#receipt-saved). Save a receipt', '[3](#return-review). Review a return'],
+             ["7: this contents list is unnumbered; write each entry as '- [Short label](#claim-anchor)'",
+              '7: expected contents link - [...](#receipt-saved)']),
             (['### Tasks', NUMBERED + '\\', SECOND, THIRD],
-             "6: this contents list is numbered; write each entry as '[number](#claim-anchor). Short label'"),
+             ["7: this contents list is numbered; write each entry as '[number](#claim-anchor). Short label'",
+              '7: expected contents link [2](#receipt-saved)']),
         ]
         for entries, expected in cases:
             with self.subTest(first=entries[1]):
-                errors = self.errors(*entries)
-                self.assertIn('contracts/one.md:' + expected, errors)
-                self.assertFalse(any(error.startswith('contracts/one.md:7:') for error in errors), errors)
+                self.assertEqual(self.errors(*entries), ['contracts/one.md:' + error for error in expected])

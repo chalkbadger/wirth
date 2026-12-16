@@ -23,6 +23,9 @@ TESTS_SHAPE = "Tests: [tests/<claim_id>/](../tests/<claim_id>/)"
 ITEM_SHAPE = "- <result> `file::test_name`"
 CONTENTS_LINE = re.compile(r"- \[.*\]\(#.*\)")
 NUMBERED_ENTRY = re.compile(r"(\[[0-9]+\]\(#[^() \t]+\))\.(?: (.*))?")
+UNNUMBERED_ENTRY = re.compile(r"- \[(.*)\]\((#[^() \t]+)\)")
+NUMBERED_SHAPE = "[number](#claim-anchor). Short label"
+UNNUMBERED_SHAPE = "- [Short label](#claim-anchor)"
 HEADING = re.compile(r"#{1,6}(?:[ \t]+(.*))?")
 CLAIM_HEADING = re.compile(r"## \[([^\]]*)\](?: (.*))?")
 GROUP_HEADING = re.compile(r"###(?:[ \t]+(.*))?")
@@ -114,7 +117,7 @@ def _reference_error(path, content, name, link):
     return f"test {name!r} is not defined in {path}"
 
 
-def _navigation_error(text):
+def _navigation_error(text, plain="must use plain text or inline code, with only the entry number linked"):
     # Inline code can quote Markdown literally. In prose, exclude markup that
     # can create another link, hide a label, or change a task heading's anchor.
     parts = text.split("`")
@@ -122,7 +125,7 @@ def _navigation_error(text):
         return "must use paired backticks around printable inline code"
     if any(re.search(r"[\[\]<>*~\\@]|(?<!\w)_|_(?!\w)|#\d|://|www\.|&(?:#\w+|[a-z0-9]+);", part, re.I)
            or (part and not part.isprintable()) for part in parts[::2]):
-        return "must use plain text or inline code, with only the entry number linked"
+        return plain
     if not any(part.strip() for part in parts):
         return "must be nonblank"
     return None
@@ -216,6 +219,9 @@ def _grouped_contents_errors(contents, claims):
     links = []
     group_at = None
     group_start = 0
+    # The first entry sets the form: unnumbered list items or numbered links.
+    unnumbered = None
+    mixed = False
     for number, line in contents[1:]:
         if group := GROUP_HEADING.fullmatch(line):
             if group_at is not None and len(links) == group_start:
@@ -226,17 +232,37 @@ def _grouped_contents_errors(contents, claims):
             continue
         if group_at is None:
             errors.append(f"{number}: put this entry under a task heading")
-        entry = NUMBERED_ENTRY.fullmatch(line.rstrip(" \t").removesuffix("\\"))
-        if entry is None:
-            errors.append(f"{number}: expected '[number](#claim-anchor). Short label'")
-        elif problem := _navigation_error(entry[2] or ""):
-            errors.append(f"{number}: label {problem}")
-        links.append((number, len(links) - group_start + 1, entry[1] if entry else None))
+        line = line.rstrip(" \t")
+        if unnumbered is None:
+            unnumbered = line.startswith("- ")
+        link = None
+        if line.startswith("- ") != unnumbered:
+            if not mixed:
+                form, shape = ("unnumbered", UNNUMBERED_SHAPE) if unnumbered else ("numbered", NUMBERED_SHAPE)
+                errors.append(f"{number}: this contents list is {form}; write each entry as '{shape}'")
+            mixed = True
+        elif unnumbered:
+            if (entry := UNNUMBERED_ENTRY.fullmatch(line)) is None:
+                errors.append(f"{number}: expected '{UNNUMBERED_SHAPE}'")
+            else:
+                link = f"- [...]({entry[2]})"
+                if problem := _navigation_error(entry[1], "must use plain text or inline code"):
+                    errors.append(f"{number}: label {problem}")
+        elif (entry := NUMBERED_ENTRY.fullmatch(line.removesuffix("\\"))) is None:
+            errors.append(f"{number}: expected '{NUMBERED_SHAPE}'")
+        else:
+            link = entry[1]
+            if problem := _navigation_error(entry[2] or ""):
+                errors.append(f"{number}: label {problem}")
+        links.append((number, len(links) - group_start + 1, link))
 
     if group_at is None:
         errors.append(f"{contents[0][0]}: contents must have at least one task group")
     elif len(links) == group_start:
         errors.append(f"{group_at}: group must have at least one entry")
+
+    def expected_link(within_group, anchor):
+        return f"- [...](#{anchor})" if unnumbered else f"[{within_group}](#{anchor})"
 
     # A skipped middle entry shifts the rest of the list. Show the first
     # correction, so the author isn't told to append a claim already present.
@@ -244,15 +270,15 @@ def _grouped_contents_errors(contents, claims):
         if i == len(claims):
             errors.append(f"{number}: extra contents entry; remove it or add its claim")
             break
-        expected = f"[{within_group}](#{claims[i][1]})"
+        expected = expected_link(within_group, claims[i][1])
         if link != expected:
             errors.append(f"{number}: expected contents link {expected}")
             break
     else:
         if len(links) < len(claims):
-            expected = f"[{len(links) - group_start + 1}](#{claims[len(links)][1]})"
-            errors.append(f"{contents[-1][0] + 1}: add the missing contents entry {expected} here, "
-                          "followed by its label")
+            expected = expected_link(len(links) - group_start + 1, claims[len(links)][1])
+            label = "with its label" if unnumbered else "followed by its label"
+            errors.append(f"{contents[-1][0] + 1}: add the missing contents entry {expected} here, {label}")
     return errors
 
 

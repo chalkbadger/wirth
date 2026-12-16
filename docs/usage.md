@@ -101,6 +101,23 @@ When upgrading a contract that used one sequence across groups, change only the
 numbers at the start of the entries. Keep their labels, destinations and order.
 See [Wirth’s grouped contents](../contracts/claims.md#contents) for a complete example.
 
+To add a claim without editing other entries, use the unnumbered form: under each
+task heading, write one list item per claim, in claim order, with the short label as
+the link text. Adding a claim then adds one line. Use one form throughout a contents list.
+
+```markdown
+## Contents
+
+### Start here
+
+- [Understand the promise](#complete_contracts-a-promise)
+- [Save a receipt](#receipt-saved)
+
+### Next steps
+
+- [Review a return](#return-review)
+```
+
 The [claim rule](product.md#contracts) says how to write claims and evidence and
 how to lay out contracts and test folders. [What validation checks and what a pass
 means](../contracts/claims.md) are stated as claims in Wirth's own contract.
