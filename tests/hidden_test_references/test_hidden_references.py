@@ -18,6 +18,7 @@ VISIBLE_REFERENCE = ('this group has a Tests line, so write the test as <!-- fil
                      'in place of the visible reference')
 NEEDS_TESTS_LINE = ('write the test as `file::test_name`; a hidden reference needs a group heading '
                     'with a Tests line under it')
+MISPLACED_TESTS_LINE = 'put this Tests line directly under its group heading'
 TESTS_LINE_SHAPE = ("expected 'Tests: [<file>](../<tests folder>/<file>)', with one link per cited file, "
                     "separated by ', '")
 
@@ -87,6 +88,13 @@ class HiddenReferenceTests(ValidatorTestCase):
         for case, line, error in cases:
             with self.subTest(case=case):
                 self.assertEqual(self.errors(hidden=HIDDEN.replace(first, line)), [f'contracts/one.md:{error}'])
+        with self.subTest(case='Tests line below the group\'s first result'):
+            visible_first = first.replace('<!-- examples.py::test_first -->', '`examples.py::test_first`')
+            self.assertEqual(self.errors(tests='', hidden=HIDDEN.replace(
+                first, visible_first + f'Tests: {EXAMPLES}, {DEEP}\n')), [
+                f'contracts/one.md:8: {MISPLACED_TESTS_LINE}',
+                f'contracts/one.md:9: {NEEDS_TESTS_LINE}',
+                f'contracts/one.md:10: {NEEDS_TESTS_LINE}'])
         hidden = VISIBLE.replace('`check.py::test_observation`', '<!-- check.py::test_observation -->')
         with self.subTest(case='hidden reference in a group without a Tests line'):
             self.assertEqual(self.errors(visible=hidden), [f'contracts/one.md:12: {NEEDS_TESTS_LINE}'])
@@ -113,6 +121,12 @@ class HiddenReferenceTests(ValidatorTestCase):
             with self.subTest(case=case):
                 self.assertEqual(self.errors(hidden=HIDDEN.replace('examples.py::test_first', reference)),
                                  [f'contracts/one.md:{error}'])
+        # A misspelled file in both the Tests line and the result is reported once, at the result.
+        with self.subTest(case='missing file listed in the Tests line'):
+            self.assertEqual(self.errors(
+                tests=f'Tests: {EXAMPLES}, {DEEP}, [missing.py]({FOLDER}missing.py)\n',
+                hidden=HIDDEN.replace('examples.py::test_first', 'missing.py::test_first')),
+                ['contracts/one.md:8: evidence reference: path does not exist'])
 
     def test_a_wrong_tests_line_fails_at_that_line(self):
         cases = [
