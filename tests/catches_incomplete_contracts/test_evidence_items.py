@@ -71,3 +71,17 @@ class EvidenceItemTests(ValidatorTestCase):
         self.write(self.text + '- Another result `missing.py::test_missing`\n')
         self.assertCountEqual(validate(), ['contracts/one.md:7: evidence reference: path does not exist'])
 
+
+    def test_issue_link_before_the_test_reference(self):
+        link = '([#123](https://github.com/example/store/issues/123))'
+        self.evidence('examples.py', 'def test_first(): pass\n')
+        for item in [f'- I add a case {link}. `check.py::test_observation`\n',
+                     f'- I add a case {link}. [View test](../tests/complete_contracts/examples.py#L1 '
+                     '"examples.py::test_first")\n']:
+            with self.subTest(item=item):
+                self.write(self.text + item)
+                self.assertEqual(validate(), [])
+                self.write(self.text + item.replace('test_observation', 'test_missing')
+                           .replace('examples.py::test_first', 'examples.py::test_missing'))
+                self.assertEqual(len(validate()), 1)
+                self.assertIn("test 'test_missing' is not defined", validate()[0])

@@ -89,6 +89,7 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 - I give a test name that does not match `[A-Za-z_][A-Za-z0-9_]*`, and it fails, showing that rule. `test_evidence_items.py::test_test_name_must_be_an_identifier`
 - I paste a test with its class, as pytest prints it, and it tells me to drop the class. `test_evidence_items.py::test_test_name_without_its_class`
 - I cite one test for two results under a claim, and it passes, because one test can check several results. `test_evidence_items.py::test_one_test_may_prove_several_results`
+- When I link the issue that added a result before its test, as `([#123](https://github.com/<owner>/<repo>/issues/123))`, it passes and looks up the test after the link. ([#111](https://github.com/chalkbadger/wirth/issues/111)) `test_evidence_items.py::test_issue_link_before_the_test_reference`
 
 ### Paths to cited test files
 

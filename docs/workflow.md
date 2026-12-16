@@ -11,7 +11,8 @@ Ask the owner before deferring an input if doing so would hide output users rely
 
 State observable success at the user's level. When a change suppresses output,
 state in Success what the user still sees and under which input or invocation.
-Each item an [adequate test](#adequate-tests) can show becomes a contract claim;
+Each item an [adequate test](#adequate-tests) can show becomes a new claim or
+evidence under a named existing claim, by the [claim rule](product.md#contracts);
 each other item names the observation its PR will publish, under the
 [contract rule](product.md#contracts). Test details belong in the contract. Update
 the issue using the specification's [issue requirements](product.md#shared-decisions).
@@ -33,7 +34,12 @@ separate outcome emerges while building, apply the
 [outcome rule](product.md#shared-decisions): set that outcome aside and continue
 work already covered by the original issue.
 
-Apply the [claim rule](product.md#contracts) to the proposed change. Check its
+Read the contract's contents list first, then only the claims the change touches,
+not the whole contract.
+
+Apply the [claim rule](product.md#contracts) to the proposed change. Before writing
+a new claim, name the closest existing claim in the PR and say why the change isn't
+evidence for it. Check the change's
 promises against the [adequate-test rules](#adequate-tests) as you write them.
 One result means **per evidence item**, not per test case. Do not restate the claim
 or list cases: the named test carries the individual cases, and its name accurately
@@ -161,7 +167,8 @@ project's user-visible outputs. Map each distinct difference to an agreed Succes
 item or report it as a finding. Group matching results when reporting them.
 
 Use the [claim rule](product.md#contracts) to compare claims with the proposed
-change and user-facing documentation. Flag promises in that documentation without
+change and user-facing documentation. For each new claim, check the builder's
+[closest-claim reason](#claims-and-evidence). Flag promises in that documentation without
 supporting evidence. Use the [worked example](product.md#review-an-evidence-sentence)
 to review the wording of evidence items.
 Judge claim and result text as rendered on GitHub, including hidden content and

@@ -12,10 +12,12 @@ Keep this invocation to refinement in the current conversation.
    do not choose an issue or another repository.
 2. Read the current [README](https://github.com/chalkbadger/wirth/blob/main/README.md),
    [specification](https://github.com/chalkbadger/wirth/blob/main/docs/product.md),
-   [workflow](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md), and every
-   [contract](https://github.com/chalkbadger/wirth/tree/main/contracts) on `main` through
+   [workflow](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md), and
+   [contracts](https://github.com/chalkbadger/wirth/tree/main/contracts) on `main` through
    GitHub, and the named repository's README and contracts on its default
-   branch. Use these live sources, not bundled copies or conversation memory.
+   branch. Read contracts by the
+   [reading rule](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#claims-and-evidence).
+   Use these live sources, not bundled copies or conversation memory.
 3. Read the issue's current description, all comments, and any linked
    implementation PR and its discussion. Recover the current proposal and prior
    decisions from those records; follow relevant repository references as needed.

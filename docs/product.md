@@ -89,9 +89,25 @@ the code. It names no file, function or mechanism unless the issue makes that de
 part of the interface. All detail that qualifies the claim (rules, edge
 cases, error handling, examples) belongs in its evidence obligations; each
 obligation states, in one sentence, one concrete result its named test must show,
-something that could fail. Use the fewest claims that still cover the issue's
-required behavior. Guarantees that together define one behavior belong in one
-claim. Split claims only where they could be accepted or rejected independently.
+something that could fail. Use the fewest claims across the whole contract, not
+per issue, and keep them at the overview level: the contents list reads as what
+the product does, and detail goes in evidence. Guarantees that together define one
+behavior belong in one claim. Split claims only where they could be accepted or
+rejected independently.
+
+A change is evidence for an existing claim when it adds another setting, file,
+agent, platform or situation where that claim's promise holds; handles an edge
+case, error or fix for something the claim promises; or would make a claim name a
+specific config key where an existing claim states the general outcome. For example,
+a new plugin hook is evidence under "I see what a plugin my settings turn on adds."
+A change is a new claim when a user scanning the contents list would look for it as
+a separate thing the software does, and no existing claim's sentence, read plainly,
+already promises it. For example, "I see which Python tests my change newly skips"
+is a new claim beside "When my contract is incomplete, validation fails."
+
+The claim's `Issue:` line names its origin. An evidence item added by a later issue
+may link that issue in its sentence, before the test reference, as
+`([#123](https://github.com/<owner>/<repo>/issues/123))`.
 Use `### <group name>` headings to sort one behavior's evidence by topic. Consider
 grouping evidence when a claim has more than 20 items. Make a group that could be
 accepted or rejected on its own a separate claim.
