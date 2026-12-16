@@ -353,15 +353,17 @@ def _contract_errors(root, text, label, seen, on_citation):
     folder = None
     # Optional group headings of the current claim, allowed once its Tests line is read.
     groups = {"allowed": False, "names": set(), "at": None, "items": 0, "loose": []}
-    # The current group's own Tests line: where it is, the files it lists and the files cited.
-    group_tests = {"due": False, "at": None, "listed": None, "cited": []}
+    # The current group's own Tests line: where it is and the files it lists, with the files
+    # its results name ("cited") and those of them that exist ("found").
+    group_tests = {"due": False, "at": None, "listed": None, "cited": [], "found": []}
 
     def finish_group():
         if groups["at"] is not None and not groups["items"]:
             errors.append(f"{groups['at']}: group must have at least one evidence item")
         listed, cited, at = group_tests["listed"], group_tests["cited"], group_tests["at"]
         if listed is not None and folder is not None:
-            for path in cited:
+            # A missing file is reported at the result that names it, not here.
+            for path in group_tests["found"]:
                 if path not in listed:
                     errors.append(f"{at}: add [{path}](../{folder}/{path}) to this Tests line, "
                                   "because a result in this group cites it")
@@ -369,7 +371,7 @@ def _contract_errors(root, text, label, seen, on_citation):
                 if path not in cited:
                     errors.append(f"{at}: remove [{path}](../{folder}/{path}) from this Tests line, "
                                   "because no result in this group cites it")
-        group_tests.update(due=False, at=None, listed=None, cited=[])
+        group_tests.update(due=False, at=None, listed=None, cited=[], found=[])
 
     def finish_claim():
         for name in due if due_required else []:
@@ -410,6 +412,9 @@ def _contract_errors(root, text, label, seen, on_citation):
                 group_tests["at"] = number
                 errors.extend(f"{number}: {problem}" for problem in problems)
                 continue
+        if groups["at"] is not None and line.startswith("Tests:"):
+            errors.append(f"{number}: put this Tests line directly under its group heading")
+            continue
         if line.startswith("## "):
             finish_claim()
             heading = CLAIM_HEADING.fullmatch(line)
@@ -500,14 +505,16 @@ def _contract_errors(root, text, label, seen, on_citation):
                 errors.append(f"{number}: test name {name!r} must match `[A-Za-z_][A-Za-z0-9_]*`")
             try:
                 _validate_path(path)
+                if group_tests["at"] is not None and path not in group_tests["cited"]:
+                    group_tests["cited"].append(path)
                 if folder is None:
                     continue
                 found = _resolve_local(root, f"{folder}/{path}")
             except (OSError, ValueError) as exc:
                 errors.append(f"{number}: evidence reference: {_path_error(exc)}")
                 continue
-            if group_tests["at"] is not None and path not in group_tests["cited"]:
-                group_tests["cited"].append(path)
+            if group_tests["at"] is not None and path not in group_tests["found"]:
+                group_tests["found"].append(path)
             try:
                 content = found.read_bytes()
             except OSError as exc:
