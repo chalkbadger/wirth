@@ -79,6 +79,8 @@ class UnnumberedContentsTests(ValidatorTestCase):
                                       THIRD], '6: label must use plain text or inline code'),
             ('trailing backslash', ['### Tasks', FIRST + '\\', SECOND, THIRD], '6: ' + shape),
             ('text after the link', ['### Tasks', FIRST + ' more', SECOND, THIRD], '6: ' + shape),
+            ('another bullet', ['### Tasks', '* ' + FIRST[2:], SECOND, THIRD], '6: ' + shape),
+            ('indented item', ['### Tasks', '  ' + FIRST, SECOND, THIRD], '6: ' + shape),
         ]
         for name, entries, expected in cases:
             with self.subTest(name=name):
@@ -92,7 +94,13 @@ class UnnumberedContentsTests(ValidatorTestCase):
             (['### Tasks', NUMBERED + '\\', SECOND, THIRD],
              ["7: this contents list is numbered; write each entry as '[number](#claim-anchor). Short label'",
               '7: expected contents link [2](#receipt-saved)']),
+            (['### Start', FIRST, '### More', '[1](#receipt-saved). Save a receipt', THIRD],
+             ["8: this contents list is unnumbered; write each entry as '- [Short label](#claim-anchor)'",
+              '8: expected contents link - [...](#receipt-saved)']),
+            (['### Start', NUMBERED, '### More', SECOND, THIRD],
+             ["8: this contents list is numbered; write each entry as '[number](#claim-anchor). Short label'",
+              '8: expected contents link [1](#receipt-saved)']),
         ]
         for entries, expected in cases:
-            with self.subTest(first=entries[1]):
+            with self.subTest(entries=entries):
                 self.assertEqual(self.errors(*entries), ['contracts/one.md:' + error for error in expected])

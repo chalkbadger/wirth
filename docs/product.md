@@ -102,8 +102,9 @@ split it into one file per capability only when it gets long. A
 overview of the claims. A grouped contents list puts each task's claims under a
 `###` heading, in a numbered or an unnumbered form. In the numbered form,
 numbering starts at 1 under each task heading and only the number is linked. In
-the unnumbered form, each claim is a list item and its short label is the link. Each claim's ID is a
-short gist of the claim in underscores, such as `failures_say_what_to_fix`, unique
+the unnumbered form, each claim is a list item and its short label is the link.
+Each claim's ID is a short gist of the claim in underscores, such as
+`failures_say_what_to_fix`, unique
 across all contract files, and is also the name of the claim's test folder. Each test lives in the folder of the claim
 it proves; a test that would serve two claims moves or splits.
 

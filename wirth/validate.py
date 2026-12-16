@@ -219,7 +219,8 @@ def _grouped_contents_errors(contents, claims):
     links = []
     group_at = None
     group_start = 0
-    # The first entry sets the form: unnumbered list items or numbered links.
+    # The first entry sets the form. Numbered entries start with their linked
+    # number; any other entry, such as a `*` bullet, is read as unnumbered.
     unnumbered = None
     mixed = False
     for number, line in contents[1:]:
@@ -234,9 +235,9 @@ def _grouped_contents_errors(contents, claims):
             errors.append(f"{number}: put this entry under a task heading")
         line = line.rstrip(" \t")
         if unnumbered is None:
-            unnumbered = line.startswith("- ")
+            unnumbered = not line.startswith("[")
         link = None
-        if line.startswith("- ") != unnumbered:
+        if line.startswith("[") == unnumbered:
             if not mixed:
                 form, shape = ("unnumbered", UNNUMBERED_SHAPE) if unnumbered else ("numbered", NUMBERED_SHAPE)
                 errors.append(f"{number}: this contents list is {form}; write each entry as '{shape}'")

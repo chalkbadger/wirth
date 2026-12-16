@@ -275,8 +275,8 @@ Tests: [tests/unnumbered_contents_add_one_line/](../tests/unnumbered_contents_ad
 - When I list each task's claims as `- [Short label](#claim-anchor)` lines under its heading, I see `contract structure valid`. `test_unnumbered_contents.py::test_a_plain_list_under_each_task_heading_passes`
 - When I add a claim at the start, middle or end of a group, I add only its own contents line and still see no errors. `test_unnumbered_contents.py::test_adding_a_claim_adds_only_its_own_line`
 - When an entry is missing, extra, out of order or links a renamed claim, I see the line to fix and the `- [...](#anchor)` link to use there. `test_unnumbered_contents.py::test_a_wrong_entry_fails_at_the_line_to_fix_with_the_link_to_use`
-- When I leave a label empty, put a second link or a closing backslash in an entry, add text after the link, leave a group empty or put an entry above the first task heading, I see which line to fix. `test_unnumbered_contents.py::test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group`
-- When I mix numbered and unnumbered entries, I see the first entry in the other form and the form to use. `test_unnumbered_contents.py::test_a_list_in_both_forms_fails_at_the_first_entry_in_the_other_form`
+- When I leave a label empty, put a second link or a closing backslash in an entry, add text after the link, start an entry with another bullet or an indent, leave a group empty or put an entry above the first task heading, I see which line to fix. `test_unnumbered_contents.py::test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group`
+- When I mix numbered and unnumbered entries, in one group or across groups, I see the first entry in the other form and the form to use. `test_unnumbered_contents.py::test_a_list_in_both_forms_fails_at_the_first_entry_in_the_other_form`
 
 ## [evidence_groups_are_checked] When I sort a claim's evidence under group headings, `wirth validate` fails unless every result is in a group and every group has a unique name and evidence.
 Issue: https://github.com/chalkbadger/wirth/issues/39
