@@ -20,8 +20,9 @@
 
 [1](#contents_list_matches_claims-when-my-full-sentence-contents-list-is-out-of-date-i-see-how-to-fix-it). Link the full claim sentences\
 [2](#grouped_contents_reach_claims-i-can-group-claims-by-task-and-put-my-own-label-beside-each-numbered-link). Group short labels by task\
-[3](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic\
-[4](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test
+[3](#unnumbered_contents_add_one_line-i-can-list-each-tasks-claims-without-numbers-so-adding-a-claim-adds-one-contents-line). Leave numbers out of grouped contents\
+[4](#evidence_groups_are_checked-when-i-sort-a-claims-evidence-under-group-headings-wirth-validate-fails-unless-every-result-is-in-a-group-and-every-group-has-a-unique-name-and-evidence). Group evidence by topic\
+[5](#linked_evidence_opens_test-when-i-link-an-example-to-its-test-i-can-check-that-the-link-opens-the-line-i-cited). Link an example to its test
 
 ## [installs_with_python_39] I can install Wirth with Python 3.9 and validate my project.
 Issue: https://github.com/chalkbadger/wirth/issues/55
@@ -266,6 +267,17 @@ Tests: [tests/grouped_contents_reach_claims/](../tests/grouped_contents_reach_cl
 - When I put an entry above the first task heading, I see which line to move under a heading. `test_grouped_contents.py::test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group`
 - When I leave a task group empty, I see which heading needs an entry. `test_grouped_contents.py::test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group`
 - When I link to `#receipt-saved` and that link leads to the task heading, I see that the claim needs `#receipt-saved-1`. `test_grouped_contents.py::test_a_task_heading_can_take_a_claims_anchor`
+
+## [unnumbered_contents_add_one_line] I can list each task's claims without numbers, so adding a claim adds one contents line.
+Issue: https://github.com/chalkbadger/wirth/issues/108
+Tests: [tests/unnumbered_contents_add_one_line/](../tests/unnumbered_contents_add_one_line/)
+
+- When I list each task's claims as `- [Short label](#claim-anchor)` lines under its heading, I see `contract structure valid`. `test_unnumbered_contents.py::test_a_plain_list_under_each_task_heading_passes`
+- When I add a claim at the start, middle or end of a group, I add only its own contents line and still see no errors. `test_unnumbered_contents.py::test_adding_a_claim_adds_only_its_own_line`
+- When an entry is missing, extra, out of order or links a renamed claim, I see the line to fix and the `- [...](#anchor)` link to use there. `test_unnumbered_contents.py::test_a_wrong_entry_fails_at_the_line_to_fix_with_the_link_to_use`
+- When I leave a label empty, put a second link or a closing backslash in an entry, add text after the link, start an entry with another bullet or an indent, leave a group empty or put an entry above the first task heading, I see which line to fix. `test_unnumbered_contents.py::test_each_entry_has_a_label_and_belongs_to_a_named_nonempty_group`
+- When I mix numbered and unnumbered entries, in one group or across groups, I see the first entry in the other form and the form to use. `test_unnumbered_contents.py::test_a_list_in_both_forms_fails_at_the_first_entry_in_the_other_form`
+- When my numbered list starts with a malformed entry such as `1. Understand the promise`, I see the numbered shape and link for that line, and my numbered entries are left alone. `test_unnumbered_contents.py::test_a_numbered_list_with_a_malformed_first_entry_stays_numbered`
 
 ## [evidence_groups_are_checked] When I sort a claim's evidence under group headings, `wirth validate` fails unless every result is in a group and every group has a unique name and evidence.
 Issue: https://github.com/chalkbadger/wirth/issues/39
