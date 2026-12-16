@@ -84,10 +84,16 @@ class HiddenReferenceTests(ValidatorTestCase):
                 f'[View test]({FOLDER}examples.py#L1 "examples.py::test_first")'), f'8: {VISIBLE_REFERENCE}'),
             ('code span and hidden reference', first.replace(
                 '<!--', '`examples.py::test_first` <!--'), f'8: {VISIBLE_REFERENCE}'),
+            ('code span naming another test before the hidden reference', first.replace(
+                '<!--', '`sub/other.py::test_other` <!--'), f'8: {VISIBLE_REFERENCE}'),
         ]
         for case, line, error in cases:
             with self.subTest(case=case):
                 self.assertEqual(self.errors(hidden=HIDDEN.replace(first, line)), [f'contracts/one.md:{error}'])
+        # Ordinary inline code at the end of a result is not a test reference.
+        for code in ('`CODEX_HOME`', '`Vec::new`', '`wirth check`'):
+            with self.subTest(case='trailing inline code', code=code):
+                self.assertEqual(self.errors(hidden=HIDDEN.replace(first, first.replace('<!--', code + ' <!--'))), [])
         with self.subTest(case='Tests line below the group\'s first result'):
             visible_first = first.replace('<!-- examples.py::test_first -->', '`examples.py::test_first`')
             self.assertEqual(self.errors(tests='', hidden=HIDDEN.replace(
