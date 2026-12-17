@@ -27,8 +27,10 @@ ITEM_SHAPE = "- <result> `file::test_name`"
 # comment, which GitHub does not show, and the Tests line links each cited file.
 HIDDEN_ITEM = re.compile(r"- (.*) <!-- (.*) -->")
 HIDDEN_SHAPE = "- <result> <!-- file::test_name -->"
+# A test reference's file has an extension, so a reference has one shape everywhere.
+TEST_FILE = r"[^`\s]*\.[A-Za-z0-9]+"
 # A code span shaped like a test reference: a file with an extension, then ::name.
-VISIBLE_REFERENCE = re.compile(r"[^`\s]*\.[A-Za-z0-9]+(?:::[A-Za-z_][A-Za-z0-9_]*)+")
+VISIBLE_REFERENCE = re.compile(TEST_FILE + r"(?:::[A-Za-z_][A-Za-z0-9_]*)+")
 GROUP_TESTS_LINK = r"\[([^\]]*)\]\(([^\s()]*)\)"
 GROUP_TESTS_LINE = re.compile(f"Tests: {GROUP_TESTS_LINK}(?:, {GROUP_TESTS_LINK})*")
 GROUP_TESTS_SHAPE = "Tests: [<file>](../<tests folder>/<file>)"
@@ -530,6 +532,11 @@ def _contract_errors(root, text, label, seen, on_citation):
                 if folder is None:
                     continue
                 found = _resolve_local(root, f"{folder}/{path}")
+                # Checked once the file resolves, so a missing file or a folder gets its own error.
+                if re.fullmatch(TEST_FILE, path) is None:
+                    shape_ext = shape.replace("file::", "file.ext::")
+                    errors.append(f"{number}: test file {path!r} has no extension; write {shape_ext}")
+                    continue
             except (OSError, ValueError) as exc:
                 errors.append(f"{number}: evidence reference: {_path_error(exc)}")
                 continue

@@ -11,8 +11,10 @@ WINDOWS_FORBIDDEN_NAMES = {'check\\name.md', 'name\n.md'}
 
 class NameTests(ValidatorTestCase):
     def test_evidence_segments_accept_ascii_alphanumerics_and_single_internal_separators(self):
-        for name in ['A', 'z', '0', 'Z9', 'a.b', 'a-b', 'a_b',
-                     'a.b-c_d/e.py', 'A1_b2-C3.d4/E5.py']:
+        # A cited file has an extension, so each segment is checked as a folder and before one.
+        segments = ['A', 'z', '0', 'Z9', 'a.b', 'a-b', 'a_b']
+        for name in [path for segment in segments for path in (f'{segment}/check.py', f'{segment}.py')] + [
+                'a.b-c_d/e.py', 'A1_b2-C3.d4/E5.py']:
             with self.subTest(name=name):
                 self.evidence(name)
                 self.write_check(name)

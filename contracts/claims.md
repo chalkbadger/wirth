@@ -86,6 +86,7 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 - I end each result with `file::test_name`, the file relative to the tests folder, and it passes. `test_evidence_items.py::test_items_name_a_file_in_the_tests_folder_and_a_test`
 - When I type a test citation as plain text, Wirth points to that line and shows me how to write the citation in backticks. `test_evidence_items.py::test_item_must_end_with_a_test_code_span`
 - I give a test name without its file, and it tells me to write `file::test_name`. `test_evidence_items.py::test_test_must_name_its_file_and_test`
+- I cite a test file without an extension, visibly or in a hidden reference, and it fails at that line, telling me to write `file.ext::test_name`. `test_evidence_items.py::test_test_file_must_have_an_extension`
 - I give a test name that does not match `[A-Za-z_][A-Za-z0-9_]*`, and it fails, showing that rule. `test_evidence_items.py::test_test_name_must_be_an_identifier`
 - I paste a test with its class, as pytest prints it, and it tells me to drop the class. `test_evidence_items.py::test_test_name_without_its_class`
 - I cite one test for two results under a claim, and it passes, because one test can check several results. `test_evidence_items.py::test_one_test_may_prove_several_results`
@@ -100,7 +101,7 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 
 ### File names and spelling
 
-- I name each path segment to match `[A-Za-z0-9]+([._-][A-Za-z0-9]+)*`, and it passes. `test_names.py::test_evidence_segments_accept_ascii_alphanumerics_and_single_internal_separators`
+- I name each path segment to match `[A-Za-z0-9]+([._-][A-Za-z0-9]+)*`, with the file's extension last, and it passes. `test_names.py::test_evidence_segments_accept_ascii_alphanumerics_and_single_internal_separators`
 - I name contract files by the same rule, and they pass. `test_names.py::test_contract_filenames_accept_ascii_alphanumerics_and_single_internal_separators`
 - I use a path segment that breaks the rule, such as `.github` or `.gitignore`, and it fails, naming that segment. `test_names.py::test_evidence_rejects_invalid_segments_and_names_each_segment`
 - I write an empty, `.` or `..` path segment, or an absolute path, and it fails. `test_names.py::test_evidence_rejects_empty_and_dot_segments`
