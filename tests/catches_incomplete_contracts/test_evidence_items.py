@@ -70,3 +70,4 @@ class EvidenceItemTests(ValidatorTestCase):
         self.assertCountEqual(validate(), ['contracts/one.md:9: tests folder: path does not exist'])
         self.write(self.text + '- Another result `missing.py::test_missing`\n')
         self.assertCountEqual(validate(), ['contracts/one.md:7: evidence reference: path does not exist'])
+
