@@ -298,12 +298,14 @@ A minor note is a finding or observation that doesn't block the merge.
 - When its fix takes under about 10 lines, fix it in the same PR.
 - Batch the PR's remaining minor notes into one follow-up issue, and link that
   issue from the PR.
+- Overclaims inherited from the base branch go into that issue, whatever the
+  fix's size.
 - Don't file borderline wording at all.
   [Review an evidence sentence](product.md#review-an-evidence-sentence) says
   what counts as borderline.
 
-Blocking findings follow the steps above, and separable larger work follows the
-[outcome rule](product.md#shared-decisions).
+Blocking findings follow the steps above. A note that is a separate outcome
+follows the [outcome rule](product.md#shared-decisions).
 
 For example, a review leaves three minor notes on one PR. One fix is a two-line
 change, so the builder makes it in the PR. The other two go into one follow-up
