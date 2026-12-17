@@ -291,6 +291,26 @@ When git can't compute a diff, such as for a SHA it can't find, the check prints
 The check covers only the PR's own changes. CI on the new head covers how the
 target branch's changes work with them.
 
+#### Minor review notes
+
+A minor note is a finding or observation that doesn't block the merge.
+
+- When its fix takes under about 10 lines, fix it in the same PR.
+- Batch the PR's remaining minor notes into one follow-up issue, and link that
+  issue from the PR.
+- Overclaims inherited from the base branch go into that issue, whatever the
+  fix's size.
+- Don't file borderline wording at all.
+  [Review an evidence sentence](product.md#review-an-evidence-sentence) says
+  what counts as borderline.
+
+Blocking findings follow the steps above. A note that is a separate outcome
+follows the [outcome rule](product.md#shared-decisions).
+
+For example, a review leaves three minor notes on one PR. One fix is a two-line
+change, so the builder makes it in the PR. The other two go into one follow-up
+issue, and the PR links it.
+
 #### New Low items in final review
 
 Record a new Low item as an observation when it concerns cleanup outside the
