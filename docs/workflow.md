@@ -271,7 +271,8 @@ Before merging, compare the PR's own changes at the reviewed head and at the new
 head, in bash:
 
 ```bash
-own() { git diff --no-color --no-ext-diff --binary "$1...$2" | grep -vE '^( |@@|index )'; }
+own() { { git diff --no-color --no-ext-diff --binary "$1...$2" ||
+  echo "check failed: $1...$2"; } | grep -vE '^( |@@|index )'; }
 diff <(own REVIEWED_BASE REVIEWED_HEAD) <(own NEW_BASE NEW_HEAD)
 ```
 
@@ -280,6 +281,8 @@ target SHA the new head was rebased onto or merged with. The three-dot range
 starts each diff at the merge base, so the check works for a rebase and a merge.
 It compares changed lines, file names, renames, file modes and binary content, and
 ignores context lines, line numbers and `index` lines.
+When git can't compute a diff, such as for a SHA it can't find, the check prints
+`check failed`.
 
 - When it prints nothing, post the command and its empty output on the PR. The
   final review then carries to the new head once CI passes there.
