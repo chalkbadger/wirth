@@ -27,6 +27,8 @@ for the repository named in the request.
    [review workflow](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#review-passes).
    Draft or revise the contract in the implementation PR
    under [Build and review](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#build-and-review).
+   Judge evidence wording by
+   [Review an evidence sentence](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#review-an-evidence-sentence).
    Keep each finding identifiable so corrections can refer back to it.
 4. Prepare the findings and contract changes for publication under
    [Shared decisions](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#shared-decisions)
