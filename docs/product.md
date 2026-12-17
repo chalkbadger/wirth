@@ -151,7 +151,7 @@ The revision gives the reader words to look for. The
 runs `wirth validate` with two different heading and label pairs and checks that
 `contract structure valid` appears in the output each time.
 
-Judge each evidence line by these criteria.
+When a line may claim more than its test checks, judge it by these criteria.
 
 - **Blocking.** A reviewer must point to the specific case that disproves the line.
   - The line is false for a case its own test checks.
@@ -183,7 +183,7 @@ A quantifier, where the test reads two config files:
 
 **Before** “Every config file I name is checked.”
 
-**After** “When I name two config files, I see both of them checked.”
+**After** “When I name two config files, I see each file's name in the report.”
 
 The revision names the cases the test runs. When the test tries representative
 cases, “Config files I name are checked” is also fine.
