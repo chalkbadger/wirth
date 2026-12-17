@@ -123,8 +123,8 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 
 - I write titles, claims and results using ASCII letters, digits, spaces, `. , ; : ' " ( ) ? ! -` and nonempty printable ASCII code spans, and they pass. `test_plain_text.py::test_ascii_words_punctuation_and_code_spans_pass`
 - I use any other character outside a code span, an unpaired backtick, no letter or digit at all, or `www.` outside a code span, and it fails at that line. The one exception is an issue link in a result, below. `test_plain_text.py::test_title_claim_and_result_follow_the_ascii_rule`
-- I put an issue link such as `([#123](https://github.com/<owner>/<repo>/issues/123))` before a result's test, and I see `contract structure valid`. ([#111](https://github.com/chalkbadger/wirth/issues/111)) `test_plain_text.py::test_issue_link_before_the_test_reference`
-- I write a result whose only words are an issue link, and I see at that line that the result needs words besides the issue link. ([#119](https://github.com/chalkbadger/wirth/issues/119)) `test_plain_text.py::test_a_result_that_is_only_an_issue_link_needs_words`
+- I put an issue link such as `([#123](https://github.com/<owner>/<repo>/issues/123))` before a result's test, and I see `contract structure valid`. `test_plain_text.py::test_issue_link_before_the_test_reference`
+- I write a result whose only words are an issue link, and I see at that line that the result needs words besides the issue link. `test_plain_text.py::test_a_result_that_is_only_an_issue_link_needs_words`
 - I write a claim heading with only its ID, and it reports that the claim is blank. `test_plain_text.py::test_bare_claim_heading_reports_blank_text_cleanly`
 
 ## [rejects_anything_unexpected] When I put something validation does not recognize in a contract or in `contracts/`, it fails instead of ignoring it.

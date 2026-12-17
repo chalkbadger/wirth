@@ -33,6 +33,7 @@ class PlainTextTests(ValidatorTestCase):
         self.write(self.text.replace('## [complete_contracts] A promise', '## [complete_contracts]'))
         self.assertCountEqual(validate(), ['contracts/one.md:3: claim must be nonblank'])
 
+    # Why: #111
     def test_issue_link_before_the_test_reference(self):
         link = '([#123](https://github.com/example/store/issues/123))'
         self.evidence('examples.py', 'def test_first(): pass\n')
@@ -59,6 +60,7 @@ class PlainTextTests(ValidatorTestCase):
                 self.write(contract + item.replace(link, f'`{link}`'))
                 self.assertEqual(validate(), [])
 
+    # Why: #119
     def test_a_result_that_is_only_an_issue_link_needs_words(self):
         link = '([#123](https://github.com/example/store/issues/123))'
         self.evidence('examples.py', 'def test_first(): pass\n')

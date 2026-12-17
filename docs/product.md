@@ -107,9 +107,11 @@ example, Wirth's "When I compare my change with a base revision, I see which Pyt
 tests it newly skips." is a new claim beside "When I run `wirth validate` on an
 incomplete contract or one that cites a missing test, the command fails."
 
-The claim's `Issue:` line names its origin. An evidence item added by a later issue
-may link that issue in its sentence, before the test reference, as
-`([#123](https://github.com/<owner>/<repo>/issues/123))`.
+The claim's `Issue:` line names its origin. To record why a test exists, put a
+short comment above the test function and its decorators, such as `# Why: #123`.
+Use the full issue URL for an issue in another repository, and list several issues
+on one line, such as `# Why: #123, #130`. Put it there rather than in the evidence
+sentence: the reason matters most to whoever opens the test to change or delete it.
 
 Use `### <group name>` headings to sort one behavior's evidence by topic. Consider
 grouping evidence when a claim has more than 20 items. Make a group that could be
@@ -137,8 +139,9 @@ accepts it.
 ### Review an evidence sentence
 
 Before opening the cited test, ask, “From this sentence, what would I do, and
-what would I expect to see?” If you can’t tell, say what is missing. Then open
-the test and check that it observes the result the sentence promises.
+what would I expect to see?” If you can’t tell, note what is missing. The note
+doesn’t block a merge; only a finding that meets the Reviewer bar below does.
+Then open the test and check that it observes the result the sentence promises.
 
 **Before** “I change my task headings and short labels, and validation accepts
 the numbered links across groups.”
@@ -157,7 +160,7 @@ When a line may claim more than its test checks, judge it by these criteria.
   - The line is false for a case its own test checks.
   - The line uses the wrong term for what the user sees.
   - A revision drops a condition the previous wording had.
-- **Quantifiers.** "every", "any", "all" and "only" are allowed only when the test
+- **Quantifiers.** “every”, “any”, “all” and “only” are allowed only when the test
   covers the whole set. Otherwise, name the tested cases or drop the quantifier. A
   line may describe the general behavior when the test tries representative cases,
   as long as it uses no quantifier.
@@ -165,28 +168,27 @@ When a line may claim more than its test checks, judge it by these criteria.
   - Borderline wording that reasonable readers would judge differently.
   - Overclaims inherited from the base branch, which go to a tracked follow-up.
 - **Reviewer bar.** Flag a line only with a concrete counterexample, or a
-  quantifier the test doesn't cover. "Seems broad" isn't a finding.
-- **Builders shortening lines.** Cut padding, never scope words such as "with
-  findings", "except", or "in Markdown".
+  quantifier the test doesn’t cover. “Seems broad” isn’t a finding.
+- **Builders shortening lines.** Cut padding, never scope words such as “with
+  findings”, “except”, or “in Markdown”.
 
-A dropped condition, where the previous wording was “When a file has findings, I
-see its path in the report”:
+A dropped condition:
 
-**Before** “I see each file's path in the report.”
+**Before** “When a file has findings, I see its path in the report.”
 
-**After** “When a file has findings, I see its path in the report.”
+**After** “I see each file’s path in the report.”
 
 The shortened line lost “When a file has findings”. Flag it and quote the
-previous wording.
+Before line.
 
-A quantifier, where the test reads two config files:
+A quantifier, where the test reads two config files and checks each file’s name
+in the report:
 
 **Before** “Every config file I name is checked.”
 
-**After** “When I name two config files, I see each file's name in the report.”
+**After** “When I name two config files, I see each file’s name in the report.”
 
-The revision names the cases the test runs. When the test tries representative
-cases, “Config files I name are checked” is also fine.
+The revision names the cases the test runs.
 
 ## Fail loudly
 
