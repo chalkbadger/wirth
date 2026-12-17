@@ -534,7 +534,8 @@ def _contract_errors(root, text, label, seen, on_citation):
                 found = _resolve_local(root, f"{folder}/{path}")
                 # Checked once the file resolves, so a missing file or a folder gets its own error.
                 if re.fullmatch(TEST_FILE, path) is None:
-                    errors.append(f"{number}: test file {path!r} has no extension; write `file.ext::test_name`")
+                    shape_ext = shape.replace("file::", "file.ext::")
+                    errors.append(f"{number}: test file {path!r} has no extension; write {shape_ext}")
                     continue
             except (OSError, ValueError) as exc:
                 errors.append(f"{number}: evidence reference: {_path_error(exc)}")
