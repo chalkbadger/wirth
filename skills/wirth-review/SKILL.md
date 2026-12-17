@@ -40,7 +40,9 @@ for the repository named in the request.
    are that agent, continue with those records. Do not ask the owner to assemble
    a brief or copy findings. Resolve the requested work under the
    [decision rule](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#refine-the-issue);
-   record each resolution against its finding in the same PR.
+   record each resolution against its finding in the same PR. Handle minor notes
+   as [Minor review notes](https://github.com/chalkbadger/wirth/blob/main/docs/workflow.md#minor-review-notes)
+   says.
 6. Apply [Fail loudly](https://github.com/chalkbadger/wirth/blob/main/docs/product.md#fail-loudly)
    to unavailable context, handoffs, checks or publication. Identify unperformed
    work and unpublished drafts. Follow
