@@ -257,13 +257,15 @@ def _grouped_contents_errors(contents, claims):
     links = []
     group_at = None
     group_start = 0
+
+    def well_formed(line):
+        return UNNUMBERED_ENTRY.fullmatch(line) or NUMBERED_ENTRY.fullmatch(line.removesuffix("\\"))
+
     # The first well-formed entry sets the form, so a malformed first entry is read
     # in the form the rest of the list uses. With none, the first entry sets it: an
     # entry starting with a Markdown bullet is unnumbered, and any other is numbered.
     entries = [line.rstrip(" \t") for _, line in contents[1:] if not GROUP_HEADING.fullmatch(line)]
-    unnumbered = next((UNNUMBERED_ENTRY.fullmatch(line) is not None for line in entries
-                       if UNNUMBERED_ENTRY.fullmatch(line) or NUMBERED_ENTRY.fullmatch(line.removesuffix("\\"))),
-                      None)
+    unnumbered = next((UNNUMBERED_ENTRY.fullmatch(line) is not None for line in entries if well_formed(line)), None)
     mixed = False
     for number, line in contents[1:]:
         if group := GROUP_HEADING.fullmatch(line):
@@ -283,9 +285,8 @@ def _grouped_contents_errors(contents, claims):
             if not mixed:
                 form, shape = ("unnumbered", UNNUMBERED_SHAPE) if unnumbered else ("numbered", NUMBERED_SHAPE)
                 errors.append(f"{number}: this contents list is {form}; write each entry as '{shape}'")
-            # A malformed entry gets the form message without using it up, so the first
-            # well-formed entry in the other form still shows it in the same run.
-            if UNNUMBERED_ENTRY.fullmatch(line) or NUMBERED_ENTRY.fullmatch(line.removesuffix("\\")):
+            # A malformed entry gets the form message without using it up.
+            if well_formed(line):
                 mixed = True
         elif unnumbered:
             if (entry := UNNUMBERED_ENTRY.fullmatch(line)) is None:
