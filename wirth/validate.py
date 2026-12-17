@@ -255,9 +255,13 @@ def _grouped_contents_errors(contents, claims):
     links = []
     group_at = None
     group_start = 0
-    # The first entry sets the form. An entry starting with a Markdown bullet is
-    # unnumbered; any other entry, even a malformed one, is numbered.
-    unnumbered = None
+    # The first well-formed entry sets the form, so a malformed first entry is read
+    # in the form the rest of the list uses. With none, the first entry sets it: an
+    # entry starting with a Markdown bullet is unnumbered, and any other is numbered.
+    entries = [line.rstrip(" \t") for _, line in contents[1:] if not GROUP_HEADING.fullmatch(line)]
+    unnumbered = next((UNNUMBERED_ENTRY.fullmatch(line) is not None for line in entries
+                       if UNNUMBERED_ENTRY.fullmatch(line) or NUMBERED_ENTRY.fullmatch(line.removesuffix("\\"))),
+                      None)
     mixed = False
     for number, line in contents[1:]:
         if group := GROUP_HEADING.fullmatch(line):
@@ -359,7 +363,8 @@ def _contract_errors(root, text, label, seen, on_citation):
     groups = {"allowed": False, "names": set(), "at": None, "items": 0, "loose": []}
     # The current group's own Tests line: where it is and the files it lists, with the files
     # its results name ("cited") and those of them that exist ("found").
-    group_tests = {"due": False, "at": None, "listed": None, "cited": [], "found": []}
+    # "unread" counts its results not yet read far enough to know their file.
+    group_tests = {"due": False, "at": None, "listed": None, "cited": [], "found": [], "unread": 0}
 
     def finish_group():
         if groups["at"] is not None and not groups["items"]:
@@ -371,11 +376,12 @@ def _contract_errors(root, text, label, seen, on_citation):
                 if path not in listed:
                     errors.append(f"{at}: add [{path}](../{folder}/{path}) to this Tests line, "
                                   "because a result in this group cites it")
-            for path in dict.fromkeys(listed):
+            # A result that can't be read may mean to cite any listed file.
+            for path in [] if group_tests["unread"] else dict.fromkeys(listed):
                 if path not in cited:
                     errors.append(f"{at}: remove [{path}](../{folder}/{path}) from this Tests line, "
                                   "because no result in this group cites it")
-        group_tests.update(due=False, at=None, listed=None, cited=[], found=[])
+        group_tests.update(due=False, at=None, listed=None, cited=[], found=[], unread=0)
 
     def finish_claim():
         for name in due if due_required else []:
@@ -468,6 +474,7 @@ def _contract_errors(root, text, label, seen, on_citation):
             link = None
             hidden = HIDDEN_ITEM.fullmatch(line)
             if group_tests["at"] is not None:
+                group_tests["unread"] += 1
                 shape = "<!-- file::test_name -->"
                 visible = ITEM.fullmatch(line) or LINKED_ITEM.fullmatch(line)
                 if hidden is not None:
@@ -501,7 +508,9 @@ def _contract_errors(root, text, label, seen, on_citation):
             # Remove issue links from the prose only; a code span keeps them literally.
             parts = result.split("`")
             parts[::2] = [EVIDENCE_ISSUE.sub("", prose) for prose in parts[::2]]
-            if problem := _text_error("`".join(parts)):
+            if result.strip(" \t") and not "`".join(parts).strip(" \t"):
+                errors.append(f"{number}: evidence result needs words besides the issue link")
+            elif problem := _text_error("`".join(parts)):
                 errors.append(f"{number}: evidence result {problem}")
             path, separator, name = test.rpartition("::")
             if "::" in path:
@@ -514,8 +523,10 @@ def _contract_errors(root, text, label, seen, on_citation):
                 errors.append(f"{number}: test name {name!r} must match `[A-Za-z_][A-Za-z0-9_]*`")
             try:
                 _validate_path(path)
-                if group_tests["at"] is not None and path not in group_tests["cited"]:
-                    group_tests["cited"].append(path)
+                if group_tests["at"] is not None:
+                    group_tests["unread"] -= 1
+                    if path not in group_tests["cited"]:
+                        group_tests["cited"].append(path)
                 if folder is None:
                     continue
                 found = _resolve_local(root, f"{folder}/{path}")

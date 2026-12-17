@@ -99,8 +99,8 @@ A change is evidence for an existing claim when it adds another setting, file,
 agent, platform or situation where that claim's promise holds; handles an edge
 case, error or fix for something the claim promises; or would make a claim name a
 specific config key where an existing claim states the general outcome. For example,
-in a project whose claim says I see what a plugin my settings turn on adds, a new
-plugin hook is evidence under that claim. A change is a new claim when a user
+in a hypothetical project whose claim says "I see what a plugin my settings turn
+on adds.", a new plugin hook is evidence under that claim. A change is a new claim when a user
 scanning the contents list would look for it as a separate thing the software
 does, and no existing claim's sentence, read plainly, already promises it. For
 example, Wirth's "When I compare my change with a base revision, I see which Python
