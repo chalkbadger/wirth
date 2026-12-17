@@ -101,7 +101,7 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 
 ### File names and spelling
 
-- I name each path segment to match `[A-Za-z0-9]+([._-][A-Za-z0-9]+)*`, and it passes. `test_names.py::test_evidence_segments_accept_ascii_alphanumerics_and_single_internal_separators`
+- I name each path segment to match `[A-Za-z0-9]+([._-][A-Za-z0-9]+)*`, with the file's extension last, and it passes. `test_names.py::test_evidence_segments_accept_ascii_alphanumerics_and_single_internal_separators`
 - I name contract files by the same rule, and they pass. `test_names.py::test_contract_filenames_accept_ascii_alphanumerics_and_single_internal_separators`
 - I use a path segment that breaks the rule, such as `.github` or `.gitignore`, and it fails, naming that segment. `test_names.py::test_evidence_rejects_invalid_segments_and_names_each_segment`
 - I write an empty, `.` or `..` path segment, or an absolute path, and it fails. `test_names.py::test_evidence_rejects_empty_and_dot_segments`
