@@ -158,10 +158,15 @@ class HiddenReferenceTests(ValidatorTestCase):
             with self.subTest(case='bullet without a space', line=line):
                 self.assertEqual(self.errors(hidden=HIDDEN.replace(deep_line, line + '\n')), [
                     'contracts/one.md:9: unexpected content; expected a claim heading or evidence item'])
-        # Once every result can be read, a listed file that none of them cites is reported.
+        # Once every result can be read, a listed file that none of them cites is reported,
+        # even beside a stray line that is not a result.
         unused = f'[check.py]({FOLDER}check.py)'
         remove = f'remove {unused} from this Tests line, because no result in this group cites it'
         self.assertEqual(self.errors(tests=f'Tests: {EXAMPLES}, {DEEP}, {unused}\n'), [f'contracts/one.md:7: {remove}'])
+        with self.subTest(case='stray words'):
+            self.assertCountEqual(self.errors(tests=f'Tests: {EXAMPLES}, {DEEP}, {unused}\n', hidden=HIDDEN + 'stray words\n'), [
+                'contracts/one.md:11: unexpected content; expected a claim heading or evidence item',
+                f'contracts/one.md:7: {remove}'])
         # A broken result in one group leaves a later group's report alone. Line 14 is the
         # later group's Tests line, and every result under it can be read.
         later = (VISIBLE + '### Second\n' + f'Tests: {EXAMPLES}, {unused}\n'

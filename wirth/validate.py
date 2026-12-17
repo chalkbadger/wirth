@@ -547,7 +547,7 @@ def _contract_errors(root, text, label, seen, on_citation):
                     on_citation(f"{folder}/{path}", name, f"{label}:{number}", content)
         else:
             # A result written without the space after its bullet may mean to cite any listed file.
-            if group_tests["at"] is not None:
+            if group_tests["at"] is not None and line.startswith(("-", "*", "+")):
                 group_tests["unread"] += 1
             errors.append(f"{number}: unexpected content; expected a claim heading or evidence item")
     finish_claim()
