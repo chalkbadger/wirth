@@ -498,7 +498,10 @@ def _contract_errors(root, text, label, seen, on_citation):
             else:
                 errors.append(f"{number}: expected '{ITEM_SHAPE}', ending with the test in a code span")
                 continue
-            if problem := _text_error(EVIDENCE_ISSUE.sub("", result)):
+            # Remove issue links from the prose only; a code span keeps them literally.
+            parts = result.split("`")
+            parts[::2] = [EVIDENCE_ISSUE.sub("", prose) for prose in parts[::2]]
+            if problem := _text_error("`".join(parts)):
                 errors.append(f"{number}: evidence result {problem}")
             path, separator, name = test.rpartition("::")
             if "::" in path:

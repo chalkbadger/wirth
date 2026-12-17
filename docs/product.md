@@ -99,11 +99,13 @@ A change is evidence for an existing claim when it adds another setting, file,
 agent, platform or situation where that claim's promise holds; handles an edge
 case, error or fix for something the claim promises; or would make a claim name a
 specific config key where an existing claim states the general outcome. For example,
-a new plugin hook is evidence under "I see what a plugin my settings turn on adds."
-A change is a new claim when a user scanning the contents list would look for it as
-a separate thing the software does, and no existing claim's sentence, read plainly,
-already promises it. For example, "I see which Python tests my change newly skips"
-is a new claim beside "When my contract is incomplete, validation fails."
+in a project whose claim says I see what a plugin my settings turn on adds, a new
+plugin hook is evidence under that claim. A change is a new claim when a user
+scanning the contents list would look for it as a separate thing the software
+does, and no existing claim's sentence, read plainly, already promises it. For
+example, Wirth's "When I compare my change with a base revision, I see which Python
+tests it newly skips." is a new claim beside "When I run `wirth validate` on an
+incomplete contract or one that cites a missing test, the command fails."
 
 The claim's `Issue:` line names its origin. An evidence item added by a later issue
 may link that issue in its sentence, before the test reference, as

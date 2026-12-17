@@ -50,3 +50,5 @@ class PlainTextTests(ValidatorTestCase):
                 self.assertIn("test 'test_missing' is not defined", validate()[0])
                 self.write(self.text + item.replace('a case', 'a/case'))
                 self.assertCountEqual(validate(), [f'contracts/one.md:7: evidence result {TEXT_MESSAGE}'])
+                self.write(self.text + item.replace(link, f'`{link}`'))
+                self.assertEqual(validate(), [])
