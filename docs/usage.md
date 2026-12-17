@@ -73,6 +73,22 @@ To sort a long claim's evidence by topic, put `### <group name>` headings after 
 Tests line, with every result under one of them. The
 [claim rule](product.md#contracts) says when to group and when to split a claim.
 
+To keep a group's results easy to read on GitHub, link its test files once, in a
+`Tests:` line directly under the group heading, and end each result with its test
+in an HTML comment, `<!-- file::test_name -->`, which GitHub doesn't show. Link each
+file the group cites once, in any order, separated by `, `: the link text is the file's
+path within the claim's tests folder, and the target is `../`, the tests folder and
+that path. `wirth validate` and `wirth check` read a hidden reference as they read a
+visible one. A group without a `Tests:` line keeps visible references.
+
+```markdown
+### Which agents a plain run checks
+Tests: [test_project_agent_selection.py](../tests/check_every_installed_agent/test_project_agent_selection.py), [test_codex_home_selection.py](../tests/check_every_installed_agent/test_codex_home_selection.py)
+
+- Codex at home, Claude Code in my project: both reports. <!-- test_project_agent_selection.py::test_without_agent_homes_or_a_project_file_the_codex_fallback_still_runs -->
+- Only Claude Code installed, a garbled `CODEX_HOME`: still Claude Code. <!-- test_codex_home_selection.py::test_non_unicode_override_does_not_select_codex_in_a_claude_only_home -->
+```
+
 To give a contract a full-sentence contents list, write one line under its title, such as
 `- [x](#x)`, and run `wirth validate`. It fails and shows every line the list needs;
 paste them in place of yours. When the claims change, it fails again and shows the new
