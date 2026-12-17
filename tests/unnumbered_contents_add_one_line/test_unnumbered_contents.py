@@ -110,3 +110,11 @@ class UnnumberedContentsTests(ValidatorTestCase):
                                      '[3](#return-review). Review a return'),
                          ["contracts/one.md:6: expected '[number](#claim-anchor). Short label'",
                           'contracts/one.md:6: expected contents link [1](#complete_contracts-a-promise)'])
+
+    def test_an_unnumbered_list_with_a_malformed_first_entry_stays_unnumbered(self):
+        for first in ['-' + FIRST[2:], '1. ' + FIRST[2:]]:
+            with self.subTest(first=first):
+                self.assertEqual(self.errors('### Tasks', first, SECOND, THIRD), [
+                    "contracts/one.md:6: this contents list is unnumbered; write each entry as "
+                    "'- [Short label](#claim-anchor)'",
+                    'contracts/one.md:6: expected contents link - [...](#complete_contracts-a-promise)'])

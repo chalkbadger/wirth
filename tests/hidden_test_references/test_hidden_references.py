@@ -134,6 +134,27 @@ class HiddenReferenceTests(ValidatorTestCase):
                 hidden=HIDDEN.replace('examples.py::test_first', 'missing.py::test_first')),
                 ['contracts/one.md:8: evidence reference: path does not exist'])
 
+    def test_a_result_that_cannot_be_read_fails_only_at_its_line(self):
+        # Line 9 is the only result citing sub/deep.py, which the Tests line lists.
+        deep = '<!-- sub/deep.py::test_deep -->'
+        cases = [
+            ('hidden reference without spaces', '<!--sub/deep.py::test_deep-->', HIDDEN_SHAPE),
+            ('visible reference', '`sub/deep.py::test_deep`', VISIBLE_REFERENCE),
+            ('class', '<!-- sub/deep.py::Deep::test_deep -->',
+             "test 'sub/deep.py::Deep::test_deep' includes a class; write <!-- file::test_name --> without it"),
+            ('no file', '<!-- test_deep -->',
+             "test 'test_deep' must be written <!-- file::test_name -->, "
+             "with the file relative to the claim's tests folder"),
+        ]
+        for case, reference, error in cases:
+            with self.subTest(case=case):
+                self.assertEqual(self.errors(hidden=HIDDEN.replace(deep, reference)),
+                                 [f'contracts/one.md:9: {error}'])
+        # Once every result can be read, a listed file that none of them cites is reported.
+        unused = f'[check.py]({FOLDER}check.py)'
+        self.assertEqual(self.errors(tests=f'Tests: {EXAMPLES}, {DEEP}, {unused}\n'), [
+            f'contracts/one.md:7: remove {unused} from this Tests line, because no result in this group cites it'])
+
     def test_a_wrong_tests_line_fails_at_that_line(self):
         cases = [
             ('misses a cited file', f'Tests: {EXAMPLES}',

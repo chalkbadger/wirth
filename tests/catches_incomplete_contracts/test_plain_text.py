@@ -58,3 +58,18 @@ class PlainTextTests(ValidatorTestCase):
                 self.assertCountEqual(validate(), [f'contracts/one.md:{line}: evidence result {TEXT_MESSAGE}'])
                 self.write(contract + item.replace(link, f'`{link}`'))
                 self.assertEqual(validate(), [])
+
+    def test_a_result_that_is_only_an_issue_link_needs_words(self):
+        link = '([#123](https://github.com/example/store/issues/123))'
+        self.evidence('examples.py', 'def test_first(): pass\n')
+        grouped = ('# Local contract\n\n## [complete_contracts] A promise\n' + ISSUE + TESTS + '### Hidden\n'
+                   'Tests: [examples.py](../tests/complete_contracts/examples.py)\n')
+        for contract, item in [
+                (self.text, f'- {link} `check.py::test_observation`\n'),
+                (self.text, f'- {link} {link} `check.py::test_observation`\n'),
+                (grouped, f'- {link} <!-- examples.py::test_first -->\n')]:
+            line = contract.count('\n') + 1
+            with self.subTest(item=item):
+                self.write(contract + item)
+                self.assertEqual(validate(), [
+                    f'contracts/one.md:{line}: evidence result needs words besides the issue link'])
