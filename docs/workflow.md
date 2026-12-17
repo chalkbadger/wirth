@@ -259,8 +259,57 @@ record each result in its finding or replies:
   issue or fix and state its status.
 - **Open** — State remaining work, including unavailable checks.
 
-When the head changes, follow the [final review procedure](../skills/wirth-review/SKILL.md#final-review)
-to determine which fixes to recheck.
+When a rebase or a merge of the target branch is the only change to the head
+since its final review passed, run the [clean-replay check](#clean-replay-check)
+first. For any other head change, or when that check prints lines, follow the
+[final review procedure](../skills/wirth-review/SKILL.md#final-review) to
+determine which fixes to recheck.
+
+#### Clean-replay check
+
+Before merging, compare the PR's own changes at the reviewed head and at the new
+head, in bash:
+
+```bash
+own() { { git diff --no-color --no-ext-diff --binary "$1...$2" ||
+  echo "check failed: $1...$2"; } | grep -vE '^( |@@|index )'; }
+diff <(own REVIEWED_BASE REVIEWED_HEAD) <(own NEW_BASE NEW_HEAD)
+```
+
+`REVIEWED_BASE` is the target SHA the final review recorded. `NEW_BASE` is the
+target SHA the new head was rebased onto or merged with. The three-dot range
+starts each diff at the merge base, so the check works for a rebase and a merge.
+It compares changed lines, file names, renames, file modes and binary content, and
+ignores context lines, line numbers and `index` lines.
+When git can't compute a diff, such as for a SHA it can't find, the check prints
+`check failed`.
+
+- When it prints nothing, post the command and its empty output on the PR. The
+  final review then carries to the new head once CI passes there.
+- When it prints lines, run the final review again on the new head before merging.
+
+The check covers only the PR's own changes. CI on the new head covers how the
+target branch's changes work with them.
+
+#### Minor review notes
+
+A minor note is a finding or observation that doesn't block the merge.
+
+- When its fix takes under about 10 lines, fix it in the same PR.
+- Batch the PR's remaining minor notes into one follow-up issue, and link that
+  issue from the PR.
+- Overclaims inherited from the base branch go into that issue, whatever the
+  fix's size.
+- Don't file borderline wording at all.
+  [Review an evidence sentence](product.md#review-an-evidence-sentence) says
+  what counts as borderline.
+
+Blocking findings follow the steps above. A note that is a separate outcome
+follows the [outcome rule](product.md#shared-decisions).
+
+For example, a review leaves three minor notes on one PR. One fix is a two-line
+change, so the builder makes it in the PR. The other two go into one follow-up
+issue, and the PR links it.
 
 #### New Low items in final review
 
