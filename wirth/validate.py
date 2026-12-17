@@ -283,7 +283,10 @@ def _grouped_contents_errors(contents, claims):
             if not mixed:
                 form, shape = ("unnumbered", UNNUMBERED_SHAPE) if unnumbered else ("numbered", NUMBERED_SHAPE)
                 errors.append(f"{number}: this contents list is {form}; write each entry as '{shape}'")
-            mixed = True
+            # A malformed entry gets the form message without using it up, so the first
+            # well-formed entry in the other form still shows it in the same run.
+            if UNNUMBERED_ENTRY.fullmatch(line) or NUMBERED_ENTRY.fullmatch(line.removesuffix("\\")):
+                mixed = True
         elif unnumbered:
             if (entry := UNNUMBERED_ENTRY.fullmatch(line)) is None:
                 errors.append(f"{number}: expected '{UNNUMBERED_SHAPE}'")
