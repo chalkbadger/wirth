@@ -145,15 +145,31 @@ class HiddenReferenceTests(ValidatorTestCase):
             ('no file', '<!-- test_deep -->',
              "test 'test_deep' must be written <!-- file::test_name -->, "
              "with the file relative to the claim's tests folder"),
+            ('invalid path', '<!-- ../sub/deep.py::test_deep -->',
+             "evidence reference: invalid evidence-path segment '..'"),
         ]
         for case, reference, error in cases:
             with self.subTest(case=case):
                 self.assertEqual(self.errors(hidden=HIDDEN.replace(deep, reference)),
                                  [f'contracts/one.md:9: {error}'])
+        # A result line without the space after its bullet is not read as a result at all.
+        deep_line = HIDDEN.splitlines(keepends=True)[1]
+        for line in ['-' + deep, '-' + deep_line[2:].rstrip('\n'), '* ' + deep_line[2:].rstrip('\n')]:
+            with self.subTest(case='bullet without a space', line=line):
+                self.assertEqual(self.errors(hidden=HIDDEN.replace(deep_line, line + '\n')), [
+                    'contracts/one.md:9: unexpected content; expected a claim heading or evidence item'])
         # Once every result can be read, a listed file that none of them cites is reported.
         unused = f'[check.py]({FOLDER}check.py)'
-        self.assertEqual(self.errors(tests=f'Tests: {EXAMPLES}, {DEEP}, {unused}\n'), [
-            f'contracts/one.md:7: remove {unused} from this Tests line, because no result in this group cites it'])
+        remove = f'remove {unused} from this Tests line, because no result in this group cites it'
+        self.assertEqual(self.errors(tests=f'Tests: {EXAMPLES}, {DEEP}, {unused}\n'), [f'contracts/one.md:7: {remove}'])
+        # A broken result in one group leaves a later group's report alone. Line 14 is the
+        # later group's Tests line, and every result under it can be read.
+        later = (VISIBLE + '### Second\n' + f'Tests: {EXAMPLES}, {unused}\n'
+                 '- I check the first example again. <!-- examples.py::test_first -->\n')
+        with self.subTest(case='later group'):
+            self.assertEqual(self.errors(hidden=HIDDEN.replace(deep, '<!--sub/deep.py::test_deep-->'),
+                                         visible=later),
+                             [f'contracts/one.md:9: {HIDDEN_SHAPE}', f'contracts/one.md:14: {remove}'])
 
     def test_a_wrong_tests_line_fails_at_that_line(self):
         cases = [
