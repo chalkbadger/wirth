@@ -107,9 +107,11 @@ example, Wirth's "When I compare my change with a base revision, I see which Pyt
 tests it newly skips." is a new claim beside "When I run `wirth validate` on an
 incomplete contract or one that cites a missing test, the command fails."
 
-The claim's `Issue:` line names its origin. An evidence item added by a later issue
-may link that issue in its sentence, before the test reference, as
-`([#123](https://github.com/<owner>/<repo>/issues/123))`.
+The claim's `Issue:` line names its origin. To record why a test exists, put a
+short comment above the test function and its decorators, such as `# Why: #123`.
+Use the full issue URL for an issue in another repository, and list several issues
+on one line, such as `# Why: #123, #130`. Put it there rather than in the evidence
+sentence: the reason matters most to whoever opens the test to change or delete it.
 
 Use `### <group name>` headings to sort one behavior's evidence by topic. Consider
 grouping evidence when a claim has more than 20 items. Make a group that could be
