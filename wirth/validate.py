@@ -18,6 +18,8 @@ TESTS_LINE = re.compile(r"Tests: \[(.*?)\]\((.*?)\)")
 # The greedy result leaves the last code span as the test.
 ITEM = re.compile(r"- (.*) `([^`]*)`")
 LINKED_ITEM = re.compile(r'- (.*) \[View test\]\(([^\s()]+) "([^"]*)"\)')
+# A later issue that adds evidence may link itself in the result's words.
+EVIDENCE_ISSUE = re.compile(r"\(\[#[1-9][0-9]*\]\(" + ISSUE_URL.pattern + r"\)\)")
 ISSUE_SHAPE = "Issue: https://github.com/<owner>/<repo>/issues/<positive integer>"
 TESTS_SHAPE = "Tests: [tests/<claim_id>/](../tests/<claim_id>/)"
 ITEM_SHAPE = "- <result> `file::test_name`"
@@ -496,7 +498,10 @@ def _contract_errors(root, text, label, seen, on_citation):
             else:
                 errors.append(f"{number}: expected '{ITEM_SHAPE}', ending with the test in a code span")
                 continue
-            if problem := _text_error(result):
+            # Remove issue links from the prose only; a code span keeps them literally.
+            parts = result.split("`")
+            parts[::2] = [EVIDENCE_ISSUE.sub("", prose) for prose in parts[::2]]
+            if problem := _text_error("`".join(parts)):
                 errors.append(f"{number}: evidence result {problem}")
             path, separator, name = test.rpartition("::")
             if "::" in path:

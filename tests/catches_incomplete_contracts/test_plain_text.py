@@ -1,5 +1,5 @@
 from wirth.validate import validate
-from validator_support import ValidatorTestCase
+from validator_support import ISSUE, TESTS, ValidatorTestCase
 
 
 TEXT_MESSAGE = 'must contain only ASCII letters, digits, spaces, allowed punctuation or printable ASCII code spans'
@@ -32,3 +32,29 @@ class PlainTextTests(ValidatorTestCase):
     def test_bare_claim_heading_reports_blank_text_cleanly(self):
         self.write(self.text.replace('## [complete_contracts] A promise', '## [complete_contracts]'))
         self.assertCountEqual(validate(), ['contracts/one.md:3: claim must be nonblank'])
+
+    def test_issue_link_before_the_test_reference(self):
+        link = '([#123](https://github.com/example/store/issues/123))'
+        self.evidence('examples.py', 'def test_first(): pass\n')
+        # A group whose Tests line links the file, so its result hides the reference.
+        grouped = ('# Local contract\n\n## [complete_contracts] A promise\n' + ISSUE + TESTS + '### Hidden\n'
+                   'Tests: [examples.py](../tests/complete_contracts/examples.py)\n')
+        for contract, item in [
+                (self.text, f'- I add a case {link}. `check.py::test_observation`\n'),
+                (self.text, f'- I add a case {link}. [View test](../tests/complete_contracts/examples.py#L1 '
+                            '"examples.py::test_first")\n'),
+                (grouped, f'- I add a case {link}. <!-- examples.py::test_first -->\n')]:
+            line = contract.count('\n') + 1
+            with self.subTest(item=item):
+                self.write(contract + item)
+                result = self.cli('validate')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('contract structure valid', result.stdout)
+                self.write(contract + item.replace('test_observation', 'test_missing')
+                           .replace('examples.py::test_first', 'examples.py::test_missing'))
+                self.assertEqual(len(validate()), 1)
+                self.assertIn("test 'test_missing' is not defined", validate()[0])
+                self.write(contract + item.replace('a case', 'a/case'))
+                self.assertCountEqual(validate(), [f'contracts/one.md:{line}: evidence result {TEXT_MESSAGE}'])
+                self.write(contract + item.replace(link, f'`{link}`'))
+                self.assertEqual(validate(), [])
