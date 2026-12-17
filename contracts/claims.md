@@ -86,6 +86,7 @@ Tests: [tests/catches_incomplete_contracts/](../tests/catches_incomplete_contrac
 - I end each result with `file::test_name`, the file relative to the tests folder, and it passes. `test_evidence_items.py::test_items_name_a_file_in_the_tests_folder_and_a_test`
 - When I type a test citation as plain text, Wirth points to that line and shows me how to write the citation in backticks. `test_evidence_items.py::test_item_must_end_with_a_test_code_span`
 - I give a test name without its file, and it tells me to write `file::test_name`. `test_evidence_items.py::test_test_must_name_its_file_and_test`
+- I cite a test file without an extension, visibly or in a hidden reference, and it fails at that line, telling me to write `file.ext::test_name`. `test_evidence_items.py::test_test_file_must_have_an_extension`
 - I give a test name that does not match `[A-Za-z_][A-Za-z0-9_]*`, and it fails, showing that rule. `test_evidence_items.py::test_test_name_must_be_an_identifier`
 - I paste a test with its class, as pytest prints it, and it tells me to drop the class. `test_evidence_items.py::test_test_name_without_its_class`
 - I cite one test for two results under a claim, and it passes, because one test can check several results. `test_evidence_items.py::test_one_test_may_prove_several_results`

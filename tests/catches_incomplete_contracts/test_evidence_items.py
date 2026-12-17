@@ -29,6 +29,25 @@ class EvidenceItemTests(ValidatorTestCase):
             "contracts/one.md:6: test 'test_observation' must be written `file::test_name`, "
             "with the file relative to the claim's tests folder"])
 
+    def test_test_file_must_have_an_extension(self):
+        self.evidence('checks')
+        self.evidence('sub/checks')
+        missing = "contracts/one.md:{line}: test file {path!r} has no extension; write `file.ext::test_name`"
+        for path in ['checks', 'sub/checks']:
+            with self.subTest(form='visible', path=path):
+                self.write_check(path)
+                self.assertCountEqual(validate(), [missing.format(line=6, path=path)])
+            with self.subTest(form='hidden', path=path):
+                self.write(self.text.replace(
+                    '- An observation `check.py::test_observation`\n',
+                    f'### Hidden\nTests: [{path}](../tests/complete_contracts/{path})\n'
+                    f'- An observation <!-- {path}::test_observation -->\n'))
+                self.assertCountEqual(validate(), [missing.format(line=8, path=path)])
+        # A folder name with a dot does not give the file an extension.
+        self.evidence('sub.d/checks')
+        self.write_check('sub.d/checks')
+        self.assertCountEqual(validate(), [missing.format(line=6, path='sub.d/checks')])
+
     def test_test_name_without_its_class(self):
         self.write(self.text.replace('`check.py::test_observation`', '`check.py::CheckTests::test_observation`'))
         self.assertCountEqual(validate(), [
