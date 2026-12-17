@@ -259,8 +259,33 @@ record each result in its finding or replies:
   issue or fix and state its status.
 - **Open** — State remaining work, including unavailable checks.
 
-When the head changes, follow the [final review procedure](../skills/wirth-review/SKILL.md#final-review)
-to determine which fixes to recheck.
+When a rebase or a merge of the target branch is the only change to the head
+since its final review passed, run the [clean-replay check](#clean-replay-check)
+first. For any other head change, or when that check prints lines, follow the
+[final review procedure](../skills/wirth-review/SKILL.md#final-review) to
+determine which fixes to recheck.
+
+#### Clean-replay check
+
+Before merging, compare the PR's own added and removed lines at the reviewed head
+and at the new head, in bash:
+
+```bash
+own() { git diff --no-color --no-ext-diff "$1...$2" | grep -E '^[-+]'; }
+diff <(own REVIEWED_BASE REVIEWED_HEAD) <(own NEW_BASE NEW_HEAD)
+```
+
+`REVIEWED_BASE` is the target SHA the final review recorded. `NEW_BASE` is the
+target SHA the new head was rebased onto or merged with. The three-dot range
+starts each diff at the merge base, so the check works for a rebase and a merge.
+It keeps file names and ignores context lines and line numbers.
+
+- When it prints nothing, post the command and its empty output on the PR. The
+  final review then carries to the new head once CI passes there.
+- When it prints lines, run the final review again on the new head before merging.
+
+The check covers only the PR's own lines. CI on the new head covers how the
+target branch's changes work with them.
 
 #### New Low items in final review
 
