@@ -151,6 +151,43 @@ The revision gives the reader words to look for. The
 runs `wirth validate` with two different heading and label pairs and checks that
 `contract structure valid` appears in the output each time.
 
+Judge each evidence line by these criteria.
+
+- **Blocking.** A reviewer must point to the specific case that disproves the line.
+  - The line is false for a case its own test checks.
+  - The line uses the wrong term for what the user sees.
+  - A revision drops a condition the previous wording had.
+- **Quantifiers.** "every", "any", "all" and "only" are allowed only when the test
+  covers the whole set. Otherwise, name the tested cases or drop the quantifier. A
+  line may describe the general behavior when the test tries representative cases,
+  as long as it uses no quantifier.
+- **Not blocking:**
+  - Borderline wording that reasonable readers would judge differently.
+  - Overclaims inherited from the base branch, which go to a tracked follow-up.
+- **Reviewer bar.** Flag a line only with a concrete counterexample, or a
+  quantifier the test doesn't cover. "Seems broad" isn't a finding.
+- **Builders shortening lines.** Cut padding, never scope words such as "with
+  findings", "except", or "in Markdown".
+
+A dropped condition, where the previous wording was “When a file has findings, I
+see its path in the report”:
+
+**Before** “I see each file's path in the report.”
+
+**After** “When a file has findings, I see its path in the report.”
+
+The shortened line lost “When a file has findings”. Flag it and quote the
+previous wording.
+
+A quantifier, where the test reads two config files:
+
+**Before** “Every config file I name is checked.”
+
+**After** “When I name two config files, I see both of them checked.”
+
+The revision names the cases the test runs. When the test tries representative
+cases, “Config files I name are checked” is also fine.
+
 ## Fail loudly
 
 Wirth reports success only for what it has actually checked. Ambiguous, missing,
