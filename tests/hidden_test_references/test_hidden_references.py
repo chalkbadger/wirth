@@ -134,6 +134,48 @@ class HiddenReferenceTests(ValidatorTestCase):
                 hidden=HIDDEN.replace('examples.py::test_first', 'missing.py::test_first')),
                 ['contracts/one.md:8: evidence reference: path does not exist'])
 
+    def test_a_result_that_cannot_be_read_fails_only_at_its_line(self):
+        # Line 9 is the only result citing sub/deep.py, which the Tests line lists.
+        deep = '<!-- sub/deep.py::test_deep -->'
+        cases = [
+            ('hidden reference without spaces', '<!--sub/deep.py::test_deep-->', HIDDEN_SHAPE),
+            ('visible reference', '`sub/deep.py::test_deep`', VISIBLE_REFERENCE),
+            ('class', '<!-- sub/deep.py::Deep::test_deep -->',
+             "test 'sub/deep.py::Deep::test_deep' includes a class; write <!-- file::test_name --> without it"),
+            ('no file', '<!-- test_deep -->',
+             "test 'test_deep' must be written <!-- file::test_name -->, "
+             "with the file relative to the claim's tests folder"),
+            ('invalid path', '<!-- ../sub/deep.py::test_deep -->',
+             "evidence reference: invalid evidence-path segment '..'"),
+        ]
+        for case, reference, error in cases:
+            with self.subTest(case=case):
+                self.assertEqual(self.errors(hidden=HIDDEN.replace(deep, reference)),
+                                 [f'contracts/one.md:9: {error}'])
+        # A result line without the space after its bullet is not read as a result at all.
+        deep_line = HIDDEN.splitlines(keepends=True)[1]
+        for line in ['-' + deep, '-' + deep_line[2:].rstrip('\n'), '* ' + deep_line[2:].rstrip('\n')]:
+            with self.subTest(case='bullet without a space', line=line):
+                self.assertEqual(self.errors(hidden=HIDDEN.replace(deep_line, line + '\n')), [
+                    'contracts/one.md:9: unexpected content; expected a claim heading or evidence item'])
+        # Once every result can be read, a listed file that none of them cites is reported,
+        # even beside a stray line that is not a result.
+        unused = f'[check.py]({FOLDER}check.py)'
+        remove = f'remove {unused} from this Tests line, because no result in this group cites it'
+        self.assertEqual(self.errors(tests=f'Tests: {EXAMPLES}, {DEEP}, {unused}\n'), [f'contracts/one.md:7: {remove}'])
+        with self.subTest(case='stray words'):
+            self.assertCountEqual(self.errors(tests=f'Tests: {EXAMPLES}, {DEEP}, {unused}\n', hidden=HIDDEN + 'stray words\n'), [
+                'contracts/one.md:11: unexpected content; expected a claim heading or evidence item',
+                f'contracts/one.md:7: {remove}'])
+        # A broken result in one group leaves a later group's report alone. Line 14 is the
+        # later group's Tests line, and every result under it can be read.
+        later = (VISIBLE + '### Second\n' + f'Tests: {EXAMPLES}, {unused}\n'
+                 '- I check the first example again. <!-- examples.py::test_first -->\n')
+        with self.subTest(case='later group'):
+            self.assertEqual(self.errors(hidden=HIDDEN.replace(deep, '<!--sub/deep.py::test_deep-->'),
+                                         visible=later),
+                             [f'contracts/one.md:9: {HIDDEN_SHAPE}', f'contracts/one.md:14: {remove}'])
+
     def test_a_wrong_tests_line_fails_at_that_line(self):
         cases = [
             ('misses a cited file', f'Tests: {EXAMPLES}',
