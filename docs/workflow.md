@@ -48,9 +48,10 @@ Prefer cutting an unnecessary claim to building evidence for it. A claim that
 something never happens needs its own trap; make it only when the issue asks.
 
 Lay out test folders as the [claim rule](product.md#contracts) says; shared setup
-stays in an uncited helper. Account for every test, preserve discovery when moving
-files and report removed cases. A test that fits no claim is unnecessary or exposes
-a missing claim.
+stays in an uncited helper. Cite each new test under the evidence line whose result
+it shows, preserve discovery when moving files and report removed cases. Add a line
+only when the result changes what the user would do or believe. A test that fits no
+claim is unnecessary or exposes a missing claim.
 
 ### Before implementation
 

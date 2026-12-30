@@ -518,44 +518,51 @@ def _contract_errors(root, text, label, seen, on_citation):
                 errors.append(f"{number}: evidence result needs words besides the issue link")
             elif problem := _text_error("`".join(parts)):
                 errors.append(f"{number}: evidence result {problem}")
-            path, separator, name = test.rpartition("::")
-            if "::" in path:
-                errors.append(f"{number}: test {test!r} includes a class; write {shape} without it")
-                continue
-            if not separator:
-                errors.append(f"{number}: test {test!r} must be written {shape}, with the file relative to the claim's tests folder")
-                continue
-            if TEST_NAME.fullmatch(name) is None:
-                errors.append(f"{number}: test name {name!r} must match `[A-Za-z_][A-Za-z0-9_]*`")
-            try:
-                _validate_path(path)
-                if group_tests["at"] is not None:
-                    group_tests["unread"] -= 1
-                    if path not in group_tests["cited"]:
-                        group_tests["cited"].append(path)
-                if folder is None:
+            # A hidden reference can name several tests that show the same result.
+            tests = test.split(", ") if group_tests["at"] is not None else [test]
+            if group_tests["at"] is not None:
+                group_tests["unread"] += len(tests) - 1
+            if len(set(tests)) != len(tests):
+                errors.append(f"{number}: cite each test once in a result")
+            for test in tests:
+                path, separator, name = test.rpartition("::")
+                if "::" in path:
+                    errors.append(f"{number}: test {test!r} includes a class; write {shape} without it")
                     continue
-                found = _resolve_local(root, f"{folder}/{path}")
-                # Checked once the file resolves, so a missing file or a folder gets its own error.
-                if re.fullmatch(TEST_FILE, path) is None:
-                    shape_ext = shape.replace("file::", "file.ext::")
-                    errors.append(f"{number}: test file {path!r} has no extension; write {shape_ext}")
+                if not separator:
+                    errors.append(f"{number}: test {test!r} must be written {shape}, with the file relative to the claim's tests folder")
                     continue
-            except (OSError, ValueError) as exc:
-                errors.append(f"{number}: evidence reference: {_path_error(exc)}")
-                continue
-            if group_tests["at"] is not None and path not in group_tests["found"]:
-                group_tests["found"].append(path)
-            try:
-                content = found.read_bytes()
-            except OSError as exc:
-                errors.append(f"{number}: evidence reference: cannot read: {exc.strerror or exc}")
-                continue
-            if TEST_NAME.fullmatch(name):
-                if problem := _reference_error(f"{folder}/{path}", content, name, link):
-                    errors.append(f"{number}: {problem}")
-                elif on_citation is not None:
-                    on_citation(f"{folder}/{path}", name, f"{label}:{number}", content)
+                if TEST_NAME.fullmatch(name) is None:
+                    errors.append(f"{number}: test name {name!r} must match `[A-Za-z_][A-Za-z0-9_]*`")
+                try:
+                    _validate_path(path)
+                    if group_tests["at"] is not None:
+                        group_tests["unread"] -= 1
+                        if path not in group_tests["cited"]:
+                            group_tests["cited"].append(path)
+                    if folder is None:
+                        continue
+                    found = _resolve_local(root, f"{folder}/{path}")
+                    # Checked once the file resolves, so a missing file or a folder gets its own error.
+                    if re.fullmatch(TEST_FILE, path) is None:
+                        shape_ext = shape.replace("file::", "file.ext::")
+                        errors.append(f"{number}: test file {path!r} has no extension; write {shape_ext}")
+                        continue
+                except (OSError, ValueError) as exc:
+                    errors.append(f"{number}: evidence reference: {_path_error(exc)}")
+                    continue
+                if group_tests["at"] is not None and path not in group_tests["found"]:
+                    group_tests["found"].append(path)
+                try:
+                    content = found.read_bytes()
+                except OSError as exc:
+                    errors.append(f"{number}: evidence reference: cannot read: {exc.strerror or exc}")
+                    continue
+                if TEST_NAME.fullmatch(name):
+                    if problem := _reference_error(f"{folder}/{path}", content, name, link):
+                        errors.append(f"{number}: {problem}")
+                    elif on_citation is not None:
+                        on_citation(f"{folder}/{path}", name, f"{label}:{number}", content)
         else:
             # A result written without the space after its bullet may mean to cite any listed file.
             if group_tests["at"] is not None and line.startswith(("-", "*", "+")):

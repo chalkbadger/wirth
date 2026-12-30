@@ -159,7 +159,8 @@ When a line may claim more than its test checks, judge it by these criteria.
 - **Blocking.** A reviewer must point to the specific case that disproves the line.
   - The line is false for a case its own test checks.
   - The line uses the wrong term for what the user sees.
-  - A revision drops a condition the previous wording had.
+  - A revision drops a condition that changes what the user would do or believe.
+    Another condition may move to its cited test.
 - **Quantifiers.** “every”, “any”, “all” and “only” are allowed only when the test
   covers the whole set. Otherwise, name the tested cases or drop the quantifier. A
   line may describe the general behavior when the test tries representative cases,
