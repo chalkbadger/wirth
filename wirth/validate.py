@@ -525,6 +525,9 @@ def _contract_errors(root, text, label, seen, on_citation):
             if len(set(tests)) != len(tests):
                 errors.append(f"{number}: cite each test once in a result")
             for test in tests:
+                if group_tests["at"] is not None and re.search(r"::\w+\s*,", test):
+                    errors.append(f"{number}: separate the tests in {test!r} with ', '")
+                    continue
                 path, separator, name = test.rpartition("::")
                 if "::" in path:
                     errors.append(f"{number}: test {test!r} includes a class; write {shape} without it")

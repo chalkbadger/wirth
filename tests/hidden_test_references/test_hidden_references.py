@@ -89,12 +89,15 @@ class HiddenReferenceTests(ValidatorTestCase):
         self.assertIn('contracts/one.md:8: tests/complete_contracts/examples.py::test_second:', failed.stderr)
 
     # Why: #137
-    def test_a_missing_or_repeated_test_among_several_fails_at_its_line(self):
+    def test_a_missing_repeated_or_badly_separated_test_fails_at_its_line(self):
         for tests, error in [
                 ('examples.py::test_first, sub/deep.py::test_gone, examples.py::test_second',
                  "contracts/one.md:8: test 'test_gone' is not defined in tests/complete_contracts/sub/deep.py"),
                 ('examples.py::test_first, sub/deep.py::test_deep, examples.py::test_first',
-                 'contracts/one.md:8: cite each test once in a result')]:
+                 'contracts/one.md:8: cite each test once in a result'),
+                ('examples.py::test_first,sub/deep.py::test_deep,examples.py::test_second',
+                 "contracts/one.md:8: separate the tests in 'examples.py::test_first,sub/deep.py::test_deep,"
+                 "examples.py::test_second' with ', '")]:
             with self.subTest(tests=tests):
                 self.assertEqual(self.errors(hidden=f'- I check examples. <!-- {tests} -->\n'), [error])
 

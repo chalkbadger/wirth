@@ -170,8 +170,9 @@ When a line may claim more than its test checks, judge it by these criteria.
   - Overclaims inherited from the base branch, which go to a tracked follow-up.
 - **Reviewer bar.** Flag a line only with a concrete counterexample, or a
   quantifier the test doesn’t cover. “Seems broad” isn’t a finding.
-- **Builders shortening lines.** Cut padding, never scope words such as “with
-  findings”, “except”, or “in Markdown”.
+- **Builders shortening lines.** Cut padding and conditions that make no difference
+  to the user. Keep scope words that change what the user would do or believe, such
+  as “with findings”, “except”, or “in Markdown”.
 
 A dropped condition:
 
