@@ -86,9 +86,9 @@ Write claims and evidence in the first person, as the software's user narrating:
 what I do, then what I see. A claim is one short sentence stating what the user
 observes, written for the person deciding whether to accept it and readable without
 the code. It names no file, function or mechanism unless the issue makes that detail
-part of the interface. All detail that qualifies the claim (rules, edge
-cases, error handling, examples) belongs in its evidence obligations; each
-obligation states, in one sentence, one concrete result its named test must show,
+part of the interface. Detail that changes what the user would do or believe
+belongs in the claim's evidence obligations, and the tests carry the remaining
+cases; each obligation states, in one sentence, one concrete result its named test must show,
 something that could fail. Use the fewest claims across the whole contract, not
 per issue, and keep them at the overview level: the contents list reads as what
 the product does, and detail goes in evidence. Guarantees that together define one

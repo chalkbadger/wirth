@@ -76,7 +76,8 @@ Tests line, with every result under one of them. The
 To keep a group's results easy to read on GitHub, link its test files once, in a
 `Tests:` line directly under the group heading, and end each result with its test
 in an HTML comment, `<!-- file::test_name -->`, which GitHub doesn't show. When several tests
-show the same result, name them in one comment, separated by `, `. Link each
+show the same result, name them in one comment, separated by `, `, as in
+`<!-- file::test_one, file::test_two -->`. Link each
 file the group cites once, in any order, separated by `, `: the link text is the file's
 path within the claim's tests folder, and the target is `../`, the tests folder and
 that path. `wirth validate` and `wirth check` read a hidden reference as they read a

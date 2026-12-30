@@ -95,9 +95,9 @@ class HiddenReferenceTests(ValidatorTestCase):
                  "contracts/one.md:8: test 'test_gone' is not defined in tests/complete_contracts/sub/deep.py"),
                 ('examples.py::test_first, sub/deep.py::test_deep, examples.py::test_first',
                  'contracts/one.md:8: cite each test once in a result'),
-                ('examples.py::test_first,sub/deep.py::test_deep,examples.py::test_second',
-                 "contracts/one.md:8: separate the tests in 'examples.py::test_first,sub/deep.py::test_deep,"
-                 "examples.py::test_second' with ', '")]:
+                *((tests, f'contracts/one.md:8: separate the tests in {tests!r} with \', \'') for tests in (
+                    separator.join(['examples.py::test_first', 'sub/deep.py::test_deep', 'examples.py::test_second'])
+                    for separator in (',', ',  ', '; ', ' ', ' and ')))]:
             with self.subTest(tests=tests):
                 self.assertEqual(self.errors(hidden=f'- I check examples. <!-- {tests} -->\n'), [error])
 

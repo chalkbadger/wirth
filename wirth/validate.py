@@ -31,6 +31,8 @@ HIDDEN_SHAPE = "- <result> <!-- file::test_name -->"
 TEST_FILE = r"[^`\s]*\.[A-Za-z0-9]+"
 # A code span shaped like a test reference: a file with an extension, then ::name.
 VISIBLE_REFERENCE = re.compile(TEST_FILE + r"(?:::[A-Za-z_][A-Za-z0-9_]*)+")
+# Counts the references in one item, to find a list with another separator.
+SEVERAL_REFERENCES = re.compile(r"\.[A-Za-z0-9]+::\w")
 GROUP_TESTS_LINK = r"\[([^\]]*)\]\(([^\s()]*)\)"
 GROUP_TESTS_LINE = re.compile(f"Tests: {GROUP_TESTS_LINK}(?:, {GROUP_TESTS_LINK})*")
 GROUP_TESTS_SHAPE = "Tests: [<file>](../<tests folder>/<file>)"
@@ -521,13 +523,14 @@ def _contract_errors(root, text, label, seen, on_citation):
             # A hidden reference can name several tests that show the same result.
             tests = test.split(", ") if group_tests["at"] is not None else [test]
             if group_tests["at"] is not None:
+                if (any(len(SEVERAL_REFERENCES.findall(item)) > 1 for item in tests)
+                        or len(tests) > 1 and any(item != item.strip() for item in tests)):
+                    errors.append(f"{number}: separate the tests in {test!r} with ', '")
+                    continue
                 group_tests["unread"] += len(tests) - 1
             if len(set(tests)) != len(tests):
                 errors.append(f"{number}: cite each test once in a result")
             for test in tests:
-                if group_tests["at"] is not None and re.search(r"::\w+\s*,", test):
-                    errors.append(f"{number}: separate the tests in {test!r} with ', '")
-                    continue
                 path, separator, name = test.rpartition("::")
                 if "::" in path:
                     errors.append(f"{number}: test {test!r} includes a class; write {shape} without it")

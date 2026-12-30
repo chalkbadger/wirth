@@ -14,7 +14,7 @@ state in Success what the user still sees and under which input or invocation.
 Each item an [adequate test](#adequate-tests) can show becomes a new claim or
 evidence under a [named existing claim](#claims-and-evidence), by the [claim rule](product.md#contracts);
 each other item names the observation its PR will publish, under the
-[contract rule](product.md#contracts). Test details belong in the contract. Update
+[contract rule](product.md#contracts). Leave individual test cases to the tests. Update
 the issue using the specification's [issue requirements](product.md#shared-decisions).
 
 ## Claims and evidence
