@@ -14,7 +14,7 @@ state in Success what the user still sees and under which input or invocation.
 Each item an [adequate test](#adequate-tests) can show becomes a new claim or
 evidence under a [named existing claim](#claims-and-evidence), by the [claim rule](product.md#contracts);
 each other item names the observation its PR will publish, under the
-[contract rule](product.md#contracts). Test details belong in the contract. Update
+[contract rule](product.md#contracts). Leave individual test cases to the tests. Update
 the issue using the specification's [issue requirements](product.md#shared-decisions).
 
 ## Claims and evidence
@@ -48,9 +48,10 @@ Prefer cutting an unnecessary claim to building evidence for it. A claim that
 something never happens needs its own trap; make it only when the issue asks.
 
 Lay out test folders as the [claim rule](product.md#contracts) says; shared setup
-stays in an uncited helper. Account for every test, preserve discovery when moving
-files and report removed cases. A test that fits no claim is unnecessary or exposes
-a missing claim.
+stays in an uncited helper. Cite each new test under the evidence line whose result
+it shows, preserve discovery when moving files and report removed cases. Add a line
+only when the result changes what the user would do or believe. A test that fits no
+claim is unnecessary or exposes a missing claim.
 
 ### Before implementation
 

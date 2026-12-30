@@ -86,9 +86,9 @@ Write claims and evidence in the first person, as the software's user narrating:
 what I do, then what I see. A claim is one short sentence stating what the user
 observes, written for the person deciding whether to accept it and readable without
 the code. It names no file, function or mechanism unless the issue makes that detail
-part of the interface. All detail that qualifies the claim (rules, edge
-cases, error handling, examples) belongs in its evidence obligations; each
-obligation states, in one sentence, one concrete result its named test must show,
+part of the interface. Detail that changes what the user would do or believe
+belongs in the claim's evidence obligations, and the tests carry the remaining
+cases; each obligation states, in one sentence, one concrete result its named test must show,
 something that could fail. Use the fewest claims across the whole contract, not
 per issue, and keep them at the overview level: the contents list reads as what
 the product does, and detail goes in evidence. Guarantees that together define one
@@ -159,7 +159,8 @@ When a line may claim more than its test checks, judge it by these criteria.
 - **Blocking.** A reviewer must point to the specific case that disproves the line.
   - The line is false for a case its own test checks.
   - The line uses the wrong term for what the user sees.
-  - A revision drops a condition the previous wording had.
+  - A revision drops a condition that changes what the user would do or believe.
+    Another condition may move to its cited test.
 - **Quantifiers.** “every”, “any”, “all” and “only” are allowed only when the test
   covers the whole set. Otherwise, name the tested cases or drop the quantifier. A
   line may describe the general behavior when the test tries representative cases,
@@ -169,8 +170,9 @@ When a line may claim more than its test checks, judge it by these criteria.
   - Overclaims inherited from the base branch, which go to a tracked follow-up.
 - **Reviewer bar.** Flag a line only with a concrete counterexample, or a
   quantifier the test doesn’t cover. “Seems broad” isn’t a finding.
-- **Builders shortening lines.** Cut padding, never scope words such as “with
-  findings”, “except”, or “in Markdown”.
+- **Builders shortening lines.** Cut padding and conditions that make no difference
+  to the user. Keep scope words that change what the user would do or believe, such
+  as “with findings”, “except”, or “in Markdown”.
 
 A dropped condition:
 

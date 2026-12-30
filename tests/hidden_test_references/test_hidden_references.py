@@ -73,6 +73,34 @@ class HiddenReferenceTests(ValidatorTestCase):
                 self.assert_cli_errors(self.cli('check', 'fail.xml'), [
                     f'contracts/one.md:{line}: tests/complete_contracts/examples.py::test_second: failed'])
 
+    # Why: #137
+    def test_one_result_can_cite_several_tests_and_each_must_pass(self):
+        several = '- I check three examples. <!-- examples.py::test_first, sub/deep.py::test_deep, examples.py::test_second -->\n'
+        self.assertEqual(self.errors(hidden=several), [])
+        self.assertEqual(self.run_command(['git', 'init', '-q']).returncode, 0)
+        report('pass.xml', [('examples.py', 'test_first', ''), ('examples.py', 'test_second', ''),
+                            ('sub/deep.py', 'test_deep', ''), ('check.py', 'test_observation', '')])
+        self.assertIn('4 distinct cited tests passed', self.cli('check', 'pass.xml').stdout)
+        report('fail.xml', [('examples.py', 'test_first', ''), ('examples.py', 'test_second', '<skipped/>'),
+                            ('sub/deep.py', 'test_deep', '<failure/>'), ('check.py', 'test_observation', '')])
+        failed = self.cli('check', 'fail.xml')
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn('contracts/one.md:8: tests/complete_contracts/sub/deep.py::test_deep: failed', failed.stderr)
+        self.assertIn('contracts/one.md:8: tests/complete_contracts/examples.py::test_second:', failed.stderr)
+
+    # Why: #137
+    def test_a_missing_repeated_or_badly_separated_test_fails_at_its_line(self):
+        for tests, error in [
+                ('examples.py::test_first, sub/deep.py::test_gone, examples.py::test_second',
+                 "contracts/one.md:8: test 'test_gone' is not defined in tests/complete_contracts/sub/deep.py"),
+                ('examples.py::test_first, sub/deep.py::test_deep, examples.py::test_first',
+                 'contracts/one.md:8: cite each test once in a result'),
+                *((tests, f'contracts/one.md:8: separate the tests in {tests!r} with \', \'') for tests in (
+                    separator.join(['examples.py::test_first', 'sub/deep.py::test_deep', 'examples.py::test_second'])
+                    for separator in (',', ',  ', '; ', ' ', ' and ')))]:
+            with self.subTest(tests=tests):
+                self.assertEqual(self.errors(hidden=f'- I check examples. <!-- {tests} -->\n'), [error])
+
     def test_a_line_in_the_other_form_fails_at_its_line(self):
         first = HIDDEN.splitlines(keepends=True)[0]
         cases = [
